@@ -47,6 +47,9 @@ backend/.project
 backend/.classpath
 backend/.env
 
+# Frontend
+frontend/.env
+
 # Testing
 /cypress/videos/
 /cypress/screenshots/
