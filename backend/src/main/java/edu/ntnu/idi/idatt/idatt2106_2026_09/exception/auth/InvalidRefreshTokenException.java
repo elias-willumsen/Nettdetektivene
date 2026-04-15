@@ -1,4 +1,4 @@
-package edu.ntnu.idi.idatt.internal_control_system.exception.auth;
+package edu.ntnu.idi.idatt.idatt2106_2026_09.exception.auth;
 
 /**
  * Exception thrown when a refresh token is invalid, expired, or otherwise unusable.
