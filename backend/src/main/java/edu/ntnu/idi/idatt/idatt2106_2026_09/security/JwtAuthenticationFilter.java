@@ -1,7 +1,7 @@
 package edu.ntnu.idi.idatt.idatt2106_2026_09.security;
 
 import edu.ntnu.idi.idatt.idatt2106_2026_09.model.management.User;
-import edu.ntnu.idi.idatt.idatt2106_2026_09.repository.management.UserRepository;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.repository.managment.UserRepository;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.service.auth.JwtService;
 import io.jsonwebtoken.Claims;
 import jakarta.servlet.FilterChain;
@@ -16,6 +16,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -82,7 +83,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 return;
             }
 
-            var authorities = java.util.List.of(new SimpleGrantedAuthority("ROLE_" + user.getRole().name()));
+            var authorities = List.of(new SimpleGrantedAuthority("ROLE_" + user.getRole().name()));
 
             UsernamePasswordAuthenticationToken authentication =
                     new UsernamePasswordAuthenticationToken(user, null, authorities);

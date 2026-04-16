@@ -7,14 +7,13 @@ import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.auth.AuthenticationRequest
 import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.auth.InvalidCredentialsException;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.auth.InvalidRefreshTokenException;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.model.auth.RefreshToken;
-import edu.ntnu.idi.idatt.idatt2106_2026_09.model.management.Organization;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.model.management.User;
-import edu.ntnu.idi.idatt.idatt2106_2026_09.repository.management.OrganizationRepository;
-import edu.ntnu.idi.idatt.idatt2106_2026_09.repository.management.UserRepository;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.repository.managment.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.security.NoSuchAlgorithmException;
 import java.util.Locale;
 
 /**
@@ -26,7 +25,6 @@ import java.util.Locale;
 @RequiredArgsConstructor
 public class AuthService {
 
-    private final OrganizationRepository organizationRepository;
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
@@ -39,34 +37,36 @@ public class AuthService {
      *
      * @param request login request containing organization name, email, and password
      * @return login response containing the issued tokens and user context
-     * @throws IllegalArgumentException if credentials are invalid or required input is blank
+     * @throws NoSuchAlgorithmException if algorithm fails
      */
-    public LoginResponse login(LoginRequest request) {
+    public LoginResponse login(LoginRequest request) throws NoSuchAlgorithmException {
         if (request == null) {
             throw new AuthenticationRequestException("request must not be null");
         }
 
-        validateRequiredInput("organizationName", request.organizationName());
-        validateRequiredInput("email", request.email());
+        validateRequiredInput("username", request.username());
         validateRequiredInput("password", request.password());
 
-        String normalizedOrganizationName = request.organizationName().trim();
-        String normalizedEmail = normalizeEmail(request.email());
-        loginRateLimitService.checkLoginAllowed(normalizedOrganizationName, normalizedEmail);
+        String normalizedUsername = normalizeEmail(request.username());
+        loginRateLimitService.checkLoginAllowed(normalizedUsername);
 
-        Organization organization = organizationRepository.findByName(normalizedOrganizationName)
-                .orElseThrow(() -> invalidCredentials(normalizedOrganizationName, normalizedEmail));
 
-        User user = userRepository.findByOrganizationAndEmail(organization, normalizedEmail)
-                .orElseThrow(() -> invalidCredentials(normalizedOrganizationName, normalizedEmail));
+        User user = userRepository.findByUsername(normalizedUsername)
+                .orElseThrow(() -> {
+                    try {
+                        return invalidCredentials(normalizedUsername);
+                    } catch (NoSuchAlgorithmException e) {
+                        throw new RuntimeException(e);
+                    }
+                });
 
         if (!user.isActive() || !passwordEncoder.matches(request.password(), user.getPasswordHash())) {
-            throw invalidCredentials(normalizedOrganizationName, normalizedEmail);
+            throw invalidCredentials(normalizedUsername);
         }
 
         JwtService.JwtToken accessToken = jwtService.issueAccessToken(user);
         RefreshTokenService.IssuedRefreshToken refreshToken = refreshTokenService.issueRefreshToken(user);
-        loginRateLimitService.recordSuccessfulLogin(normalizedOrganizationName, normalizedEmail);
+        loginRateLimitService.recordSuccessfulLogin(normalizedUsername);
         authAuditService.logLoginSuccess(user);
         return toLoginResponse(user, accessToken, refreshToken);
     }
@@ -160,7 +160,7 @@ public class AuthService {
      * @param user user to validate
      */
     private void validateUser(User user) {
-        if (user == null || user.getEmployeeId() == null) {
+        if (user == null || user.getUsername() == null) {
             throw new AuthenticationRequestException("user must be a persisted user");
         }
     }
@@ -168,13 +168,13 @@ public class AuthService {
     /**
      * Creates and records a generic invalid credentials failure.
      *
-     * @param organizationName normalized organization name
-     * @param email normalized email address
+     * @param username normalized email address
      * @return invalid credentials exception
+     * @throws NoSuchAlgorithmException if algorithm fails
      */
-    private InvalidCredentialsException invalidCredentials(String organizationName, String email) {
-        loginRateLimitService.recordFailedLogin(organizationName, email);
-        authAuditService.logLoginFailure(organizationName, email);
+    private InvalidCredentialsException invalidCredentials(String username) throws NoSuchAlgorithmException {
+        loginRateLimitService.recordFailedLogin(username);
+        authAuditService.logLoginFailure(username);
         return new InvalidCredentialsException("Invalid credentials");
     }
 
@@ -196,9 +196,7 @@ public class AuthService {
                 refreshToken.token(),
                 accessToken.expiresAt(),
                 refreshToken.expiresAt(),
-                user.getEmployeeId(),
-                user.getOrganization().getId(),
-                user.getEmail(),
+                user.getUsername(),
                 user.getRole()
         );
     }

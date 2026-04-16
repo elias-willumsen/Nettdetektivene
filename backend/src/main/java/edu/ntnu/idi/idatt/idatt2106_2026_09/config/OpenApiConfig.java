@@ -8,7 +8,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * OpenAPI configuration for the Internal Control System backend.
+ * OpenAPI configuration for the Game Application System backend.
  */
 @Configuration
 public class OpenApiConfig {
@@ -19,7 +19,7 @@ public class OpenApiConfig {
      * @return configured OpenAPI definition
      */
     @Bean
-    public OpenAPI internalControlSystemOpenAPI() {
+    public OpenAPI GameApplicationOpenAPI() {
         return new OpenAPI()
                 .components(
                         new Components()

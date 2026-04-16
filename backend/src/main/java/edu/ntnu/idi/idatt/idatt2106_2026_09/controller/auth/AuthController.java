@@ -1,9 +1,9 @@
 package edu.ntnu.idi.idatt.idatt2106_2026_09.controller.auth;
 
-import edu.ntnu.idi.idatt.internal_control_system.dto.auth.LoginRequest;
-import edu.ntnu.idi.idatt.internal_control_system.dto.auth.LoginResponse;
-import edu.ntnu.idi.idatt.internal_control_system.dto.auth.RefreshTokenRequest;
-import edu.ntnu.idi.idatt.internal_control_system.service.auth.AuthService;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.auth.LoginRequest;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.auth.LoginResponse;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.auth.RefreshTokenRequest;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.service.auth.AuthService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -16,6 +16,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.security.NoSuchAlgorithmException;
 
 /**
  * REST controller exposing authentication endpoints for login,
@@ -34,6 +36,7 @@ public class AuthController {
      *
      * @param request login request payload
      * @return authentication response with issued tokens
+     * @throws NoSuchAlgorithmException if algorithm fails
      */
     @Operation(
             summary = "Authenticate user",
@@ -47,7 +50,7 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<LoginResponse> login(
             @Valid @RequestBody LoginRequest request
-    ) {
+    ) throws NoSuchAlgorithmException {
         LoginResponse response = authService.login(request);
         return ResponseEntity.ok(response);
     }

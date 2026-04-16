@@ -32,7 +32,7 @@ public class JwtService {
      * Creates a JWT service with the configured signing secret and token lifetime.
      *
      * @param jwtSecret signing secret used for HMAC token generation
-     * @param accessTokenMinutes access token lifetime in minutes
+     * @param accessTokenExpirationMs access token lifetime in minutes
      */
     public JwtService(
             @Value("${security.jwt.secret}") String jwtSecret,
@@ -63,10 +63,8 @@ public class JwtService {
         LocalDateTime expiresAt = issuedAt.plusMinutes(accessTokenMinutes);
 
         String token = Jwts.builder()
-                .subject(user.getEmployeeId().toString())
+                .subject(user.getUsername())
                 .issuer(ISSUER)
-                .claim("org", user.getOrganization().getId().toString())
-                .claim("email", user.getEmail())
                 .claim("role", user.getRole().name())
                 .issuedAt(Date.from(issuedAt.toInstant(ZoneOffset.UTC)))
                 .expiration(Date.from(expiresAt.toInstant(ZoneOffset.UTC)))
@@ -96,9 +94,8 @@ public class JwtService {
 
         String token = Jwts.builder()
                 .id(tokenId.toString())
-                .subject(user.getEmployeeId().toString())
+                .subject(user.getUsername())
                 .issuer(ISSUER)
-                .claim("org", user.getOrganization().getId().toString())
                 .claim(PURPOSE_CLAIM, PASSWORD_RESET_PURPOSE)
                 .issuedAt(Date.from(issuedAt.toInstant(ZoneOffset.UTC)))
                 .expiration(Date.from(expiresAt.toInstant(ZoneOffset.UTC)))
@@ -116,16 +113,6 @@ public class JwtService {
      */
     public String extractSubject(String token) {
         return extractValidatedClaims(token).getSubject();
-    }
-
-    /**
-     * Extracts the organization identifier claim from a JWT.
-     *
-     * @param token signed JWT access token
-     * @return organization identifier claim
-     */
-    public String extractOrganizationId(String token) {
-        return extractValidatedClaims(token).get("org", String.class);
     }
 
     /**
@@ -219,11 +206,9 @@ public class JwtService {
      */
     private void validateUser(User user) {
         if (user == null
-                || user.getEmployeeId() == null
-                || user.getOrganization() == null
-                || user.getOrganization().getId() == null
+                || user.getUsername() == null
                 || user.getRole() == null) {
-            throw new IllegalArgumentException("user must have a valid id and organization");
+            throw new IllegalArgumentException("user must have a valid username");
         }
     }
 

@@ -3,8 +3,12 @@ package edu.ntnu.idi.idatt.idatt2106_2026_09.service.auth;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.auth.TooManyLoginAttemptsException;
 import org.springframework.stereotype.Service;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.util.Arrays;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -27,12 +31,17 @@ public class InMemoryLoginRateLimitService implements LoginRateLimitService {
     /** Stores attempt tracking per organization-user key. */
     private final Map<String, AttemptInfo> attempts = new ConcurrentHashMap<>();
 
+    /**
+     * Check if login is allowed
+     *
+     * @param username username
+     * @throws NoSuchAlgorithmException if algorithm fails
+     */
     @Override
     public void checkLoginAllowed(
-            String organizationName,
-            String email
-    ) {
-        String key = buildKey(organizationName, email);
+            String username
+    ) throws NoSuchAlgorithmException {
+        String key = buildKey(username);
         AttemptInfo info = attempts.get(key);
 
         if (info == null) {
@@ -50,12 +59,17 @@ public class InMemoryLoginRateLimitService implements LoginRateLimitService {
         }
     }
 
+    /**
+     * Record failed login
+     *
+     * @param username username
+     * @throws NoSuchAlgorithmException if algorithm fails
+     */
     @Override
     public void recordFailedLogin(
-            String organizationName,
-            String email
-    ) {
-        String key = buildKey(organizationName, email);
+            String username
+    ) throws NoSuchAlgorithmException {
+        String key = buildKey(username);
         LocalDateTime now = LocalDateTime.now();
 
         attempts.compute(key, (ignored, existingInfo) -> {
@@ -75,27 +89,32 @@ public class InMemoryLoginRateLimitService implements LoginRateLimitService {
         });
     }
 
+    /**
+     * Record successful login
+     *
+     * @param username username
+     * @throws NoSuchAlgorithmException if algorithm fails
+     */
     @Override
     public void recordSuccessfulLogin(
-            String organizationName,
-            String email
-    ) {
-        String key = buildKey(organizationName, email);
+            String username
+    ) throws NoSuchAlgorithmException {
+        String key = buildKey(username);
         attempts.remove(key);
     }
 
     /**
-     * Builds a unique key per organization-user pair.
+     * Builds a unique key per user.
      *
-     * @param organizationName normalized organization name
-     * @param email normalized email
+     * @param username username
      * @return unique rate-limit key
+     * @throws NoSuchAlgorithmException if algorithm fails
      */
     private String buildKey(
-            String organizationName,
-            String email
-    ) {
-        return organizationName + "|" + email;
+            String username
+    ) throws NoSuchAlgorithmException {
+        MessageDigest md = MessageDigest.getInstance("SHA-256");
+        return Arrays.toString(md.digest(username.getBytes(StandardCharsets.UTF_8)));
     }
 
     /**

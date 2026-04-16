@@ -22,50 +22,62 @@ public class PersistentAuthAuditService implements AuthAuditService {
 
     private final AuthAuditEventRepository authAuditEventRepository;
 
+    /**
+     * Log successful user login
+     *
+     * @param user authenticated user
+     */
     @Override
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void logLoginSuccess(User user) {
         recordEvent(
                 AuthAuditEventType.LOGIN_SUCCESS,
                 user,
-                null,
-                null,
                 "User authenticated successfully"
         );
     }
 
+    /**
+     * Log unsuccessful user login
+     *
+     * @param username normalized username
+     */
     @Override
     @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public void logLoginFailure(String organizationName, String email) {
+    public void logLoginFailure(String username) {
         recordEvent(
                 AuthAuditEventType.LOGIN_FAILURE,
                 null,
-                organizationName,
-                email,
                 "Authentication attempt rejected"
         );
     }
 
+    /**
+     * Log login token refresh
+     *
+     * @param user authenticated user
+     */
     @Override
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void logTokenRefresh(User user) {
         recordEvent(
                 AuthAuditEventType.TOKEN_REFRESH,
                 user,
-                null,
-                null,
                 "Refresh token rotated successfully"
         );
     }
 
+    /**
+     * Log expired user token session
+     *
+     * @param user user whose session was revoked
+     */
     @Override
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void logLogout(User user) {
         recordEvent(
                 AuthAuditEventType.LOGOUT,
                 user,
-                null,
-                null,
                 "Refresh token revoked during logout"
         );
     }
@@ -73,8 +85,6 @@ public class PersistentAuthAuditService implements AuthAuditService {
     private void recordEvent(
             AuthAuditEventType eventType,
             User user,
-            String organizationName,
-            String email,
             String details
     ) {
         AuthAuditEvent event = new AuthAuditEvent();
@@ -82,16 +92,7 @@ public class PersistentAuthAuditService implements AuthAuditService {
         event.setDetails(details);
 
         if (user != null) {
-            event.setUserEmployeeId(user.getEmployeeId());
-            event.setUserEmail(normalize(user.getEmail()));
-
-            if (user.getOrganization() != null) {
-                event.setOrganizationId(user.getOrganization().getId());
-                event.setOrganizationName(normalize(user.getOrganization().getName()));
-            }
-        } else {
-            event.setOrganizationName(normalize(organizationName));
-            event.setUserEmail(normalize(email));
+            event.setUsername(user.getUsername());
         }
 
         try {
@@ -99,10 +100,9 @@ public class PersistentAuthAuditService implements AuthAuditService {
             logRecordedEvent(event);
         } catch (RuntimeException exception) {
             LOGGER.error(
-                    "Failed to persist auth audit event: type={}, organization={}, userEmail={}",
+                    "Failed to persist auth audit event: type={}, username={}",
                     eventType,
-                    event.getOrganizationName(),
-                    event.getUserEmail(),
+                    event.getUsername(),
                     exception
             );
         }
@@ -111,28 +111,17 @@ public class PersistentAuthAuditService implements AuthAuditService {
     private void logRecordedEvent(AuthAuditEvent event) {
         if (event.getEventType() == AuthAuditEventType.LOGIN_FAILURE) {
             LOGGER.warn(
-                    "Recorded auth audit event: type={}, organization={}, userEmail={}",
+                    "Recorded auth audit event: type={}, username={}",
                     event.getEventType(),
-                    event.getOrganizationName(),
-                    event.getUserEmail()
+                    event.getUsername()
             );
             return;
         }
 
         LOGGER.info(
-                "Recorded auth audit event: type={}, organization={}, userEmail={}",
+                "Recorded auth audit event: type={}, username={}",
                 event.getEventType(),
-                event.getOrganizationName(),
-                event.getUserEmail()
+                event.getUsername()
         );
-    }
-
-    private String normalize(String value) {
-        if (value == null) {
-            return null;
-        }
-
-        String normalized = value.trim();
-        return normalized.isEmpty() ? null : normalized;
     }
 }

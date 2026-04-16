@@ -17,10 +17,9 @@ public interface AuthAuditService {
     /**
      * Logs a failed login attempt.
      *
-     * @param organizationName normalized organization name
-     * @param email normalized email address
+     * @param username normalized username
      */
-    void logLoginFailure(String organizationName, String email);
+    void logLoginFailure(String username);
 
     /**
      * Logs a successful refresh-token rotation.

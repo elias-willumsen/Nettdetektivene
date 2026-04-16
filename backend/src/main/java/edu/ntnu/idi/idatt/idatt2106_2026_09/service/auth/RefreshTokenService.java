@@ -205,7 +205,7 @@ public class RefreshTokenService {
      * @param user user to validate
      */
     private void validateUser(User user) {
-        if (user == null || user.getEmployeeId() == null) {
+        if (user == null || user.getUsername() == null) {
             throw new IllegalArgumentException("user must be a persisted user");
         }
     }
