@@ -1,14 +1,22 @@
 import { createRouter, createWebHistory } from 'vue-router'
 
-import AppView from '@/App.vue'
-import TestRoute from '@/view/test/TestRoute.vue'
-import LoginPage from '@/view/test/LoginPage.vue'
-import NotFoundPage from '@/view/test/TestNotFound.vue'
+import PageNotFoundView from '@/view/common/PageNotFoundView.vue'
+import LoginPage from '@/view/common/LoginPage.vue'
+import MainMenuMapView from '@/view/pupil/MainMenuView.vue'
+import ProfileView from '@/view/pupil/ProfileView.vue'
+import MedalView from '@/view/pupil/MedalView.vue'
+import InstructionView from '@/view/pupil/InstructionView.vue'
+import HelpPageView from '@/view/pupil/HelpPageView.vue'
+import NoteBookView from '@/view/pupil/NotebookView.vue'
+import MysteryOfTheWeekView from '@/view/pupil/MysteryOfTheWeekView.vue'
+import LeaderboardView from '@/view/pupil/LeaderboardView.vue'
+import GameMapView from '@/view/pupil/GameMapView.vue'
+import MakeAvatarView from '@/view/pupil/MakeAvatarView.vue'
 
 const routes = [
   {
     path: '/',
-    component: AppView,
+    component: LoginPage,
     meta: {
       requiresAuth: true,
     }
@@ -16,26 +24,70 @@ const routes = [
   {
     path: '/:catchAll(.*)',
     name: 'NotFound',
-    component: NotFoundPage,
+    component: PageNotFoundView,
   },
   {
     path: '/login',
+    name: 'login',
     component: LoginPage,
     meta: {
       requiresAuth: false,
     }
   },
   {
-    path: '/test',
-    component: TestRoute,
-    meta: {
-      requiresAuth: true,
-    }
+    path: '/pupilMenu',
+    name: 'pupilMenu',
+    component: MainMenuMapView,
+  },
+  {
+    path: '/pupilProfile',
+    name: 'pupilProfile',
+    component: ProfileView,
+  },
+  {
+    path: '/pupilMedal',
+    name: 'pupilMedal',
+    component: MedalView,
+  },
+  {
+    path: '/pupilInstruction',
+    name: 'pupilInstruction',
+    component: InstructionView,
+  },
+  {
+    path: '/pupilHelp',
+    name: 'pupilHelp',
+    component: HelpPageView,
+  },
+  {
+    path: '/pupilNote',
+    name: 'pupilNote',
+    component: NoteBookView,
+  },
+  {
+    path: '/pupilMystery',
+    name: 'pupilMystery',
+    component: MysteryOfTheWeekView,
+  },
+  {
+    path: '/pupilLeaderboard',
+    name: 'pupilLeaderboard',
+    component: LeaderboardView,
+  },
+  {
+    path: '/pupilGameMap',
+    name: 'pupilGameMap',
+    component: GameMapView,
+  },
+  {
+    path: '/pupilAvatar',
+    name: 'pupilAvatar',
+    component: MakeAvatarView,
   },
 ]
 
 const router = createRouter({
-  history: createWebHistory(),
+  history: createWebHistory(import.meta.env.BASE_URL),
   routes,
 })
 
