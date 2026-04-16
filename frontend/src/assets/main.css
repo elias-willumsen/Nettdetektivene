@@ -1,7 +1,29 @@
 :root {
+     /* Colors */
     --color-text: #292929;
-    --color-background: #ffffff;
+
+    --color-background-win-card: #D5D2FF;
+    --color-background-fail-card: #FFD8C2;
+
+    --color-border-win-card: #5D55D2;
+    --color-border-fail-card: #cf6500;
+
+    --color-btn-win-next: #958DFF;
+    --color-btn-fail-retry: #ffab56;
+
+    /* Radius */
+    --btn-radius: 0.8rem;
+    --div-radius: 1.5rem;
+
+    /* Animations */
+    --transformation-scale: 1.02;
+
+    /* Font */
+    --font-family: Open Sans, sans-serif;
 }
+
+/* Text */
+
 h1{
     font-size: 2.4rem;
 }
@@ -20,9 +42,83 @@ p{
 .large-text{
     font-size: 1.5rem;
 }
+
+/* Buttons */
+
+button{
+    color: var(--color-text);
+    font-weight: 500;
+    height: 3.0rem;
+    border-radius: var(--btn-radius);
+    border: none;
+    font-size: 1.6rem;
+    margin-top: 1rem;
+    cursor: pointer;
+}
+button:hover {
+    transform: scale(var(--transformation-scale));
+}
+.btn-return {
+    border-radius: var(--btn-radius);
+     width: 8.75rem;
+     height: 2.8rem;
+     color: white;
+ }
+.btn-game-win-next, .btn-game-fail-retry {
+    width: 20rem;
+    color: white;
+    border: 2px solid;
+}
+.btn-game-win-close, .btn-game-fail-close{
+    width: 20rem;
+    height: 2rem;
+    border: 2px solid;
+}
+.btn-game-win-next{
+    background-color: var(--color-btn-win-next);
+    border-color: var(--color-border-win-card);
+}
+.btn-game-win-close{
+    background-color: var(--color-background-win-card);
+    border-color: var(--color-border-win-card);
+}
+.btn-game-fail-retry{
+    background-color: var(--color-btn-fail-retry);
+    border-color: var(--color-border-fail-card);
+}
+.btn-game-fail-close{
+    background-color: var(--color-background-fail-card);
+    border-color: var(--color-border-fail-card);
+}
+
+/* Global */
+
 body {
     min-height: 100vh;
     color: var(--color-text);
-    background: var(--color-background);
-    font-family: Open Sans, sans-serif;
+    font-family: var(--font-family), serif;
+    overflow: hidden;
+}
+
+/* Game popups */
+
+.card-game-win,.card-game-fail{
+    width: 550px;
+    height: 600px;
+    border: 3px solid;
+    border-radius: var(--div-radius);
+    padding: 1rem 0.75rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+}
+.card-game-fail{
+    border-color: var(--color-border-fail-card);
+    background-color: var(--color-background-fail-card);
+}
+.card-game-win{
+    border-color: var(--color-border-win-card);
+    background-color: var(--color-background-win-card);
 }
