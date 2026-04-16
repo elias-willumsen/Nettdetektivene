@@ -2,7 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 
 import AppView from '@/App.vue'
 import TestRoute from '@/view/test/TestRoute.vue'
-import TestRouteLogin from '@/view/test/TestRouteLogin.vue'
+import LoginPage from '@/view/test/LoginPage.vue'
 import NotFoundPage from '@/view/test/TestNotFound.vue'
 
 const routes = [
@@ -20,7 +20,7 @@ const routes = [
   },
   {
     path: '/login',
-    component: TestRouteLogin,
+    component: LoginPage,
     meta: {
       requiresAuth: false,
     }
