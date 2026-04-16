@@ -1,1 +1,28 @@
-
+:root {
+    --color-text: #292929;
+    --color-background: #ffffff;
+}
+h1{
+    font-size: 2.4rem;
+}
+h2{
+    font-size: 2.1rem;
+}
+h3{
+    font-size: 1.8rem;
+}
+p{
+    font-size: 1.2rem;
+}
+.small-text{
+    font-size: 0.9rem;
+}
+.large-text{
+    font-size: 1.5rem;
+}
+body {
+    min-height: 100vh;
+    color: var(--color-text);
+    background: var(--color-background);
+    font-family: Open Sans, sans-serif;
+}
