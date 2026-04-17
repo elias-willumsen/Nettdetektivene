@@ -15,7 +15,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * The store uses a {@link ConcurrentHashMap} to safely handle concurrent
  * requests from multiple students.</p>
  *
- * <p>This implementation is intentionally simple for the MVP sprint.
+ * <p>This implementation is INTENTIONALLY SIMPLE for the MVP sprint.
  * It can be replaced with a JPA-backed repository in a future sprint
  * without changing the {@link GameEngine} or controller.</p>
  */
