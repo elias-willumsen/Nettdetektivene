@@ -4,11 +4,40 @@ import edu.ntnu.idi.idatt.idatt2106_2026_09.game.model.GameSession;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.game.model.StopPointProgress;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.game.model.TaskProgress;
 
-
+/**
+ * Core game logic engine responsible for handling game progression.
+ * 
+ * This class manages task completion, unlocking logic, and progression
+ * through stop points in a game session.
+ */
 public class GameEngine {
+
+    /**
+     * Starts a game session.
+     *
+     * @param session the game session to start
+     */
     public void startGame(GameSession session) {
         session.start();
     }
+
+    /**
+     * Attempts to complete a task within a stop point.
+     *
+     * The method enforces all game rules:
+     * -Stop point must be unlocked
+     * -Task must be unlocked
+     * -Task must not already be completed
+     * -Answer must be correct
+     * -Tasks unlock sequentially
+     * -Stop points unlock when completed
+     *
+     * @param session the current game session
+     * @param stopPointIndex index of the stop point
+     * @param taskNumber task number (1-based)
+     * @param correct whether the player's answer is correct
+     * @return true if task was successfully completed, false otherwise
+     */
     public boolean completeTask(GameSession session, int stopPointIndex, int taskNumber, boolean correct) {
         if (session == null) {
             return false;
