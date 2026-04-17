@@ -7,9 +7,13 @@ import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
 
+/**
+ * Repository for user persistence operations.
+ * Provides query methods used by authentication, administration,
+ * and tenant-isolated user management workflows.
+ */
 @Repository
 public interface UserRepository extends JpaRepository<User,String> {
 
-    //@EntityGraph(attributePaths = {"users"})
     Optional<User> findByUsername(String username);
 }

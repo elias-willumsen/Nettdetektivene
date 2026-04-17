@@ -12,7 +12,7 @@ import lombok.Setter;
 import java.time.LocalDateTime;
 
 /**
- * JPA entity representing an employee account within the system.
+ * JPA entity representing an account within the system.
  * Stores user identity.
  */
 @Entity
