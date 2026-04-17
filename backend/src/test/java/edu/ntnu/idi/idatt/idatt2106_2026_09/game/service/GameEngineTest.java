@@ -181,4 +181,45 @@ class GameEngineTest {
 
         assertEquals(GameStatus.COMPLETED, session.getStatus());
     }
+
+    @Test
+    void completeTask_shouldNotAllowAlreadyCompletedTask() {
+        gameEngine.startGame(session);
+
+        // fullfør første task
+        assertTrue(gameEngine.completeTask(session, 0, 1, true));
+
+        // try again
+        boolean result = gameEngine.completeTask(session, 0, 1, true);
+
+        assertFalse(result);
+    }
+
+    @Test
+    void completeTask_shouldNotAllowLockedStopPoint() {
+        gameEngine.startGame(session);
+
+        // stopPoint 1 is locked to begin with
+        boolean result = gameEngine.completeTask(session, 1, 1, true);
+
+        assertFalse(result);
+    }
+
+    @Test
+    void completeTask_shouldHandleInvalidTaskNumber() {
+        gameEngine.startGame(session);
+
+        boolean result = gameEngine.completeTask(session, 0, 0, true);
+
+        assertFalse(result);
+    }
+
+@Test
+    void completeTask_shouldHandleTaskNumberOutOfBounds() {
+        gameEngine.startGame(session);
+    
+        boolean result = gameEngine.completeTask(session, 0, 10, true);
+    
+        assertFalse(result);
+    }
 }
