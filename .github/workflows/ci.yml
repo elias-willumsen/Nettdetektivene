@@ -97,7 +97,7 @@ jobs:
         run: npm run test:unit -- --run
 
       - name: Upload frontend build
-        uses: actions/upload-artifact@v3.2.2
+        uses: actions/upload-artifact@v3
         with:
           name: frontend-build
           path: frontend/dist
@@ -111,9 +111,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-        
+
       - name: Download frontend build
-        uses: actions/download-artifact@v3.0.2
+        uses: actions/download-artifact@v3
         with:
           name: frontend-build
           path: frontend/dist
@@ -159,7 +159,7 @@ jobs:
 
       - name: Upload Cypress artifacts
         if: always()
-        uses: actions/upload-artifact@v3.2.2
+        uses: actions/upload-artifact@v3
         with:
           name: cypress-artifacts
           path: |
