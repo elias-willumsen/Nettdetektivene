@@ -12,6 +12,10 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * Unit tests for GameEngine.
+ * Verifies progression logic, unlocking rules and edge cases.
+ */
 class GameEngineTest {
 
     private GameEngine gameEngine;
@@ -186,7 +190,7 @@ class GameEngineTest {
     void completeTask_shouldNotAllowAlreadyCompletedTask() {
         gameEngine.startGame(session);
 
-        // fullfør første task
+        // complete first task
         assertTrue(gameEngine.completeTask(session, 0, 1, true));
 
         // try again
@@ -199,7 +203,7 @@ class GameEngineTest {
     void completeTask_shouldNotAllowLockedStopPoint() {
         gameEngine.startGame(session);
 
-        // stopPoint 1 is locked to begin with
+        // stop point 1 is locked to begin with
         boolean result = gameEngine.completeTask(session, 1, 1, true);
 
         assertFalse(result);
