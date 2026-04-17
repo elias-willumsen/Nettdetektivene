@@ -1,5 +1,3 @@
-USE sandbox_db;
-
 CREATE TABLE users (
     id INT PRIMARY KEY AUTO_INCREMENT,
     username VARCHAR(31) NOT NULL UNIQUE,
