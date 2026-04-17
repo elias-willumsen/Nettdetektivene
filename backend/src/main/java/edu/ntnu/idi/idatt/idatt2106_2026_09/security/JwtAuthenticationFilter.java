@@ -17,7 +17,6 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 import java.util.List;
-import java.util.UUID;
 
 /**
  * JWT authentication filter responsible for validating access tokens
@@ -70,15 +69,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         try {
             Claims claims = jwtService.extractValidatedClaims(token);
-            String userId = claims.getSubject();
-            String organizationId = claims.get("org", String.class);
+            String username = claims.getSubject();
 
-            UUID employeeId = UUID.fromString(userId);
-            UUID orgId = UUID.fromString(organizationId);
+            User user = userRepository.findByUsername(username).orElse(null);
 
-            User user = userRepository.findByEmployeeIdAndOrganization_Id(employeeId, orgId).orElse(null);
-
-            if (user == null || !user.isActive()) {
+            if (user == null || !user.isActive() || user.getRole() == null) {
                 filterChain.doFilter(request, response);
                 return;
             }

@@ -13,7 +13,7 @@ public interface LoginRateLimitService {
     /**
      * Checks whether login is currently allowed.
      *
-     * @param username normalized email
+     * @param username username
      * @throws TooManyLoginAttemptsException
      * if login is temporarily blocked
      */
@@ -33,7 +33,7 @@ public interface LoginRateLimitService {
     /**
      * Clears recorded failures after successful login.
      *
-     * @param username normalized email
+     * @param username username
      */
     void recordSuccessfulLogin(
             String username

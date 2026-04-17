@@ -7,7 +7,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.Arrays;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -28,34 +28,32 @@ public class InMemoryLoginRateLimitService implements LoginRateLimitService {
     /** Time period after which login is unlocked. */
     private static final Duration LOCK_DURATION = Duration.ofMinutes(10);
 
-    /** Stores attempt tracking per organization-user key. */
+    /** Stores attempt tracking per username key. */
     private final Map<String, AttemptInfo> attempts = new ConcurrentHashMap<>();
 
     /**
      * Check if login is allowed
      *
      * @param username username
-     * @throws NoSuchAlgorithmException if algorithm fails
      */
     @Override
-    public void checkLoginAllowed(
-            String username
-    ) throws NoSuchAlgorithmException {
+    public void checkLoginAllowed(String username) {
         String key = buildKey(username);
+        Instant now = Instant.now();
+
+        attempts.computeIfPresent(key, (k, info) -> {
+            if (info.lockUntil != null && now.isAfter(info.lockUntil)) {
+                return null;
+            }
+            if (info.lastAttempt != null && now.isAfter(info.lastAttempt.plus(WINDOW_DURATION))) {
+                return null;
+            }
+            return info;
+        });
+
         AttemptInfo info = attempts.get(key);
-
-        if (info == null) {
-            return;
-        }
-
-        LocalDateTime now = LocalDateTime.now();
-
-        if (info.lockUntil != null && now.isBefore(info.lockUntil)) {
+        if (info != null && info.lockUntil != null && now.isBefore(info.lockUntil)) {
             throw new TooManyLoginAttemptsException("Too many login attempts. Please try again later.");
-        }
-
-        if (info.lastAttempt != null && info.lastAttempt.plus(WINDOW_DURATION).isBefore(now)) {
-            attempts.remove(key, info);
         }
     }
 
@@ -63,14 +61,13 @@ public class InMemoryLoginRateLimitService implements LoginRateLimitService {
      * Record failed login
      *
      * @param username username
-     * @throws NoSuchAlgorithmException if algorithm fails
      */
     @Override
     public void recordFailedLogin(
             String username
-    ) throws NoSuchAlgorithmException {
+    ) {
         String key = buildKey(username);
-        LocalDateTime now = LocalDateTime.now();
+        Instant now = Instant.now();
 
         attempts.compute(key, (ignored, existingInfo) -> {
             AttemptInfo info = existingInfo;
@@ -93,12 +90,11 @@ public class InMemoryLoginRateLimitService implements LoginRateLimitService {
      * Record successful login
      *
      * @param username username
-     * @throws NoSuchAlgorithmException if algorithm fails
      */
     @Override
     public void recordSuccessfulLogin(
             String username
-    ) throws NoSuchAlgorithmException {
+    ) {
         String key = buildKey(username);
         attempts.remove(key);
     }
@@ -108,12 +104,16 @@ public class InMemoryLoginRateLimitService implements LoginRateLimitService {
      *
      * @param username username
      * @return unique rate-limit key
-     * @throws NoSuchAlgorithmException if algorithm fails
      */
     private String buildKey(
             String username
-    ) throws NoSuchAlgorithmException {
-        MessageDigest md = MessageDigest.getInstance("SHA-256");
+    ) {
+        MessageDigest md = null;
+        try {
+            md = MessageDigest.getInstance("SHA-256");
+        } catch (NoSuchAlgorithmException e) {
+            throw new RuntimeException(e);
+        }
         return Arrays.toString(md.digest(username.getBytes(StandardCharsets.UTF_8)));
     }
 
@@ -122,7 +122,7 @@ public class InMemoryLoginRateLimitService implements LoginRateLimitService {
      */
     private static final class AttemptInfo {
         private int failedAttempts;
-        private LocalDateTime lastAttempt;
-        private LocalDateTime lockUntil;
+        private Instant lastAttempt;
+        private Instant lockUntil;
     }
 }

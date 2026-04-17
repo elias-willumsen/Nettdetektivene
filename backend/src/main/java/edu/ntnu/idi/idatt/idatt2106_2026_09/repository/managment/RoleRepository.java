@@ -9,5 +9,5 @@ import org.springframework.stereotype.Repository;
  * Transitional legacy role repository retained for migration and test fixture support.
  */
 @Repository
-public interface RoleRepository extends JpaRepository<Role,Long> {
+public interface RoleRepository extends JpaRepository<Role,String> {
 }

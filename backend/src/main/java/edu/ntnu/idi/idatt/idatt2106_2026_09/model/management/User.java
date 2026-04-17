@@ -17,8 +17,9 @@ import java.time.LocalDateTime;
  */
 @Entity
 @Table(
-        name = "users",
-        uniqueConstraints = @UniqueConstraint(name = "", columnNames = {"", ""})
+        name = "users"
+        //,
+        //uniqueConstraints = @UniqueConstraint(name = "", columnNames = {"", ""})
 )
 @Getter
 @Setter
@@ -31,17 +32,17 @@ public class User {
     @Size(max = 50)
     @Setter(AccessLevel.NONE)
     @Column(name = "username", nullable = false, updatable = false, length = 50)
-    String username;
+    private String username;
 
     /** User's hashed password    */
     @NotBlank
     @Size(max = 255)
     @Column(name = "password_hash", nullable = false, length = 255)
-    String passwordHash;
+    private String passwordHash;
 
     /** Fixed authorization role granted to the user. */
     @Enumerated(EnumType.STRING)
-    @Column(name = "role", length = 32)
+    @Column(name = "role", nullable = false, length = 32)
     private SystemRole role;
 
     /** Timestamp for when the user record was first created. */
