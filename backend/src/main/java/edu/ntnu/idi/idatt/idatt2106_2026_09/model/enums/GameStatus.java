@@ -1,4 +1,4 @@
-package edu.ntnu.idi.idatt.idatt2106_2026_09.model.game;
+package edu.ntnu.idi.idatt.idatt2106_2026_09.model.enums;
 
 /**
  * Represents the current state of a game session.

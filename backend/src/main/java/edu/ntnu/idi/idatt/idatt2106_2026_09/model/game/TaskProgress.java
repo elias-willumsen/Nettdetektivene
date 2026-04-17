@@ -1,11 +1,41 @@
 package edu.ntnu.idi.idatt.idatt2106_2026_09.model.game;
 
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+import java.util.UUID;
+
 /**
  * Represents the progress of a single task within a stop point.
  */
+@Entity
+@Table(
+        name = "task_progess"
+        //,
+        //uniqueConstraints = @UniqueConstraint(name = "", columnNames = {"", ""})
+)
+@Getter
+@Setter
+@NoArgsConstructor
 public class TaskProgress {
-    private final int taskNumber;
+
+    /** The id of the task progress*/
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID id;
+
+    /** Returns the task number. */
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private int taskNumber;
+
+    /**  Returns whether the task is unlocked. */
+    @Column(nullable = false)
     private boolean unlocked;
+
+    /**  Returns whether the task is completed. */
+    @Column(nullable = false)
     private boolean completed;
 
     /**
@@ -18,33 +48,6 @@ public class TaskProgress {
         this.taskNumber = taskNumber;
         this.unlocked = unlocked;
         this.completed = false;
-    }
-
-    /**
-     * Returns the task number.
-     *
-     * @return task number
-     */
-    public int getTaskNumber() {
-        return taskNumber;
-    }
-
-    /**
-     * Returns whether the task is unlocked.
-     *
-     * @return true if unlocked, false otherwise
-     */
-    public boolean isUnlocked() {
-        return unlocked;
-    }
-
-    /**
-     * Returns whether the task is completed.
-     *
-     * @return true if completed, false otherwise
-     */
-    public boolean isCompleted() {
-        return completed;
     }
 
     /**
