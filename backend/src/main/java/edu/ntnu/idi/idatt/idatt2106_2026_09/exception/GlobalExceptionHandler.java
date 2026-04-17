@@ -1,0 +1,261 @@
+package edu.ntnu.idi.idatt.idatt2106_2026_09.exception;
+
+import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.common.ApiErrorResponse;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.auth.*;
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.time.LocalDateTime;
+
+/**
+ * Global exception handler that converts application and security exceptions
+ * into standardized API error responses.
+ */
+@RestControllerAdvice
+public class GlobalExceptionHandler {
+
+    /**
+     * Handles malformed or incomplete authentication requests.
+     *
+     * @param exception thrown exception
+     * @param request current HTTP request
+     * @return standardized bad-request response
+     */
+    @ExceptionHandler(AuthenticationRequestException.class)
+    public ResponseEntity<ApiErrorResponse> handleAuthenticationRequestException(
+            AuthenticationRequestException exception,
+            HttpServletRequest request
+    ) {
+        return buildErrorResponse(HttpStatus.BAD_REQUEST, exception, request);
+    }
+
+    /**
+     * Handles invalid login credentials.
+     *
+     * @param exception thrown exception
+     * @param request current HTTP request
+     * @return standardized unauthorized response
+     */
+    @ExceptionHandler(InvalidCredentialsException.class)
+    public ResponseEntity<ApiErrorResponse> handleInvalidCredentialsException(
+            InvalidCredentialsException exception,
+            HttpServletRequest request
+    ) {
+        return buildErrorResponse(HttpStatus.UNAUTHORIZED, exception, request);
+    }
+
+    /**
+     * Handles invalid refresh token failures.
+     *
+     * @param exception thrown exception
+     * @param request current HTTP request
+     * @return standardized unauthorized response
+     */
+    @ExceptionHandler(InvalidRefreshTokenException.class)
+    public ResponseEntity<ApiErrorResponse> handleInvalidRefreshTokenException(
+            InvalidRefreshTokenException exception,
+            HttpServletRequest request
+    ) {
+        return buildErrorResponse(HttpStatus.UNAUTHORIZED, exception, request);
+    }
+
+    /**
+     * Handles invalid password reset token failures.
+     *
+     * @param exception thrown exception
+     * @param request current HTTP request
+     * @return standardized unauthorized response
+     */
+    @ExceptionHandler(InvalidPasswordResetTokenException.class)
+    public ResponseEntity<ApiErrorResponse> handleInvalidPasswordResetTokenException(
+            InvalidPasswordResetTokenException exception,
+            HttpServletRequest request
+    ) {
+        return buildErrorResponse(HttpStatus.UNAUTHORIZED, exception, request);
+    }
+
+    /**
+     * Handles login rate limiting failures.
+     *
+     * @param exception thrown exception
+     * @param request current HTTP request
+     * @return standardized too-many-requests response
+     */
+    @ExceptionHandler(TooManyLoginAttemptsException.class)
+    public ResponseEntity<ApiErrorResponse> handleTooManyLoginAttemptsException(
+            TooManyLoginAttemptsException exception,
+            HttpServletRequest request
+    ) {
+        return buildErrorResponse(HttpStatus.TOO_MANY_REQUESTS, exception, request);
+    }
+
+    /**
+     * Handles invalid client input or illegal arguments.
+     *
+     * @param exception thrown exception
+     * @param request current HTTP request
+     * @return standardized bad-request response
+     */
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<ApiErrorResponse> handleIllegalArgumentException(
+            IllegalArgumentException exception,
+            HttpServletRequest request
+    ) {
+        return buildErrorResponse(HttpStatus.BAD_REQUEST, exception, request);
+    }
+
+    /**
+     * Handles bean-validation failures on request bodies and parameters.
+     *
+     * @param exception thrown exception
+     * @param request current HTTP request
+     * @return standardized bad-request response
+     */
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ApiErrorResponse> handleMethodArgumentNotValidException(
+            MethodArgumentNotValidException exception,
+            HttpServletRequest request
+    ) {
+        String message = exception.getBindingResult().getFieldErrors().stream()
+                .findFirst()
+                .map(fieldError -> fieldError.getField() + " " + fieldError.getDefaultMessage())
+                .orElse("Request validation failed");
+        return buildErrorResponse(HttpStatus.BAD_REQUEST, new IllegalArgumentException(message), request);
+    }
+
+    /**
+     * Handles authorization failures.
+     *
+     * @param exception thrown exception
+     * @param request current HTTP request
+     * @return standardized forbidden response
+     */
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ApiErrorResponse> handleAccessDeniedException(
+            AccessDeniedException exception,
+            HttpServletRequest request
+    ) {
+        return buildErrorResponse(HttpStatus.FORBIDDEN, exception, request);
+    }
+
+    /**
+     * Handles missing or invalid authentication context failures.
+     *
+     * @param exception thrown exception
+     * @param request current HTTP request
+     * @return standardized unauthorized response
+     */
+    @ExceptionHandler(AuthenticationCredentialsNotFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handleAuthenticationCredentialsNotFoundException(
+            AuthenticationCredentialsNotFoundException exception,
+            HttpServletRequest request
+    ) {
+        return buildErrorResponse(HttpStatus.UNAUTHORIZED, exception, request);
+    }
+
+    /**
+     * Handles missing required request parameters.
+     *
+     * @param exception thrown exception
+     * @param request current HTTP request
+     * @return standardized bad-request response
+     */
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    public ResponseEntity<ApiErrorResponse> handleMissingServletRequestParameterException(
+            MissingServletRequestParameterException exception,
+            HttpServletRequest request
+    ) {
+        return buildErrorResponse(HttpStatus.BAD_REQUEST, exception, request);
+    }
+
+    /**
+     * Handles request parameter and path-variable type conversion failures,
+     * such as invalid enum values.
+     *
+     * @param exception thrown exception
+     * @param request current HTTP request
+     * @return standardized bad-request response
+     */
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ApiErrorResponse> handleMethodArgumentTypeMismatchException(
+            MethodArgumentTypeMismatchException exception,
+            HttpServletRequest request
+    ) {
+        return buildErrorResponse(HttpStatus.BAD_REQUEST, exception, request);
+    }
+
+    /**
+     * Handles all response status exception as not-found errors
+     *
+     * @param exception thrown exception
+     * @param request current HTTP request
+     * @return standardised not-found request response
+     */
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<ApiErrorResponse> handleResponseStatusException(
+            ResponseStatusException exception,
+            HttpServletRequest request
+    ) {
+        HttpStatus status = HttpStatus.valueOf(exception.getStatusCode().value());
+
+        ApiErrorResponse response = new ApiErrorResponse(
+                LocalDateTime.now(),
+                status.value(),
+                status.getReasonPhrase(),
+                exception.getReason() != null ? exception.getReason() : exception.getMessage(),
+                request.getRequestURI()
+        );
+
+        return ResponseEntity.status(status).body(response);
+    }
+
+    /**
+     * Handles all uncaught exceptions as internal server errors.
+     *
+     * @param exception thrown exception
+     * @param request current HTTP request
+     * @return standardized internal-server-error response
+     */
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ApiErrorResponse> handleGenericException(
+            Exception exception,
+            HttpServletRequest request
+    ) {
+        return buildErrorResponse(HttpStatus.INTERNAL_SERVER_ERROR, exception, request);
+    }
+
+    /**
+     * Builds a standardized API error response for the given exception and status.
+     *
+     * @param status HTTP status to return
+     * @param exception thrown exception
+     * @param request current HTTP request
+     * @return standardized API error response
+     */
+    private ResponseEntity<ApiErrorResponse> buildErrorResponse(
+            HttpStatus status,
+            Exception exception,
+            HttpServletRequest request
+    ) {
+        ApiErrorResponse response = new ApiErrorResponse(
+                LocalDateTime.now(),
+                status.value(),
+                status.getReasonPhrase(),
+                exception.getMessage(),
+                request.getRequestURI()
+        );
+
+        return ResponseEntity
+                .status(status)
+                .body(response);
+    }
+}
