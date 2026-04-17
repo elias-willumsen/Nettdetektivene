@@ -4,10 +4,10 @@ services:
     container_name: mysql-sandbox
     restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: sandbox_root
-      MYSQL_DATABASE: sandbox_db
-      MYSQL_USER: sandbox_user
-      MYSQL_PASSWORD: sandbox_pass
+      MYSQL_ROOT_PASSWORD: ${SANDBOX_ROOT_PASS}
+      MYSQL_DATABASE: ${SANDBOX_DB}
+      MYSQL_USER: ${SANDBOX_USER}
+      MYSQL_PASSWORD: ${SANDBOX_PASS}
     ports:
       - "3306:3306"
     volumes:
