@@ -12,11 +12,11 @@
 
     <footer class="bottom-bar">
       <div class="left-controls">
-        <div class="avatar-box">
+        <button class="icon-btn">
           <router-link to="/pupilProfile">
             <img src="../../assets/images/avatar_icon.png" alt="User Avatar" class="avatar-img" />
           </router-link>
-        </div>
+        </button>
         <button class="icon-btn">
           <img src="@/assets/images/speaker_icon.png" alt="Volume" class="speaker-icon" />
         </button>
@@ -30,12 +30,29 @@
           <img src="@/assets/images/question_icon.png" alt="Help" class="help-img" />
         </router-link>
         <router-link to="/pupilNote" class="icon-btn notebook-btn">
-          <img src="@/assets/images/notebook.jpeg" alt="Notebook" class="notebook-img" />
+          <img src="@/assets/images/notebook_icon.png" alt="Notebook" class="notebook-img" />
         </router-link>
       </div>
     </footer>
   </div>
 </template>
+<script setup lang="ts">
+  import {computed} from 'vue';
+
+  const props = defineProps
+  <
+  {
+  bgImage?: string
+  }>();
+
+  const layoutStyle = computed(() => {
+  if (!props.bgImage) return {};
+
+  return {
+  '--page-bg': `url(${props.bgImage})`
+};
+});
+</script>
 
 <style scoped>
 .page-container {
@@ -43,12 +60,14 @@
   grid-template-rows: auto 1fr auto;
   height: 100vh;
 }
+
 .content {
   overflow-y: hidden;
   padding: 20px;
   border-bottom-left-radius: 0;
   border-bottom-right-radius: 0;
 }
+
 .bottom-bar {
   background-color: rgba(101, 101, 101, 0.4);
   width: 100%;
@@ -66,14 +85,13 @@
   display: flex;
   align-items: flex-end;
   gap: 25px;
+  padding-right: 40px;
 }
 .icon-btn {
   height: 30px;
   width: auto;
   background: none;
   border: none;
-  padding: 0;
-  margin: 0;
   cursor: pointer;
   outline: none;
   display: flex;
@@ -91,12 +109,12 @@
 }
 .avatar-img {
   width: 90px;
-  height: auto;
+  border-radius: 50%;
 }
 .notebook-img {
-  width: 50px;
-  height: auto;
+  width: 60px;
+}
+.help-img{
+  width: 30px;
 }
 </style>
-<script setup lang="ts">
-</script>

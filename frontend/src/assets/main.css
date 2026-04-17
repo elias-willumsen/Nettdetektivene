@@ -30,3 +30,7 @@ button{
 button:hover {
     transform: scale(var(--transformation-scale));
 }
+.btn-return{
+    width: 180px;
+    color: white;
+}
