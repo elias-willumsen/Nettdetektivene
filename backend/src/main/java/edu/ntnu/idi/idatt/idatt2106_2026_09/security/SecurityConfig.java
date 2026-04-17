@@ -16,7 +16,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 
 /**
  * Spring Security configuration for stateless JWT-based authentication.
- * Public bootstrap and authentication endpoints are explicitly allowed,
+ * Public authentication endpoints are explicitly allowed,
  * while all other endpoints require authentication by default.
  */
 @Configuration
@@ -62,14 +62,11 @@ public class SecurityConfig {
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 )
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(HttpMethod.POST, "/organizations").permitAll()
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers(
                                 "/auth/login",
                                 "/auth/refresh",
-                                "/auth/logout",
-                                "/recovery/verify",
-                                "/recovery/reset-password"
+                                "/auth/logout"
                         ).permitAll()
                         .requestMatchers(API_DOCUMENTATION_ENDPOINTS)
                         .access((authentication, context) -> new org.springframework.security.authorization.AuthorizationDecision(docsPublic))
