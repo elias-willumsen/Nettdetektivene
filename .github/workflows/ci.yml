@@ -149,7 +149,12 @@ jobs:
         run: nohup ./mvnw spring-boot:run > backend.log 2>&1 &
 
       - name: Wait for backend
-        run: npx wait-on http://127.0.0.1:8080 --timeout 60000
+        run: npx wait-on http://127.0.0.1:8080 --timeout 120000
+
+      - name: Show backend log on failure
+        if: failure()
+        run: cat backend/backend.log
+        run: ps aux | grep java || true
 
       - name: Run Cypress E2E
         working-directory: frontend
