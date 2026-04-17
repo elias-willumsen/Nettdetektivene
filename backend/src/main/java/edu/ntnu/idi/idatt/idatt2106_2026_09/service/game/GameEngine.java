@@ -1,8 +1,8 @@
-package edu.ntnu.idi.idatt.idatt2106_2026_09.game.service;
+package edu.ntnu.idi.idatt.idatt2106_2026_09.service.game;
 
-import edu.ntnu.idi.idatt.idatt2106_2026_09.game.model.GameSession;
-import edu.ntnu.idi.idatt.idatt2106_2026_09.game.model.StopPointProgress;
-import edu.ntnu.idi.idatt.idatt2106_2026_09.game.model.TaskProgress;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.model.game.GameSession;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.model.game.StopPointProgress;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.model.game.TaskProgress;
 
 /**
  * Core game logic engine responsible for handling game progression.

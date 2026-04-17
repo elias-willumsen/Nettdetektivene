@@ -1,4 +1,4 @@
-package edu.ntnu.idi.idatt.idatt2106_2026_09.game.model;
+package edu.ntnu.idi.idatt.idatt2106_2026_09.model.game;
 
 import java.util.ArrayList;
 import java.util.List;

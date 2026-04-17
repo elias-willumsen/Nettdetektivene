@@ -1,4 +1,4 @@
-package edu.ntnu.idi.idatt.idatt2106_2026_09.game.model;
+package edu.ntnu.idi.idatt.idatt2106_2026_09.model.game;
 
 /**
  * Represents the progress of a single task within a stop point.

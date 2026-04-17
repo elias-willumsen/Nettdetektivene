@@ -1,12 +1,13 @@
-package edu.ntnu.idi.idatt.idatt2106_2026_09.game.service;
+package edu.ntnu.idi.idatt.idatt2106_2026_09.service.game;
 
 
-import edu.ntnu.idi.idatt.idatt2106_2026_09.game.model.GameSession;
-import edu.ntnu.idi.idatt.idatt2106_2026_09.game.model.GameStatus;
-import edu.ntnu.idi.idatt.idatt2106_2026_09.game.model.StopPointProgress;
-import edu.ntnu.idi.idatt.idatt2106_2026_09.game.model.TaskProgress;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+
+import edu.ntnu.idi.idatt.idatt2106_2026_09.model.game.GameSession;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.model.game.GameStatus;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.model.game.StopPointProgress;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.model.game.TaskProgress;
 
 import java.util.List;
 
