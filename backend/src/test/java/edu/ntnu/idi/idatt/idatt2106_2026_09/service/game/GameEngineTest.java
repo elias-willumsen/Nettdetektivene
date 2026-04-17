@@ -5,7 +5,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import edu.ntnu.idi.idatt.idatt2106_2026_09.model.game.GameSession;
-import edu.ntnu.idi.idatt.idatt2106_2026_09.model.game.GameStatus;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.model.enums.GameStatus;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.model.game.StopPointProgress;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.model.game.TaskProgress;
 
@@ -14,7 +14,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Unit tests for GameEngine.
+ * Unit tests for {@link GameEngine}.
  * Verifies progression logic, unlocking rules and edge cases.
  */
 class GameEngineTest {
@@ -28,6 +28,9 @@ class GameEngineTest {
         session = new GameSession();
     }
 
+    /**
+     * Ensures that a player's progress is tracked inn new session
+     */
     @Test
     void newSession_shouldTrackPlayerProgress() {
         assertNotNull(session.getId());
@@ -36,6 +39,9 @@ class GameEngineTest {
         assertFalse(session.getStopPoints().isEmpty());
     }
 
+    /**
+     * Ensures that a session should support multiple stop points
+     */
     @Test
     void session_shouldSupportMultipleStopPoints() {
         List<StopPointProgress> stopPoints = session.getStopPoints();
@@ -46,6 +52,9 @@ class GameEngineTest {
         assertEquals("Postkontoret", stopPoints.get(2).getName());
     }
 
+    /**
+     * Ensures that each stop point should contain three tasks
+     */
     @Test
     void eachStopPoint_shouldContainThreeTasks() {
         for (StopPointProgress stopPoint : session.getStopPoints()) {
@@ -53,6 +62,9 @@ class GameEngineTest {
         }
     }
 
+    /**
+     * Ensures that only the first ever stop point is unlocked initially
+     */
     @Test
     void onlyFirstStopPoint_shouldBeUnlockedInitially() {
         List<StopPointProgress> stopPoints = session.getStopPoints();
@@ -62,6 +74,9 @@ class GameEngineTest {
         assertFalse(stopPoints.get(2).isUnlocked());
     }
 
+    /**
+     *  Ensures that for new stop point, only the first tasks is unlocked
+     */
     @Test
     void firstTaskInEachStopPoint_shouldBeUnlockedInitially() {
         for (StopPointProgress stopPoint : session.getStopPoints()) {
@@ -73,6 +88,9 @@ class GameEngineTest {
         }
     }
 
+    /**
+     * Ensures that game status is in progress when started
+     */
     @Test
     void startGame_shouldSetSessionStatusToInProgress() {
         gameEngine.startGame(session);
@@ -80,6 +98,9 @@ class GameEngineTest {
         assertEquals(GameStatus.IN_PROGRESS, session.getStatus());
     }
 
+    /**
+     * Ensures that completed tasks with correct answers should be marked as completed
+     */
     @Test
     void completeTask_withCorrectAnswer_shouldMarkTaskAsCompleted() {
         gameEngine.startGame(session);
@@ -87,9 +108,12 @@ class GameEngineTest {
         boolean result = gameEngine.completeTask(session, 0, 1, true);
 
         assertTrue(result);
-        assertTrue(session.getStopPoints().get(0).getTasks().get(0).isCompleted());
+        assertTrue(session.getStopPoints().getFirst().getTasks().getFirst().isCompleted());
     }
 
+    /**
+     * Ensures that completed task with correct answers should unlock next task
+     */
     @Test
     void completeTask_withCorrectAnswer_shouldUnlockNextTask() {
         gameEngine.startGame(session);
@@ -97,9 +121,12 @@ class GameEngineTest {
         boolean result = gameEngine.completeTask(session, 0, 1, true);
 
         assertTrue(result);
-        assertTrue(session.getStopPoints().get(0).getTasks().get(1).isUnlocked());
+        assertTrue(session.getStopPoints().getFirst().getTasks().get(1).isUnlocked());
     }
 
+    /**
+     * Ensures that tasks completed with incorrect answers requires retry
+     */
     @Test
     void completeTask_withIncorrectAnswer_shouldRequireRetry() {
         gameEngine.startGame(session);
@@ -107,10 +134,13 @@ class GameEngineTest {
         boolean result = gameEngine.completeTask(session, 0, 1, false);
 
         assertFalse(result);
-        assertFalse(session.getStopPoints().get(0).getTasks().get(0).isCompleted());
-        assertFalse(session.getStopPoints().get(0).getTasks().get(1).isUnlocked());
+        assertFalse(session.getStopPoints().getFirst().getTasks().getFirst().isCompleted());
+        assertFalse(session.getStopPoints().getFirst().getTasks().get(1).isUnlocked());
     }
 
+    /**
+     * Ensures that locked tasks cannot be unlocked
+     */
     @Test
     void completeTask_shouldNotAllowLockedTaskToBeCompleted() {
         gameEngine.startGame(session);
@@ -118,9 +148,12 @@ class GameEngineTest {
         boolean result = gameEngine.completeTask(session, 0, 2, true);
 
         assertFalse(result);
-        assertFalse(session.getStopPoints().get(0).getTasks().get(1).isCompleted());
+        assertFalse(session.getStopPoints().getFirst().getTasks().get(1).isCompleted());
     }
 
+    /**
+     * Ensures that completing all tasks in a stop point should render stop point completed
+     */
     @Test
     void completingAllTasksInStopPoint_shouldCompleteStopPoint() {
         gameEngine.startGame(session);
@@ -133,6 +166,9 @@ class GameEngineTest {
         assertTrue(session.getStopPoints().get(0).isCompleted());
     }
 
+    /**
+     * Ensures that completing a stop point should unlock the next stop point
+     */
     @Test
     void completingStopPoint_shouldUnlockNextStopPoint() {
         gameEngine.startGame(session);
@@ -144,6 +180,9 @@ class GameEngineTest {
         assertTrue(session.getStopPoints().get(1).isUnlocked());
     }
 
+    /**
+     * Ensures that stop points should unlock sequentially
+     */
     @Test
     void stopPoints_shouldUnlockSequentially() {
         gameEngine.startGame(session);
@@ -165,6 +204,9 @@ class GameEngineTest {
         assertTrue(session.getStopPoints().get(2).isUnlocked());
     }
 
+    /**
+     * Ensures that completing the last stop point clears the entire game
+     */
     @Test
     void completingLastStopPoint_shouldCompleteWholeGame() {
         gameEngine.startGame(session);
@@ -187,6 +229,9 @@ class GameEngineTest {
         assertEquals(GameStatus.COMPLETED, session.getStatus());
     }
 
+    /**
+     * Ensures that completing already completed tasks is invalid
+     */
     @Test
     void completeTask_shouldNotAllowAlreadyCompletedTask() {
         gameEngine.startGame(session);
@@ -200,6 +245,9 @@ class GameEngineTest {
         assertFalse(result);
     }
 
+    /**
+     * Ensures that lock stop points should not be completed
+     */
     @Test
     void completeTask_shouldNotAllowLockedStopPoint() {
         gameEngine.startGame(session);
@@ -210,6 +258,9 @@ class GameEngineTest {
         assertFalse(result);
     }
 
+    /**
+     * Ensures completing invalid task number is handled
+     */
     @Test
     void completeTask_shouldHandleInvalidTaskNumber() {
         gameEngine.startGame(session);
@@ -219,7 +270,10 @@ class GameEngineTest {
         assertFalse(result);
     }
 
-@Test
+    /**
+     * Ensures that completing task number out of bound should be handled
+     */
+    @Test
     void completeTask_shouldHandleTaskNumberOutOfBounds() {
         gameEngine.startGame(session);
     
