@@ -153,8 +153,9 @@ jobs:
 
       - name: Show backend log on failure
         if: failure()
-        run: cat backend/backend.log
-        run: ps aux | grep java || true
+        run: |
+          cat backend/backend.log || true
+          ps aux | grep java || true
 
       - name: Run Cypress E2E
         working-directory: frontend
