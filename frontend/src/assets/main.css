@@ -1,1 +1,32 @@
+@import './variables.css';
 
+body {
+    min-height: 100vh;
+    color: var(--color-text);
+    font-family: var(--font-family), serif;
+    overflow: hidden;
+    margin: 0;
+}
+
+h1 { font-size: 2.4rem; }
+h2 { font-size: 2.1rem; }
+h3 { font-size: 1.8rem; }
+p { font-size: 1.2rem; }
+
+.small-text { font-size: 0.9rem; }
+.large-text { font-size: 1.5rem; }
+
+button{
+    color: var(--color-text);
+    font-weight: 500;
+    height: 3.0rem;
+    border-radius: var(--btn-radius);
+    border: none;
+    font-size: 1.6rem;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+}
+
+button:hover {
+    transform: scale(var(--transformation-scale));
+}
