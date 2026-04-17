@@ -1,0 +1,25 @@
+services:
+  mysql-sandbox:
+    image: mysql:8.4
+    container_name: mysql-sandbox
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${SANDBOX_ROOT_PASS}
+      MYSQL_DATABASE: ${SANDBOX_DB}
+      MYSQL_USER: ${SANDBOX_USER}
+      MYSQL_PASSWORD: ${SANDBOX_PASS}
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-sandbox-data:/var/lib/mysql
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+volumes:
+  mysql-sandbox-data:
