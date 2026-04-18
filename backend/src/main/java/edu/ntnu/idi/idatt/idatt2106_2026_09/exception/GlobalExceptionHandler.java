@@ -2,6 +2,10 @@ package edu.ntnu.idi.idatt.idatt2106_2026_09.exception;
 
 import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.common.ApiErrorResponse;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.auth.*;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.game.GameSessionNotFoundException;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.game.StopPointLockedException;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.game.TaskAlreadyCompletedException;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.game.TaskLockedException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -96,6 +100,68 @@ public class GlobalExceptionHandler {
             HttpServletRequest request
     ) {
         return buildErrorResponse(HttpStatus.TOO_MANY_REQUESTS, exception, request);
+    }
+
+    // ── Game exceptions ──────────────────────────────────────────────────────
+
+    /**
+     * Handles a missing game session.
+     *
+     * @param exception thrown exception
+     * @param request current HTTP request
+     * @return standardized 404 not-found response
+     */
+    @ExceptionHandler(GameSessionNotFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handleGameSessionNotFoundException(
+            GameSessionNotFoundException exception,
+            HttpServletRequest request
+    ) {
+        return buildErrorResponse(HttpStatus.NOT_FOUND, exception, request);
+    }
+
+    /**
+     * Handles an attempt to access a locked stop point.
+     *
+     * @param exception thrown exception
+     * @param request current HTTP request
+     * @return standardized 409 conflict response
+     */
+    @ExceptionHandler(StopPointLockedException.class)
+    public ResponseEntity<ApiErrorResponse> handleStopPointLockedException(
+            StopPointLockedException exception,
+            HttpServletRequest request
+    ) {
+        return buildErrorResponse(HttpStatus.CONFLICT, exception, request);
+    }
+
+    /**
+     * Handles an attempt to access a locked task.
+     *
+     * @param exception thrown exception
+     * @param request current HTTP request
+     * @return standardized 409 conflict response
+     */
+    @ExceptionHandler(TaskLockedException.class)
+    public ResponseEntity<ApiErrorResponse> handleTaskLockedException(
+            TaskLockedException exception,
+            HttpServletRequest request
+    ) {
+        return buildErrorResponse(HttpStatus.CONFLICT, exception, request);
+    }
+
+    /**
+     * Handles an attempt to complete an already-completed task.
+     *
+     * @param exception thrown exception
+     * @param request current HTTP request
+     * @return standardized 409 conflict response
+     */
+    @ExceptionHandler(TaskAlreadyCompletedException.class)
+    public ResponseEntity<ApiErrorResponse> handleTaskAlreadyCompletedException(
+            TaskAlreadyCompletedException exception,
+            HttpServletRequest request
+    ) {
+        return buildErrorResponse(HttpStatus.CONFLICT, exception, request);
     }
 
     /**
