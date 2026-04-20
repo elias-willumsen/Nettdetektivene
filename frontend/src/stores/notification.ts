@@ -1,9 +1,10 @@
 import { defineStore } from 'pinia'
-import { ref, type Ref } from 'vue'
+import { computed, ref, type Ref } from 'vue'
 
 export const useNotificationStore = defineStore('notification', () => {
   let notifications: Ref<{ id: number, message: String }[]> = ref([])
   let nextId = 0
+  const notificationList = computed(() => notifications.value)
 
   const showNotification = (message: String, duration: number) => {
     let id = nextId++
@@ -20,5 +21,5 @@ export const useNotificationStore = defineStore('notification', () => {
     notifications.value = notifications.value.filter(n => n.id !== id);
   }
 
-  return { notifications, showNotification }
+  return { notificationList, showNotification }
 })
