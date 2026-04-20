@@ -27,7 +27,6 @@ public class TaskProgress {
     private UUID id;
 
     /** Returns the task number. */
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int taskNumber;
 
     /**  Returns whether the task is unlocked. */
