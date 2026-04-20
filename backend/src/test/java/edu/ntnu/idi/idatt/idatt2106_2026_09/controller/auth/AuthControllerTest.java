@@ -1,25 +1,15 @@
-package edu.ntnu.idi.idatt.internal_control_system.controller.auth;
-
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+package edu.ntnu.idi.idatt.idatt2106_2026_09.controller.auth;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import edu.ntnu.idi.idatt.internal_control_system.controller.ControllerTestSecurityConfig;
-import edu.ntnu.idi.idatt.internal_control_system.dto.auth.LoginRequest;
-import edu.ntnu.idi.idatt.internal_control_system.dto.auth.LoginResponse;
-import edu.ntnu.idi.idatt.internal_control_system.dto.auth.RefreshTokenRequest;
-import edu.ntnu.idi.idatt.internal_control_system.exception.GlobalExceptionHandler;
-import edu.ntnu.idi.idatt.internal_control_system.exception.auth.InvalidRefreshTokenException;
-import edu.ntnu.idi.idatt.internal_control_system.model.enums.SystemRole;
-import edu.ntnu.idi.idatt.internal_control_system.security.SecurityConfig;
-import edu.ntnu.idi.idatt.internal_control_system.service.auth.AuthService;
-import java.time.LocalDateTime;
-import java.util.UUID;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.controller.ControllerTestSecurityConfig;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.auth.LoginRequest;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.auth.LoginResponse;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.auth.RefreshTokenRequest;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.GlobalExceptionHandler;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.auth.InvalidRefreshTokenException;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.model.enums.SystemRole;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.security.SecurityConfig;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.service.auth.AuthService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -27,6 +17,15 @@ import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+
+
+import java.time.LocalDateTime;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
  * MVC tests for {@link AuthController}.
@@ -53,16 +52,14 @@ class AuthControllerTest {
      */
     @Test
     void loginShouldReturnOkWithLoginResponseJson() throws Exception {
-        LoginRequest request = new LoginRequest("Acme", "user@acme.no", "password123");
+        LoginRequest request = new LoginRequest("oscar",  "password123");
         LoginResponse response = new LoginResponse(
                 "access-token",
                 "refresh-token",
                 LocalDateTime.of(2026, 3, 28, 12, 0),
                 LocalDateTime.of(2026, 3, 29, 12, 0),
-                UUID.randomUUID(),
-                UUID.randomUUID(),
-                "user@acme.no",
-                SystemRole.ADMIN
+                "oscar",
+                SystemRole.TEACHER
         );
         when(authService.login(any(LoginRequest.class))).thenReturn(response);
 
@@ -72,8 +69,8 @@ class AuthControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.accessToken").value("access-token"))
                 .andExpect(jsonPath("$.refreshToken").value("refresh-token"))
-                .andExpect(jsonPath("$.email").value("user@acme.no"))
-                .andExpect(jsonPath("$.role").value("ADMIN"));
+                .andExpect(jsonPath("$.username").value("oscar"))
+                .andExpect(jsonPath("$.role").value("TEACHER"));
 
         verify(authService).login(any(LoginRequest.class));
     }
@@ -87,8 +84,7 @@ class AuthControllerTest {
     void loginShouldReturnBadRequestForInvalidPayload() throws Exception {
         String invalidJson = """
                 {
-                  "organizationName": "",
-                  "email": "not-an-email",
+                  "username": "not-a-username",
                   "password": "short"
                 }
                 """;
