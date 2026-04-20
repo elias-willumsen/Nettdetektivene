@@ -4,7 +4,6 @@ import edu.ntnu.idi.idatt.idatt2106_2026_09.model.enums.GameStatus;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.model.management.User;
 import jakarta.persistence.*;
 import lombok.Getter;
-import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
@@ -21,12 +20,10 @@ import java.util.UUID;
 @Table(name = "game_session")
 @Getter
 @Setter
-@NoArgsConstructor
 public class GameSession {
 
     /** The unique ID of the session. */
     @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
     @Column(name = "game_session_id", nullable = false, updatable = false)
     private UUID id;
 
@@ -55,16 +52,25 @@ public class GameSession {
 
     /**
      * Creates a new game session with default stop points.
-     *
-     * @param user owner of the session
      */
-    public GameSession(User user) {
-        this.user = user;
+    public GameSession() {
+        this.id = UUID.randomUUID();
         this.status = GameStatus.NOT_STARTED;
+        this.stopPoints = new ArrayList<>();
 
         addStopPoint(new StopPointProgress(1, "Nyhetskvartalet", true));
         addStopPoint(new StopPointProgress(2, "Fotografen", false));
         addStopPoint(new StopPointProgress(3, "Postkontoret", false));
+    }
+
+    /**
+     * Creates a new game session for a user with default stop points.
+     *
+     * @param user owner of the session
+     */
+    public GameSession(User user) {
+        this();
+        this.user = user;
     }
 
     /**
@@ -97,7 +103,16 @@ public class GameSession {
     @PrePersist
     private void prePersist() {
         LocalDateTime now = LocalDateTime.now();
-        this.createdAt = now;
+
+        if (this.id == null) {
+            this.id = UUID.randomUUID();
+        }
+        if (this.status == null) {
+            this.status = GameStatus.NOT_STARTED;
+        }
+        if (this.createdAt == null) {
+            this.createdAt = now;
+        }
         this.updatedAt = now;
     }
 
