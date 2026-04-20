@@ -11,7 +11,6 @@ import edu.ntnu.idi.idatt.idatt2106_2026_09.model.notebook.OfficialNote;
 
 /**
  * Repository for official notes.
- * 
  * It is used to fetch premade notes that have been unlocked for a specific student.
  */
 @Repository

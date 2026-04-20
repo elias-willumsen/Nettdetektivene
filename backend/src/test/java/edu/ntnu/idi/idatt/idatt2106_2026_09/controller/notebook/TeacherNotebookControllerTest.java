@@ -36,6 +36,11 @@ public class TeacherNotebookControllerTest {
     @MockitoBean
     private NotebookService notebookService;
 
+    /**
+     * Ensures that fetching pupil's private notes for teachers should return expected JSON payload
+     *
+     * @throws Exception if the request fails
+     */
     @Test
     @DisplayName("GET /api/teacher/notebook/{studentId}/private-notes should return student's private notes")
     void getStudentPrivateNotes_shouldReturnPrivateNotes() throws Exception {

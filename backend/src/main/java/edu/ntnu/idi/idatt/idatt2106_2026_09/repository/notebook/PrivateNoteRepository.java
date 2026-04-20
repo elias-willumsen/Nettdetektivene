@@ -10,7 +10,6 @@ import edu.ntnu.idi.idatt.idatt2106_2026_09.model.notebook.PrivateNote;
 
 /**
  * Repository for student private notes.
- * 
  * It is used to fetch and store a student's personal notes/reflections.
  */
 @Repository

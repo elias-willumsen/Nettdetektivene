@@ -3,31 +3,24 @@ package edu.ntnu.idi.idatt.idatt2106_2026_09.dto.notebook;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
- * Response playload representing a student's private note.
- * 
- * @param id the unique id of the private note
- * @param userId the id of the student/user
- * @param stopId the id of the stop connected to a note
- * @param title the title of the private note
- * @param content the content of the private note
+ * Response for a student's private note.
  */
-@Schema(description = "Response playload representing a student's private note.")
+@Schema(description = "Response payload returned after successfully created a private note for users.")
 public record PrivateNoteResponse(
+        @Schema(description = "Identifier of the note.", example = "13")
+        Integer id,
 
-    @Schema(description = "Unique id of the private note", example = "1")
-    Integer id,
+        @Schema(description = "Identifier of the player.", example = "051213")
+        Integer userId,
 
-    @Schema(description = "Id of the student/user who owns the note", example = "1")
-    Integer userId,
+        @Schema(description = "Identifier of the stopping point.", example = "NYKV02")
+        Integer stopId,
 
-    @Schema(description = "Id of the stop connected to a note", example = "1")
-    Integer stopId,
+        @Schema(description = "Title of the note.", example = "Nyhetskvartal steg 2")
+        String title,
 
-    @Schema(description = "The title of the private note", example = "Mine tanker")
-    String title,
-
-    @Schema(description = "Content of the private note", example = "Jeg lærte å være mer kritisk til kilder.")
-    String content
+        @Schema(description = "Content of the note.", example = "Husk å sjekke nyhetskilden.")
+        String content
 ) {
 
 }
