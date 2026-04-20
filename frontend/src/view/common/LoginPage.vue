@@ -7,6 +7,7 @@ const mode = ref<'login' | 'register'>('login')
 const form = reactive({
     username: '',
     password: '',
+    role: '',
     school: '',
 })
 
@@ -53,6 +54,15 @@ function openAuthBox() {
                     <label class="field">
                         <span>Passord</span>
                         <input v-model="form.password" type="password" />
+                    </label>
+
+                    <label v-if="mode === 'register'" class="field">
+                        <span>Rolle</span>
+                        <select v-model="form.role">
+                            <option value="" disabled>Velg rolle</option>
+                            <option value="teacher">Lærer</option>
+                            <option value="pupil">Elev</option>
+                        </select>
                     </label>
 
                     <label v-if="mode === 'register'" class="field">
@@ -163,6 +173,14 @@ h1 {
     border: 1px solid #c8ced8;
     border-radius: 0.5rem;
     font: inherit;
+}
+
+.field select {
+    padding: 0.75rem 0.85rem;
+    border: 1px solid #c8ced8;
+    border-radius: 0.5rem;
+    font: inherit;
+    background: #fff;
 }
 
 .continue-button {
