@@ -1,63 +1,32 @@
 package edu.ntnu.idi.idatt.idatt2106_2026_09.model.game;
 
-import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 
 /**
  * Represents the progress of a single stop point in the game.
  * A stop point contains multiple tasks that must be completed
  * in order to progress further in the game.
  */
-@Entity
-@Table(name = "stop_point_progress")
 @Getter
 @Setter
 @NoArgsConstructor
 public class StopPointProgress {
 
-    /** The unique identifier of a stop point progress */
-    @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
-    private UUID id;
-
-    /** The stop progress name
-     * -- GETTER --
-     *  Returns the name of the stop point.
-     *
-     */
-    @Column(name = "point_progress_name", nullable = false, length = 50)
+    /** The name of the stop point. */
     private String name;
 
-    /** The boolean value if a stop point is unlocked or not
-     * -- GETTER --
-     *  Returns whether the stop point is unlocked.
-     *
-     */
-    @Column(nullable = false)
+    /** Whether the stop point is unlocked. */
     private boolean unlocked;
 
-    /** The boolean value if a stop point is completed or not
-     * -- GETTER --
-     *  Returns whether the stop point is completed.
-     *
-     */
-    @Column(nullable = false)
+    /** Whether the stop point is completed. */
     private boolean completed;
 
-
-    /** Returns the list of all tasks in the stop point
-     * -- GETTER --
-     *  Returns the tasks belonging to this stop point.
-     *
-     */
-    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
-    @JoinColumn(name = "stop_point_progress_id")
+    /** The tasks belonging to this stop point. */
     private List<TaskProgress> tasks = new ArrayList<>();
 
     /**
