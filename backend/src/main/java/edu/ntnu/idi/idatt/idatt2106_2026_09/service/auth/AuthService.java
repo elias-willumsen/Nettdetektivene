@@ -14,7 +14,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.security.NoSuchAlgorithmException;
-import java.util.Locale;
 
 /**
  * Service responsible for organization-scoped authentication workflows.
@@ -60,7 +59,7 @@ public class AuthService {
                     }
                 });
 
-        if (!user.isActive() || !passwordEncoder.matches(request.password(), user.getPasswordHash())) {
+        if (!passwordEncoder.matches(request.password(), user.getPasswordHash())) {
             throw invalidCredentials(normalizedUsername);
         }
 
@@ -88,10 +87,6 @@ public class AuthService {
 
         RefreshToken validatedToken = refreshTokenService.validateRefreshToken(refreshToken);
         User user = validatedToken.getUser();
-
-        if (!user.isActive()) {
-            throw new InvalidRefreshTokenException("Invalid refresh token");
-        }
 
         RefreshTokenService.IssuedRefreshToken newRefreshToken =
                 refreshTokenService.rotateValidatedRefreshToken(validatedToken);
@@ -150,7 +145,7 @@ public class AuthService {
      * @param user user to validate
      */
     private void validateUser(User user) {
-        if (user == null || user.getUsername() == null) {
+        if (user == null || user.getId() == null) {
             throw new AuthenticationRequestException("user must be a persisted user");
         }
     }
