@@ -1,17 +1,80 @@
 <script setup lang="ts">
 import { reactive, ref } from 'vue'
+import { authApi } from '@/api/services'
 import feideIcon from '@/assets/images/feide_icon.svg'
 
 const showAuthBox = ref(false)
 const mode = ref<'login' | 'register'>('login')
+const isSubmitting = ref(false)
+const successMessage = ref('')
+const errorMessage = ref('')
 const form = reactive({
+    firstName: '',
+    lastName: '',
     username: '',
     password: '',
-    school: '',
+    role: '',
+    schools: '',
 })
 
 function openAuthBox() {
     showAuthBox.value = true
+}
+
+function setMode(nextMode: 'login' | 'register') {
+    mode.value = nextMode
+    errorMessage.value = ''
+    if (nextMode === 'register') {
+        successMessage.value = ''
+    }
+}
+
+async function handleContinue() {
+    errorMessage.value = ''
+
+    if (mode.value !== 'register') {
+        return
+    }
+
+    if (
+        !form.username.trim() ||
+        !form.password ||
+        !form.firstName.trim() ||
+        !form.lastName.trim() ||
+        !form.role ||
+        !form.schools.trim()
+    ) {
+        errorMessage.value = 'Fyll ut alle feltene for å registrere en konto.'
+        successMessage.value = ''
+        return
+    }
+
+    isSubmitting.value = true
+
+    try {
+        const response = await authApi.register({
+            username: form.username.trim(),
+            password: form.password,
+            firstName: form.firstName.trim(),
+            lastName: form.lastName.trim(),
+            role: form.role as 'PUPIL' | 'TEACHER',
+            schools: form.schools.trim(),
+        })
+
+        successMessage.value = response.data.message
+        mode.value = 'login'
+        form.firstName = ''
+        form.lastName = ''
+        form.username = ''
+        form.password = ''
+        form.role = ''
+        form.schools = ''
+    } catch (error) {
+        errorMessage.value = (error as { message?: string }).message || 'Registreringen feilet.'
+        successMessage.value = ''
+    } finally {
+        isSubmitting.value = false
+    }
 }
 </script>
 
@@ -30,7 +93,7 @@ function openAuthBox() {
                         type="button"
                         class="tab-button"
                         :class="{ active: mode === 'login' }"
-                        @click="mode = 'login'"
+                        @click="setMode('login')"
                     >
                         Logg inn
                     </button>
@@ -38,13 +101,23 @@ function openAuthBox() {
                         type="button"
                         class="tab-button"
                         :class="{ active: mode === 'register' }"
-                        @click="mode = 'register'"
+                        @click="setMode('register')"
                     >
                         Registrer
                     </button>
                 </div>
 
                 <div class="auth-fields">
+                    <label v-if="mode === 'register'" class="field">
+                        <span>Fornavn</span>
+                        <input v-model="form.firstName" type="text" />
+                    </label>
+
+                    <label v-if="mode === 'register'" class="field">
+                        <span>Etternavn</span>
+                        <input v-model="form.lastName" type="text" />
+                    </label>
+
                     <label class="field">
                         <span>Brukernavn</span>
                         <input v-model="form.username" type="text" />
@@ -56,14 +129,35 @@ function openAuthBox() {
                     </label>
 
                     <label v-if="mode === 'register'" class="field">
-                        <span>Skole</span>
-                        <input v-model="form.school" type="text" />
+                        <span>Rolle</span>
+                        <select v-model="form.role">
+                            <option value="" disabled>Velg rolle</option>
+                            <option value="TEACHER">Lærer</option>
+                            <option value="PUPIL">Elev</option>
+                        </select>
+                    </label>
+
+                    <label v-if="mode === 'register'" class="field">
+                        <span>Skoler</span>
+                        <input
+                            v-model="form.schools"
+                            type="text"
+                            placeholder="Skoler, separert med komma"
+                        />
                     </label>
                 </div>
 
-                <button type="button" class="continue-button">
+                <button type="button" class="continue-button" :disabled="isSubmitting" @click="handleContinue">
                     Gå videre
                 </button>
+
+                <p v-if="successMessage" class="feedback success-message">
+                    {{ successMessage }}
+                </p>
+
+                <p v-if="errorMessage" class="feedback error-message">
+                    {{ errorMessage }}
+                </p>
             </div>
         </div>
     </section>
@@ -165,6 +259,14 @@ h1 {
     font: inherit;
 }
 
+.field select {
+    padding: 0.75rem 0.85rem;
+    border: 1px solid #c8ced8;
+    border-radius: 0.5rem;
+    font: inherit;
+    background: #fff;
+}
+
 .continue-button {
     align-self: stretch;
     padding: 0.8rem 1rem;
@@ -175,5 +277,24 @@ h1 {
     font: inherit;
     font-weight: 600;
     cursor: pointer;
+}
+
+.continue-button:disabled {
+    cursor: wait;
+    opacity: 0.8;
+}
+
+.feedback {
+    margin: 0;
+    font-size: 0.95rem;
+    line-height: 1.4;
+}
+
+.success-message {
+    color: #156c36;
+}
+
+.error-message {
+    color: #b21919;
 }
 </style>

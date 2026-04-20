@@ -5,16 +5,16 @@ import edu.ntnu.idi.idatt.idatt2106_2026_09.model.game.GameSession;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
-import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
+import java.util.LinkedHashSet;
+import java.util.Set;
 
 /**
- * JPA entity representing an account within the system.
- * Stores user identity.
+ * JPA entity representing a user account.
  */
 @Entity
 @Table(name = "users")
@@ -25,10 +25,14 @@ public class User {
 
     /** User's username as primary key */
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id", nullable = false, updatable = false)
+    private Integer id;
+
+    /** Unique username used for login. */
     @NotBlank
-    @Size(max = 50)
-    @Setter(AccessLevel.NONE)
-    @Column(name = "username", nullable = false, updatable = false, length = 50)
+    @Size(max = 31)
+    @Column(name = "username", nullable = false, unique = true, length = 31)
     private String username;
 
     /** User's hashed password */
@@ -37,12 +41,32 @@ public class User {
     @Column(name = "password_hash", nullable = false, length = 255)
     private String passwordHash;
 
-    /** Fixed authorization role granted to the user. */
+    /** User's first name. */
+    @NotBlank
+    @Size(max = 130)
+    @Column(name = "first_name", nullable = false, length = 130)
+    private String firstName;
+
+    /** User's last name. */
+    @NotBlank
+    @Size(max = 130)
+    @Column(name = "last_name", nullable = false, length = 130)
+    private String lastName;
+
+    /** Role stored as string */
     @Enumerated(EnumType.STRING)
-    @Column(name = "role", nullable = false, length = 32)
+    @Column(name = "user_role", nullable = false, length = 20)
     private SystemRole role;
 
-    /** Timestamp for when the user record was first created. */
+    /** Current score. */
+    @Column(name = "score", nullable = false)
+    private int score = 0;
+
+    /** Number of repeated questions. */
+    @Column(name = "question_repeats", nullable = false)
+    private int questionRepeats = 0;
+
+    /** Timestamp for when the user was created. */
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
@@ -63,11 +87,21 @@ public class User {
     private GameSession activeGameSession;
 
     /** Initializes creation and update timestamps before the entity is first persisted. */
+    /** Schools the user belongs to. */
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+            name = "user_school_connector",
+            joinColumns = @JoinColumn(name = "username"),
+            inverseJoinColumns = @JoinColumn(name = "school_id")
+    )
+    private Set<School> schools = new LinkedHashSet<>();
+
+    /** Initializes creation timestamp before first persist. */
     @PrePersist
     private void prePersist() {
-        LocalDateTime now = LocalDateTime.now();
-        this.createdAt = now;
-        this.updatedAt = now;
+        if (this.createdAt == null) {
+            this.createdAt = LocalDateTime.now();
+        }
     }
 
     /** Refreshes the update timestamp before the entity is modified. */
