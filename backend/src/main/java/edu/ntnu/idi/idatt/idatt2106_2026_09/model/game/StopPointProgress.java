@@ -1,19 +1,64 @@
 package edu.ntnu.idi.idatt.idatt2106_2026_09.model.game;
 
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 /**
  * Represents the progress of a single stop point in the game.
- * 
  * A stop point contains multiple tasks that must be completed
  * in order to progress further in the game.
  */
+@Entity
+@Table(name = "stop_point_progress")
+@Getter
+@Setter
+@NoArgsConstructor
 public class StopPointProgress {
-    private final String name;
+
+    /** The unique identifier of a stop point progress */
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID id;
+
+    /** The stop progress name
+     * -- GETTER --
+     *  Returns the name of the stop point.
+     *
+     */
+    @Column(name = "point_progress_name", nullable = false, length = 50)
+    private String name;
+
+    /** The boolean value if a stop point is unlocked or not
+     * -- GETTER --
+     *  Returns whether the stop point is unlocked.
+     *
+     */
+    @Column(nullable = false)
     private boolean unlocked;
+
+    /** The boolean value if a stop point is completed or not
+     * -- GETTER --
+     *  Returns whether the stop point is completed.
+     *
+     */
+    @Column(nullable = false)
     private boolean completed;
-    private final List<TaskProgress> tasks;
+
+
+    /** Returns the list of all tasks in the stop point
+     * -- GETTER --
+     *  Returns the tasks belonging to this stop point.
+     *
+     */
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "stop_point_progress_id")
+    private List<TaskProgress> tasks = new ArrayList<>();
 
     /**
      * Creates a stop point with a given name and initial unlock state.
@@ -30,42 +75,6 @@ public class StopPointProgress {
         this.tasks.add(new TaskProgress(1, true));
         this.tasks.add(new TaskProgress(2, false));
         this.tasks.add(new TaskProgress(3, false));
-    }
-
-    /**
-     * Returns the name of the stop point.
-     *
-     * @return stop point name
-     */
-    public String getName() {
-        return name;
-    }
-
-    /**
-     * Returns whether the stop point is unlocked.
-     *
-     * @return true if unlocked, false otherwise
-     */
-    public boolean isUnlocked() {
-        return unlocked;
-    }
-
-    /**
-     * Returns whether the stop point is completed.
-     *
-     * @return true if completed, false otherwise
-     */
-    public boolean isCompleted() {
-        return completed;
-    }
-
-    /**
-     * Returns the tasks belonging to this stop point.
-     *
-     * @return list of TaskProgress
-     */
-    public List<TaskProgress> getTasks() {
-        return tasks;
     }
 
     /**
