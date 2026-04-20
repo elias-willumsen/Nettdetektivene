@@ -1,0 +1,277 @@
+package edu.ntnu.idi.idatt.idatt2106_2026_09.service.game;
+
+import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.game.TaskAttemptRequest;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.game.TaskAttemptResponse;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.game.StopPointLockedException;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.game.TaskAlreadyCompletedException;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.game.TaskLockedException;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.model.game.GameSession;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.model.enums.GameStatus;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+/**
+ * Unit tests for {@link GameEngine#attemptTask} covering the acceptance criteria
+ * of issue #3: game progression logic / task feedback.
+ *
+ * <p>Each test method maps directly to one or more acceptance criteria so that
+ * reviewers can trace from requirement to test.</p>
+ */
+class GameEngineAttemptTaskTest {
+
+    private GameEngine gameEngine;
+    private GameSession session;
+
+    @BeforeEach
+    void setUp() {
+        TaskFeedbackProvider feedbackProvider = new TaskFeedbackProvider();
+        gameEngine = new GameEngine(feedbackProvider);
+        session = new GameSession();
+        gameEngine.startGame(session);
+    }
+
+    // ── AC: incorrect answer does not unlock next task ────────────────────────
+
+    @Test
+    void incorrectAnswer_shouldReturnSuccessFalse() {
+        TaskAttemptRequest request = new TaskAttemptRequest(0, 1, false, null);
+
+        TaskAttemptResponse response = gameEngine.attemptTask(session, request);
+
+        assertFalse(response.success());
+    }
+
+    @Test
+    void incorrectAnswer_shouldNotUnlockNextTask() {
+        TaskAttemptRequest request = new TaskAttemptRequest(0, 1, false, null);
+
+        gameEngine.attemptTask(session, request);
+
+        assertFalse(session.getStopPoints().get(0).getTasks().get(1).isUnlocked());
+    }
+
+    @Test
+    void incorrectAnswer_shouldNotCompleteTask() {
+        TaskAttemptRequest request = new TaskAttemptRequest(0, 1, false, null);
+
+        gameEngine.attemptTask(session, request);
+
+        assertFalse(session.getStopPoints().get(0).getTasks().get(0).isCompleted());
+    }
+
+    // ── AC: student is informed to retry ─────────────────────────────────────
+
+    @Test
+    void incorrectAnswer_shouldReturnRetryMessage() {
+        TaskAttemptRequest request = new TaskAttemptRequest(0, 1, false, null);
+
+        TaskAttemptResponse response = gameEngine.attemptTask(session, request);
+
+        assertNotNull(response.message());
+        assertFalse(response.message().isBlank());
+    }
+
+    @Test
+    void incorrectAnswer_shouldSetCanRetryTrue() {
+        TaskAttemptRequest request = new TaskAttemptRequest(0, 1, false, null);
+
+        TaskAttemptResponse response = gameEngine.attemptTask(session, request);
+
+        assertTrue(response.canRetry());
+    }
+
+    // ── AC: student receives explanation of what went wrong ───────────────────
+
+    @Test
+    void incorrectAnswer_withKnownFeedbackKey_shouldReturnSpecificExplanation() {
+        TaskAttemptRequest request = new TaskAttemptRequest(0, 1, false, "CLICKED_SUSPICIOUS_LINK");
+
+        TaskAttemptResponse response = gameEngine.attemptTask(session, request);
+
+        assertNotNull(response.explanation());
+        assertFalse(response.explanation().isBlank());
+        // Explanation should mention the specific mistake
+        assertTrue(response.explanation().contains("lenke"));
+    }
+
+    @Test
+    void incorrectAnswer_withNullFeedbackKey_shouldReturnFallbackExplanation() {
+        TaskAttemptRequest request = new TaskAttemptRequest(0, 1, false, null);
+
+        TaskAttemptResponse response = gameEngine.attemptTask(session, request);
+
+        assertNotNull(response.explanation());
+        assertFalse(response.explanation().isBlank());
+    }
+
+    @Test
+    void incorrectAnswer_withUnknownFeedbackKey_shouldReturnFallbackExplanation() {
+        TaskAttemptRequest request = new TaskAttemptRequest(0, 1, false, "NONEXISTENT_KEY");
+
+        TaskAttemptResponse response = gameEngine.attemptTask(session, request);
+
+        assertNotNull(response.explanation());
+        assertFalse(response.explanation().isBlank());
+    }
+
+    // ── AC: correct answer returns success and null explanation ───────────────
+
+    @Test
+    void correctAnswer_shouldReturnSuccessTrue() {
+        TaskAttemptRequest request = new TaskAttemptRequest(0, 1, true, null);
+
+        TaskAttemptResponse response = gameEngine.attemptTask(session, request);
+
+        assertTrue(response.success());
+    }
+
+    @Test
+    void correctAnswer_shouldReturnNullExplanation() {
+        TaskAttemptRequest request = new TaskAttemptRequest(0, 1, true, null);
+
+        TaskAttemptResponse response = gameEngine.attemptTask(session, request);
+
+        assertNull(response.explanation());
+    }
+
+    @Test
+    void correctAnswer_shouldSetCanRetryFalse() {
+        TaskAttemptRequest request = new TaskAttemptRequest(0, 1, true, null);
+
+        TaskAttemptResponse response = gameEngine.attemptTask(session, request);
+
+        assertFalse(response.canRetry());
+    }
+
+    // ── AC: unlimited retries – student can retry after failing ──────────────
+
+    @Test
+    void incorrectAnswer_thenCorrectAnswer_shouldSucceedOnRetry() {
+        TaskAttemptRequest wrong   = new TaskAttemptRequest(0, 1, false, null);
+        TaskAttemptRequest correct = new TaskAttemptRequest(0, 1, true,  null);
+
+        TaskAttemptResponse firstAttempt  = gameEngine.attemptTask(session, wrong);
+        TaskAttemptResponse secondAttempt = gameEngine.attemptTask(session, correct);
+
+        assertFalse(firstAttempt.success());
+        assertTrue(secondAttempt.success());
+    }
+
+    @Test
+    void multipleIncorrectAnswers_shouldAllReturnCanRetryTrue() {
+        TaskAttemptRequest wrong = new TaskAttemptRequest(0, 1, false, null);
+
+        for (int i = 0; i < 5; i++) {
+            TaskAttemptResponse response = gameEngine.attemptTask(session, wrong);
+            assertFalse(response.success(), "Attempt " + (i + 1) + " should fail");
+            assertTrue(response.canRetry(), "Attempt " + (i + 1) + " should allow retry");
+        }
+    }
+
+    // ── AC: correct answer unlocks next task ──────────────────────────────────
+
+    @Test
+    void correctAnswer_shouldUnlockNextTask() {
+        TaskAttemptRequest request = new TaskAttemptRequest(0, 1, true, null);
+
+        TaskAttemptResponse response = gameEngine.attemptTask(session, request);
+
+        assertTrue(response.nextTaskUnlocked());
+        assertTrue(session.getStopPoints().get(0).getTasks().get(1).isUnlocked());
+    }
+
+    @Test
+    void correctAnswer_onLastTask_shouldNotReportNextTaskUnlocked() {
+        // Complete tasks 1 and 2 first
+        gameEngine.attemptTask(session, new TaskAttemptRequest(0, 1, true, null));
+        gameEngine.attemptTask(session, new TaskAttemptRequest(0, 2, true, null));
+
+        TaskAttemptResponse response = gameEngine.attemptTask(session, new TaskAttemptRequest(0, 3, true, null));
+
+        assertFalse(response.nextTaskUnlocked());
+    }
+
+    // ── AC: completing stop point / game ─────────────────────────────────────
+
+    @Test
+    void completingAllTasks_shouldReportStopPointCompleted() {
+        gameEngine.attemptTask(session, new TaskAttemptRequest(0, 1, true, null));
+        gameEngine.attemptTask(session, new TaskAttemptRequest(0, 2, true, null));
+
+        TaskAttemptResponse response = gameEngine.attemptTask(session, new TaskAttemptRequest(0, 3, true, null));
+
+        assertTrue(response.stopPointCompleted());
+    }
+
+    @Test
+    void completingLastStopPoint_shouldReportGameCompleted() {
+        completeStopPoint(0);
+        completeStopPoint(1);
+        gameEngine.attemptTask(session, new TaskAttemptRequest(2, 1, true, null));
+        gameEngine.attemptTask(session, new TaskAttemptRequest(2, 2, true, null));
+        TaskAttemptResponse response = gameEngine.attemptTask(session, new TaskAttemptRequest(2, 3, true, null));
+
+        assertTrue(response.gameCompleted());
+        assertEquals(GameStatus.COMPLETED, session.getStatus());
+    }
+
+    // ── AC: exceptions for invalid state ─────────────────────────────────────
+
+    @Test
+    void attemptTask_onLockedStopPoint_shouldThrowStopPointLockedException() {
+        TaskAttemptRequest request = new TaskAttemptRequest(1, 1, true, null);
+
+        assertThrows(StopPointLockedException.class,
+                () -> gameEngine.attemptTask(session, request));
+    }
+
+    @Test
+    void attemptTask_onLockedTask_shouldThrowTaskLockedException() {
+        TaskAttemptRequest request = new TaskAttemptRequest(0, 2, true, null);
+
+        assertThrows(TaskLockedException.class,
+                () -> gameEngine.attemptTask(session, request));
+    }
+
+    @Test
+    void attemptTask_onAlreadyCompletedTask_shouldThrowTaskAlreadyCompletedException() {
+        gameEngine.attemptTask(session, new TaskAttemptRequest(0, 1, true, null));
+
+        assertThrows(TaskAlreadyCompletedException.class,
+                () -> gameEngine.attemptTask(session, new TaskAttemptRequest(0, 1, true, null)));
+    }
+
+    @Test
+    void attemptTask_withInvalidStopPointIndex_shouldThrowIllegalArgumentException() {
+        TaskAttemptRequest request = new TaskAttemptRequest(99, 1, true, null);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> gameEngine.attemptTask(session, request));
+    }
+
+    @Test
+    void attemptTask_withTaskNumberZero_shouldThrowIllegalArgumentException() {
+        TaskAttemptRequest request = new TaskAttemptRequest(0, 0, true, null);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> gameEngine.attemptTask(session, request));
+    }
+
+    @Test
+    void attemptTask_withTaskNumberOutOfBounds_shouldThrowIllegalArgumentException() {
+        TaskAttemptRequest request = new TaskAttemptRequest(0, 10, true, null);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> gameEngine.attemptTask(session, request));
+    }
+
+    // ── Helper ────────────────────────────────────────────────────────────────
+
+    private void completeStopPoint(int stopPointIndex) {
+        gameEngine.attemptTask(session, new TaskAttemptRequest(stopPointIndex, 1, true, null));
+        gameEngine.attemptTask(session, new TaskAttemptRequest(stopPointIndex, 2, true, null));
+        gameEngine.attemptTask(session, new TaskAttemptRequest(stopPointIndex, 3, true, null));
+    }
+}

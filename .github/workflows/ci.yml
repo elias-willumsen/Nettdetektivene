@@ -57,10 +57,15 @@ jobs:
           java-version: "21"
           cache: maven
 
+      #Maven wrapper for runner
+      - name: Make mvnw executable
+        run: chmod +x mvnw
+
       - name: Run backend tests
         env:
           JWT_SECRET: ci-test-jwt-secret-that-is-long-enough-for-startup
-        run: mvn clean test
+        #run: mvn clean test
+        run: ./mvnw clean test
 
   frontend:
     name: Frontend build and unit tests
@@ -92,7 +97,7 @@ jobs:
         run: npm run test:unit -- --run
 
       - name: Upload frontend build
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v3
         with:
           name: frontend-build
           path: frontend/dist
@@ -106,9 +111,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-        
+
       - name: Download frontend build
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v3
         with:
           name: frontend-build
           path: frontend/dist
@@ -129,7 +134,8 @@ jobs:
 
       - name: Prepare backend dependencies
         working-directory: backend
-        run: mvn -q dependency:go-offline
+        #run: mvn -q dependency:go-offline
+        run: chmod +x mvnw && ./mvnw -q dependency:go-offline
 
       - name: Install frontend dependencies
         working-directory: frontend
@@ -139,10 +145,17 @@ jobs:
         working-directory: backend
         env:
           JWT_SECRET: ci-test-jwt-secret-that-is-long-enough-for-startup
-        run: nohup mvn spring-boot:run > backend.log 2>&1 &
+        #run: nohup mvn spring-boot:run > backend.log 2>&1 &
+        run: nohup ./mvnw spring-boot:run > backend.log 2>&1 &
 
       - name: Wait for backend
-        run: npx wait-on http://127.0.0.1:8080 --timeout 60000
+        run: npx wait-on http://127.0.0.1:8080 --timeout 120000
+
+      - name: Show backend log on failure
+        if: failure()
+        run: |
+          cat backend/backend.log || true
+          ps aux | grep java || true
 
       - name: Run Cypress E2E
         working-directory: frontend
@@ -152,7 +165,7 @@ jobs:
 
       - name: Upload Cypress artifacts
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v3
         with:
           name: cypress-artifacts
           path: |
@@ -176,7 +189,7 @@ jobs:
         uses: docker/setup-buildx-action@v3
 
       - name: Build backend image
-        run: docker build -t internal-control-backend ./backend
+        run: docker build -t nettdetektivene-backend ./backend
 
       - name: Build frontend image
-        run: docker build -t internal-control-frontend ./frontend
+        run: docker build -t nettdetektivene-frontend ./frontend
