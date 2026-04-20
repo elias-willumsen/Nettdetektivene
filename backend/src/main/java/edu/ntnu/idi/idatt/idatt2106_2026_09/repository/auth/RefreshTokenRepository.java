@@ -24,7 +24,7 @@ public interface RefreshTokenRepository extends JpaRepository<RefreshToken, UUID
      * @param user owner of the refresh tokens
      * @return active refresh tokens for the user
      */
-    @EntityGraph(attributePaths = {"user", "user.organization"})
+    @EntityGraph(attributePaths = {"user"})
     List<RefreshToken> findAllByUserAndRevokedFalse(User user);
 
     /**
@@ -34,7 +34,7 @@ public interface RefreshTokenRepository extends JpaRepository<RefreshToken, UUID
      * @param now lower bound for token expiration
      * @return active refresh tokens for the user that have not yet expired
      */
-    @EntityGraph(attributePaths = {"user", "user.organization"})
+    @EntityGraph(attributePaths = {"user"})
     List<RefreshToken> findAllByUserAndRevokedFalseAndExpiresAtAfter(
             User user,
             LocalDateTime now
@@ -46,7 +46,7 @@ public interface RefreshTokenRepository extends JpaRepository<RefreshToken, UUID
      * @param now lower bound for token expiration
      * @return all non-revoked refresh tokens that have not yet expired
      */
-    @EntityGraph(attributePaths = {"user", "user.organization"})
+    @EntityGraph(attributePaths = {"user"})
     List<RefreshToken> findAllByRevokedFalseAndExpiresAtAfter(
             LocalDateTime now
     );
@@ -58,7 +58,7 @@ public interface RefreshTokenRepository extends JpaRepository<RefreshToken, UUID
      * @param now lower bound for token expiration
      * @return matching active refresh token if found
      */
-    @EntityGraph(attributePaths = {"user", "user.organization"})
+    @EntityGraph(attributePaths = {"user"})
     java.util.Optional<RefreshToken> findByIdAndRevokedFalseAndExpiresAtAfter(
             UUID id,
             LocalDateTime now
