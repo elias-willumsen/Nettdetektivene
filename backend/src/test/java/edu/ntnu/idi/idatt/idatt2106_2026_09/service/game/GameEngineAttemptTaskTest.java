@@ -6,7 +6,7 @@ import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.game.StopPointLockedExcept
 import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.game.TaskAlreadyCompletedException;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.game.TaskLockedException;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.model.game.GameSession;
-import edu.ntnu.idi.idatt.idatt2106_2026_09.model.game.GameStatus;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.model.enums.GameStatus;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
