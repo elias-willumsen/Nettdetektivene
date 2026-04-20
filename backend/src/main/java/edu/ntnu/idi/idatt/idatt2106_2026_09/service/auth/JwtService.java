@@ -20,7 +20,7 @@ import java.util.UUID;
 @Service
 public class JwtService {
 
-    private static final String ISSUER = "internal-control-system";
+    private static final String ISSUER = "nettdetektivene";
     private static final String PURPOSE_CLAIM = "purpose";
     private static final String PASSWORD_RESET_PURPOSE = "password-reset";
     private static final long PASSWORD_RESET_TOKEN_MINUTES = 10;

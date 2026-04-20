@@ -71,7 +71,7 @@ public interface RefreshTokenRepository extends JpaRepository<RefreshToken, UUID
      * @param now lower bound for token expiration
      * @return active refresh tokens for the user ordered by creation time descending
      */
-    @EntityGraph(attributePaths = {"user", "user.organization"})
+    @EntityGraph(attributePaths = {"user"})
     List<RefreshToken> findAllByUserAndRevokedFalseAndExpiresAtAfterOrderByCreatedAtDesc(
             User user,
             LocalDateTime now

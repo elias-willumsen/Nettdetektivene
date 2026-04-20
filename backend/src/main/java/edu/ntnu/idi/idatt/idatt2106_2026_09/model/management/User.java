@@ -84,12 +84,4 @@ public class User {
         this.role = role;
     }
 
-    /**
-     * Compatibility helper for legacy callers that still pass a role entity.
-     *
-     * @param role legacy role entity
-     */
-    public void setRole(Role role) {
-        this.role = role == null ? null : SystemRole.valueOf(role.getName());
-    }
 }

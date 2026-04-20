@@ -5,8 +5,8 @@ package edu.ntnu.idi.idatt.idatt2106_2026_09.validation;
  */
 public final class PasswordPolicy {
 
-    public static final String REGEX = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d).{8,255}$";
-    public static final String MESSAGE = "must be 8-255 characters and include uppercase, lowercase, and a number";
+    public static final String REGEX = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d).{8,72}$";
+    public static final String MESSAGE = "must be 8-72 characters and include uppercase, lowercase, and a number";
 
     private PasswordPolicy() {
     }
