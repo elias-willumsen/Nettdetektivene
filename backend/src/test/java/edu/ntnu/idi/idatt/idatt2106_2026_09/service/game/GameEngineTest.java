@@ -24,7 +24,8 @@ class GameEngineTest {
 
     @BeforeEach
     void setUp() {
-        gameEngine = new GameEngine();
+        TaskFeedbackProvider feedbackProvider = new TaskFeedbackProvider();
+        gameEngine = new GameEngine(feedbackProvider);
         session = new GameSession();
     }
 
