@@ -16,17 +16,13 @@ import java.time.LocalDateTime;
  * Stores user identity.
  */
 @Entity
-@Table(
-        name = "users"
-        //,
-        //uniqueConstraints = @UniqueConstraint(name = "", columnNames = {"", ""})
-)
+@Table(name = "users")
 @Getter
 @Setter
 @NoArgsConstructor
 public class User {
 
-    /** User's username  as primary key  */
+    /** User's username as primary key */
     @Id
     @NotBlank
     @Size(max = 50)
@@ -34,7 +30,7 @@ public class User {
     @Column(name = "username", nullable = false, updatable = false, length = 50)
     private String username;
 
-    /** User's hashed password    */
+    /** User's hashed password */
     @NotBlank
     @Size(max = 255)
     @Column(name = "password_hash", nullable = false, length = 255)
@@ -50,7 +46,7 @@ public class User {
     private LocalDateTime createdAt;
 
     /** Timestamp for the most recent update to the user record. */
-    @Column(name = "updated_at", nullable = false)
+    @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
     /** Flag indicating whether the user account is enabled. */
@@ -83,5 +79,4 @@ public class User {
     public void setRole(SystemRole role) {
         this.role = role;
     }
-
 }
