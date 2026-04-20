@@ -1,6 +1,7 @@
 package edu.ntnu.idi.idatt.idatt2106_2026_09.model.management;
 
 import edu.ntnu.idi.idatt.idatt2106_2026_09.model.enums.SystemRole;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.model.game.GameSession;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -16,17 +17,13 @@ import java.time.LocalDateTime;
  * Stores user identity.
  */
 @Entity
-@Table(
-        name = "users"
-        //,
-        //uniqueConstraints = @UniqueConstraint(name = "", columnNames = {"", ""})
-)
+@Table(name = "users")
 @Getter
 @Setter
 @NoArgsConstructor
 public class User {
 
-    /** User's username  as primary key  */
+    /** User's username as primary key */
     @Id
     @NotBlank
     @Size(max = 50)
@@ -34,7 +31,7 @@ public class User {
     @Column(name = "username", nullable = false, updatable = false, length = 50)
     private String username;
 
-    /** User's hashed password    */
+    /** User's hashed password */
     @NotBlank
     @Size(max = 255)
     @Column(name = "password_hash", nullable = false, length = 255)
@@ -50,7 +47,7 @@ public class User {
     private LocalDateTime createdAt;
 
     /** Timestamp for the most recent update to the user record. */
-    @Column(name = "updated_at", nullable = false)
+    @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
     /** Flag indicating whether the user account is enabled. */
@@ -60,6 +57,10 @@ public class User {
     /** Timestamp for the user's most recent successful login. */
     @Column(name = "last_login_at")
     private LocalDateTime lastLoginAt;
+
+    /** The user's active game session, if any. */
+    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    private GameSession activeGameSession;
 
     /** Initializes creation and update timestamps before the entity is first persisted. */
     @PrePersist
@@ -84,4 +85,15 @@ public class User {
         this.role = role;
     }
 
+    /**
+     * Sets the active game session and keeps the bidirectional relation in sync.
+     *
+     * @param activeGameSession the active session
+     */
+    public void setActiveGameSession(GameSession activeGameSession) {
+        this.activeGameSession = activeGameSession;
+        if (activeGameSession != null && activeGameSession.getUser() != this) {
+            activeGameSession.setUser(this);
+        }
+    }
 }

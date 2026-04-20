@@ -30,7 +30,7 @@ public class RefreshToken {
 
     /** User that owns this refresh token. */
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "user_employee_id", nullable = false)
+    @JoinColumn(name = "username", nullable = false)
     private User user;
 
     /** Expiration timestamp for the refresh token. */
