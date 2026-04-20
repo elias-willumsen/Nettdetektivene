@@ -8,7 +8,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * OpenAPI configuration for the Game Application System backend.
+ * OpenAPI configuration for the Nettdetektivene backend.
  */
 @Configuration
 public class OpenApiConfig {
@@ -32,8 +32,8 @@ public class OpenApiConfig {
                                 )
                 )
                 .info(new Info()
-                        .title("Internal Control System API")
-                        .description("REST API for organization-scoped internal control system")
+                        .title("Nettdetektivene API")
+                        .description("REST API for Nettdetektivene")
                         .version("1.0"));
     }
 }

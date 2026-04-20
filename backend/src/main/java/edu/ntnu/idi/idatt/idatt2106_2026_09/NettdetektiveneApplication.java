@@ -7,6 +7,6 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
  * Main class for spring application
  */
 @SpringBootApplication
-public class GameApplication {
-    public static void main(String[] args) {SpringApplication.run(GameApplication.class, args);}
+public class NettdetektiveneApplication {
+    public static void main(String[] args) {SpringApplication.run(NettdetektiveneApplication.class, args);}
 }

@@ -69,21 +69,6 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * Handles invalid password reset token failures.
-     *
-     * @param exception thrown exception
-     * @param request current HTTP request
-     * @return standardized unauthorized response
-     */
-    @ExceptionHandler(InvalidPasswordResetTokenException.class)
-    public ResponseEntity<ApiErrorResponse> handleInvalidPasswordResetTokenException(
-            InvalidPasswordResetTokenException exception,
-            HttpServletRequest request
-    ) {
-        return buildErrorResponse(HttpStatus.UNAUTHORIZED, exception, request);
-    }
-
-    /**
      * Handles login rate limiting failures.
      *
      * @param exception thrown exception

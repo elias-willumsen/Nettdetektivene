@@ -47,7 +47,7 @@ public class AuthService {
         validateRequiredInput("username", request.username());
         validateRequiredInput("password", request.password());
 
-        String normalizedUsername = normalizeEmail(request.username());
+        String normalizedUsername = request.username();
         loginRateLimitService.checkLoginAllowed(normalizedUsername);
 
 
@@ -129,16 +129,6 @@ public class AuthService {
     public void revokeAllSessions(User user) {
         validateUser(user);
         refreshTokenService.revokeAllRefreshTokens(user);
-    }
-
-    /**
-     * Normalizes an email address for authentication lookups.
-     *
-     * @param email email address to normalize
-     * @return normalized email
-     */
-    private String normalizeEmail(String email) {
-        return email.trim().toLowerCase(Locale.ROOT);
     }
 
     /**

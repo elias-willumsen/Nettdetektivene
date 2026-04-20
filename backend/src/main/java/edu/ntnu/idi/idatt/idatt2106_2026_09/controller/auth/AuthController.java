@@ -40,7 +40,7 @@ public class AuthController {
      */
     @Operation(
             summary = "Authenticate user",
-            description = "Authenticates a user within an organization and returns access and refresh tokens."
+            description = "Authenticates a user and returns access and refresh tokens."
     )
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Authentication successful"),
