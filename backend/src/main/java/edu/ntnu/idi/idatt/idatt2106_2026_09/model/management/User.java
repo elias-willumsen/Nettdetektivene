@@ -34,15 +34,23 @@ public class User {
     @Column(name = "username", nullable = false, updatable = false, length = 50)
     private String username;
 
-    /** User's hashed password    */
+    /** User's hashed password */
     @NotBlank
     @Size(max = 255)
     @Column(name = "password_hash", nullable = false, length = 255)
     private String passwordHash;
 
+    /** User's first name */
+    @Column(name = "first_name", nullable = false)
+    private String firstName;
+
+    /** User's last name */
+    @Column(name = "last_name", nullable = false)
+    private String lastName;
+
     /** Fixed authorization role granted to the user. */
     @Enumerated(EnumType.STRING)
-    @Column(name = "role", nullable = false, length = 32)
+    @Column(name = "user_role", nullable = false, length = 32)
     private SystemRole role;
 
     /** Timestamp for when the user record was first created. */
