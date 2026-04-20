@@ -23,16 +23,11 @@ import java.util.Set;
 @NoArgsConstructor
 public class User {
 
-    /** User's username as primary key */
+    /** Unique username used for login and primary key. */
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id", nullable = false, updatable = false)
-    private Integer id;
-
-    /** Unique username used for login. */
     @NotBlank
-    @Size(max = 31)
-    @Column(name = "username", nullable = false, unique = true, length = 31)
+    @Size(max = 50)
+    @Column(name = "username", nullable = false, unique = true, length = 50)
     private String username;
 
     /** User's hashed password */
