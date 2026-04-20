@@ -54,6 +54,11 @@ class NotebookControllerTest {
     @Autowired
     private ObjectMapper objectMapper;
 
+    /**
+     * Ensures that fetching official notes endpoint returns the expected JSON payload
+     *
+     * @throws Exception if the request fails
+     */
     @Test
     @DisplayName("GET /api/notebook/{studentId}/official-notes should return official notes")
     void getOfficialNotes_shouldReturnOfficialNotes() throws Exception {
@@ -79,6 +84,11 @@ class NotebookControllerTest {
         .andExpect(jsonPath("$[0].title").value("Clickbait"));
     }
 
+    /**
+     * Ensures that fetching private notes endpoint should return the expected JSON payload
+     *
+     * @throws Exception if the request fails
+     */
     @Test
     @DisplayName("GET /api/notebook/{studentId}/private-notes should return private notes")
     void getPrivateNotes_shouldReturnPrivateNotes() throws Exception {
@@ -103,6 +113,11 @@ class NotebookControllerTest {
         .andExpect(jsonPath("$[0].content").value("Jeg lærte å være mer kritisk."));
     }
 
+    /**
+     * Ensures that fetching private notes per stopping point should return expected JSON payload
+     *
+     * @throws Exception if the request fails
+     */
     @Test
     @DisplayName("GET /api/notebook/{studentId}/private-notes/{stopId} should return one private note")
     void getPrivateNoteForStop_shouldReturnOnePrivateNote() throws Exception {
@@ -125,8 +140,13 @@ class NotebookControllerTest {
         .andExpect(jsonPath("$.content").value("Dette er notatet mitt."));
     }
 
+    /**
+     * Ensures that saving or updating private notes should return expected payload
+     *
+     * @throws Exception if the request fails
+     */
     @Test
-    @DisplayName("PUT /api/notebook/{studentId}/private-notes/{stopId} should save or update a private note")
+    @DisplayName("POST /api/notebook/{studentId}/private-notes/{stopId} should save or update a private note")
     void saveOrUpdatePrivateNote_shouldReturnSavedNote() throws Exception {
         UpdatePrivateNoteRequest request = new UpdatePrivateNoteRequest(
             "Mine tanker",
@@ -154,7 +174,4 @@ class NotebookControllerTest {
         .andExpect(jsonPath("$.content").value("Jeg lærte noe nytt."));
 
     }
-
-
-
 }

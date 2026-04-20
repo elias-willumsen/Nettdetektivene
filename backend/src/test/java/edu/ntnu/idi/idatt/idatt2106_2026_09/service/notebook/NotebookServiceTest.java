@@ -18,6 +18,11 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+/**
+ * Unit tests for {@link NotebookService}.
+ * Verifies authorisation rules, notes constraints,
+ * completion permissions, and repository-driven state changes.
+ */
 class NotebookServiceTest {
 
     private OfficialNoteRepository officialNoteRepository;
@@ -31,6 +36,9 @@ class NotebookServiceTest {
         notebookService = new NotebookService(officialNoteRepository, privateNoteRepository);    
     }
 
+    /**
+     * Ensures that official notes for pupils are mapped and return when unlocked.
+     */
     @Test
     void getUnlockedOfficialNotesForStudent_shouldReturnMappedOfficialNotes() {
         OfficialNoteProjection projection = mock(OfficialNoteProjection.class);
@@ -48,10 +56,13 @@ class NotebookServiceTest {
 
         assertNotNull(result);
         assertEquals(1, result.size());
-        assertEquals("Nyhetskvartalet", result.get(0).stopTitle());
-        assertEquals("Clickbait", result.get(0).title());
+        assertEquals("Nyhetskvartalet", result.getFirst().stopTitle());
+        assertEquals("Clickbait", result.getFirst().title());
     }
 
+    /**
+     * Ensures that getting private notes for pupil are fetched and returned
+     */
     @Test
     void getPrivateNotesForStudent_shouldReturnMappedPrivateNotes() {
         PrivateNote note = new PrivateNote();
@@ -68,9 +79,12 @@ class NotebookServiceTest {
         assertEquals(1, result.size());
         assertEquals(1, result.get(0).userId());
         assertEquals(1, result.get(0).stopId());
-        assertEquals("Mine tanker", result.get(0).title());
+        assertEquals("Mine tanker", result.getFirst().title());
     }
 
+    /**
+     * Ensures that private notes are returned when fetched if existing.
+     */
     @Test
     void getPrivateNoteForStop_shouldReturnExistingNoteIfFound() {
         PrivateNote note = new PrivateNote();
@@ -89,6 +103,9 @@ class NotebookServiceTest {
         assertEquals("Refleksjon", result.title());
     }
 
+    /**
+     * Ensures that fetching private notes are returned empty if not found
+     */
     @Test
     void getPrivateNoteForStop_shouldReturnEmptyDefaultNoteIfNotFound() {
         when(privateNoteRepository.findByUserIdAndStopId(1, 1)).thenReturn(Optional.empty());
@@ -103,6 +120,9 @@ class NotebookServiceTest {
         assertEquals("", result.content());
     }
 
+    /**
+     * Ensures that creating or updating a note should creat a new instance if not found
+     */
     @Test
     void saveOrUpdatePrivateNote_shouldCreateNewNoteIfNotFound() {
         UpdatePrivateNoteRequest request = new UpdatePrivateNoteRequest("Mine tanker", "Ny tekst");
@@ -126,6 +146,9 @@ class NotebookServiceTest {
         assertEquals("Ny tekst", result.content());
     }
 
+    /**
+     * Ensures that saving or updating an instance of private note with blank title should set default title
+     */
     @Test
     void saveOrUpdatePrivateNote_shouldUseDefaultTitleWhenTitleIsBlank() {
         UpdatePrivateNoteRequest request = new UpdatePrivateNoteRequest(" ", "Innhold");
@@ -145,6 +168,9 @@ class NotebookServiceTest {
         assertEquals("Refleksjon", result.title());
     }
 
+    /**
+     * Ensures that teachers could fetch pupil's private notes
+     */
     @Test
     void getPrivateNotesForTeacher_shouldReturnStudentPrivateNotes() {
         PrivateNote note = new PrivateNote();
@@ -159,6 +185,6 @@ class NotebookServiceTest {
 
         assertNotNull(result);
         assertEquals(1, result.size());
-        assertEquals("Lærer kan lese", result.get(0).title());
+        assertEquals("Lærer kan lese", result.getFirst().title());
     }
 }
