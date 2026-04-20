@@ -158,3 +158,8 @@ VALUES
     (2, 3),
     (2, 4),
     (2, 5);
+
+-- Profanity words that are censored
+INSERT INTO censored_words
+VALUES
+    (1, 'fuck');

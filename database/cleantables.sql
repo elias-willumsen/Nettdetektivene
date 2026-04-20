@@ -13,5 +13,6 @@ TRUNCATE TABLE user_school_connector;
 TRUNCATE TABLE classrooms;
 TRUNCATE TABLE schools;
 TRUNCATE TABLE users;
+TRUNCATE TABLE censored_words;
 
 SET FOREIGN_KEY_CHECKS = 1;

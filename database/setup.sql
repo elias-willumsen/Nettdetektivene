@@ -177,6 +177,11 @@ CREATE TABLE completed_levels (
         FOREIGN KEY (level_id) REFERENCES levels(id) ON DELETE CASCADE
 );
 
+CREATE TABLE censored_words (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    word VARCHAR(31) NOT NULL
+);
+
 CREATE INDEX idx_classrooms_school_id ON classrooms(school_id);
 
 CREATE INDEX idx_user_school_school_id ON user_school_connector(school_id);
