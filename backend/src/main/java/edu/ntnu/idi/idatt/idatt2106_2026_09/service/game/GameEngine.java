@@ -3,13 +3,16 @@ package edu.ntnu.idi.idatt.idatt2106_2026_09.service.game;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.model.game.GameSession;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.model.game.StopPointProgress;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.model.game.TaskProgress;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
 
 /**
  * Core game logic engine responsible for handling game progression.
- * 
  * This class manages task completion, unlocking logic, and progression
  * through stop points in a game session.
  */
+@Service
+@RequiredArgsConstructor
 public class GameEngine {
 
     /**
