@@ -1,8 +1,12 @@
-USE sandbox_db;
+-- LOCAL
+-- USE sandbox_db
+
+-- REMOTE
+USE eliasaw_idatt2106_gruppe09_db;
+
 
 -- USERS
 INSERT INTO users (
-    id,
     username,
     password_hash,
     first_name,
@@ -12,9 +16,9 @@ INSERT INTO users (
     question_repeats
 )
 VALUES
-    (1, 'feidafe', 'hash123', 'Feide André', 'Feidesen', 'USER', 120, 2),
-    (2, 'eliafe', 'hash456', 'Elias', 'Feide', 'USER', 200, 1),
-    (3, 'admin1', 'hash789', 'Admin', 'Bruker', 'ADMIN', 999, 0);
+    ('feidafe', 'hash123', 'Feide André', 'Feidesen', 'USER', 120, 2),
+    ('eliafe', 'hash456', 'Elias', 'Feide', 'USER', 200, 1),
+    ('admin1', 'hash789', 'Admin', 'Bruker', 'ADMIN', 999, 0);
 
 -- SCHOOLS
 INSERT INTO schools (id, school_name)
@@ -32,23 +36,23 @@ VALUES
 -- USER <-> SCHOOL
 INSERT INTO user_school_connector (user_id, school_id)
 VALUES
-    (1, 1),
-    (2, 2),
-    (3, 2);
+    ('feidafe', 1),
+    ('eliafe', 2),
+    ('admin1', 2);
 
 -- USER <-> CLASSROOM
 INSERT INTO user_classroom_connector (user_id, classroom_id)
 VALUES
-    (1, 1),
-    (2, 2),
-    (3, 3);
+    ('feidafe', 1),
+    ('eliafe', 2),
+    ('admin1', 3);
 
 -- USER AVATARS
 INSERT INTO user_avatars (id, user_id)
 VALUES
-    (1, 1),
-    (2, 2),
-    (3, 3);
+    (1, 'feidafe'),
+    (2, 'eliafe'),
+    (3, 'admin1');
 
 -- AVATAR ASSET TYPES
 INSERT INTO avatar_asset_types (id, type_name)
@@ -124,37 +128,42 @@ VALUES
 -- PRIVATE NOTES
 INSERT INTO private_notes (id, user_id, stop_id, title, content)
 VALUES
-    (1, 1, 1, 'Risikotrusler', 'Må huske å stoppe opp når noe virker uvanlig eller haster for mye.'),
-    (2, 1, 2, 'Nettsider', 'Sjekk alltid domenet før jeg skriver inn passord.'),
-    (3, 2, 2, 'Falske sider', 'Logo og design kan se ekte ut selv om nettsiden er falsk.'),
-    (4, 2, 3, 'Phishing', 'Vedlegg fra ukjente avsendere skal ikke åpnes.');
+    (1, 'feidafe', 1, 'Risikotrusler', 'Må huske å stoppe opp når noe virker uvanlig eller haster for mye.'),
+    (2, 'feidafe', 2, 'Nettsider', 'Sjekk alltid domenet før jeg skriver inn passord.'),
+    (3, 'eliafe', 2, 'Falske sider', 'Logo og design kan se ekte ut selv om nettsiden er falsk.'),
+    (4, 'eliafe', 3, 'Phishing', 'Vedlegg fra ukjente avsendere skal ikke åpnes.');
 
 -- COMPLETED LEVELS
 INSERT INTO completed_levels (user_id, level_id)
 VALUES
-    (1, 1),
-    (1, 2),
-    (1, 4),
-    (2, 1),
-    (2, 2),
-    (2, 3),
-    (2, 4),
-    (2, 5);
+    ('feidafe', 1),
+    ('feidafe', 2),
+    ('feidafe', 4),
+    ('eliafe', 1),
+    ('eliafe', 2),
+    ('eliafe', 3),
+    ('eliafe', 4),
+    ('eliafe', 5);
 
 -- COMPLETED STOPS
 INSERT INTO completed_stops (user_id, stop_id)
 VALUES
-    (1, 1),
-    (2, 1);
+    ('feidafe', 1),
+    ('eliafe', 1);
 
 -- UNLOCKED NOTES
 INSERT INTO unlocked_notes (user_id, note_id)
 VALUES
-    (1, 1),
-    (1, 2),
-    (1, 4),
-    (2, 1),
-    (2, 2),
-    (2, 3),
-    (2, 4),
-    (2, 5);
+    ('feidafe', 1),
+    ('feidafe', 2),
+    ('feidafe', 4),
+    ('eliafe', 1),
+    ('eliafe', 2),
+    ('eliafe', 3),
+    ('eliafe', 4),
+    ('eliafe', 5);
+
+-- PROFANITY WORDS THAT ARE CENSORED
+INSERT INTO censored_words
+VALUES
+    (1, 'fuck');
