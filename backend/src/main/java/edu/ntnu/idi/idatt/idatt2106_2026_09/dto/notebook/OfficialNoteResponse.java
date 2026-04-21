@@ -1,8 +1,6 @@
 package edu.ntnu.idi.idatt.idatt2106_2026_09.dto.notebook;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
 
 /**
  * Response DTO for official notes that a student has unlocked.
