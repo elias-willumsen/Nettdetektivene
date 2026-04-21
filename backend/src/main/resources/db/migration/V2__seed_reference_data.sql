@@ -12,19 +12,23 @@ INSERT INTO users (
     first_name,
     last_name,
     user_role,
+    school_id,
     score,
-    question_repeats
+    question_repeats,
+    created_at,
+    updated_at,
+    active
 )
 VALUES
-    ('feidafe', 'hash123', 'Feide André', 'Feidesen', 'USER', 120, 2),
-    ('eliafe', 'hash456', 'Elias', 'Feide', 'USER', 200, 1),
-    ('admin1', 'hash789', 'Admin', 'Bruker', 'ADMIN', 999, 0);
+    ('feidafe', 'hash123', 'Feide André', 'Feidesen', 'USER', RANDOM_UUID(), 120, 2, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, true),
+    ('eliafe', 'hash456', 'Elias', 'Feide', 'USER', RANDOM_UUID(), 200, 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, true),
+    ('admin1', 'hash789', 'Admin', 'Bruker', 'ADMIN', RANDOM_UUID(), 999, 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, true);
 
 -- SCHOOLS
-INSERT INTO schools (id, school_name)
+INSERT INTO schools (school_id, school_name)
 VALUES
-    (1, 'Oslo Trondheimskole'),
-    (2, 'EnSkole Trondheim');
+    (RANDOM_UUID(), 'Oslo Trondheimskole'),
+    (RANDOM_UUID(), 'EnSkole Trondheim');
 
 -- CLASSROOMS
 INSERT INTO classrooms (id, school_id, classroom_name, total_score)

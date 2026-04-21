@@ -3,11 +3,13 @@ package edu.ntnu.idi.idatt.idatt2106_2026_09.repository.auth;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.model.auth.RefreshToken;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.model.enums.SystemRole;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.model.management.User;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.model.management.School;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.repository.managment.SchoolRepository;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.repository.managment.UserRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.time.LocalDateTime;
@@ -20,6 +22,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * Verifies filtering of active, revoked, and expired refresh tokens.
  */
 @DataJpaTest
+@ActiveProfiles("test")
 class RefreshTokenRepositoryTest {
 
     @Autowired
@@ -27,6 +30,9 @@ class RefreshTokenRepositoryTest {
 
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    private SchoolRepository schoolRepository;
 
     /**
      * Verifies that only non-revoked and non-expired tokens are returned for a user.
@@ -58,13 +64,18 @@ class RefreshTokenRepositoryTest {
     }
 
     /**
-     * Persists a test user with an organization and a single role.
+     * Persists a test user with a school and a single role.
      *
      * @return persisted user
      */
     private User saveUser() {
+        School school = new School();
+        school.setSchoolName("NO-" + UUID.randomUUID());
+        school = schoolRepository.saveAndFlush(school);
+
         SystemRole role = SystemRole.PUPIL;
         User user = new User();
+        user.setSchool(school);
         ReflectionTestUtils.setField(user, "username", "testOscar");
         user.setPasswordHash("hash");
         user.setFirstName("Test");

@@ -3,6 +3,7 @@ package edu.ntnu.idi.idatt.idatt2106_2026_09.model.management;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.model.enums.SystemRole;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -51,6 +52,12 @@ public class User {
     @Enumerated(EnumType.STRING)
     @Column(name = "user_role", nullable = false, length = 20)
     private SystemRole role;
+
+    /** Immutable owning school for the user account. */
+    @NotNull
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "school_id", nullable = false, updatable = false)
+    private School school;
 
     /** Current score. */
     @Column(name = "score", nullable = false)

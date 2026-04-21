@@ -4,15 +4,19 @@ CREATE TABLE users (
                first_name VARCHAR(130) NOT NULL,
                last_name VARCHAR(130) NOT NULL,
                user_role VARCHAR(20) NOT NULL,
+               school_id UUID NOT NULL,
                score INT NOT NULL DEFAULT 0,
                question_repeats INT NOT NULL DEFAULT 0,
-               created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+               created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+               updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+               active BOOLEAN NOT NULL DEFAULT 1
 );
 
 CREATE TABLE schools (
-                id INT PRIMARY KEY AUTO_INCREMENT,
+                school_id UUID PRIMARY KEY AUTO_INCREMENT,
                 school_name VARCHAR(100) NOT NULL UNIQUE,
-                created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+                created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE classrooms (
