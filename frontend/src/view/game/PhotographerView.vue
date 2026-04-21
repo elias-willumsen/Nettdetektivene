@@ -4,7 +4,7 @@ import { useRouter } from "vue-router";
 import MainLayout from "@/view/layouts/MainLayout.vue";
 import GameHeader from "@/components/game/GameHeader.vue";
 import TaskResultPopup from "@/components/game/TaskResultPopup.vue";
-import { photographerTasks} from '@/stores/photographerTasks.ts'
+import { photographerTasks} from '@/stores/photographerTasks'
 
 const router = useRouter()
 
@@ -70,90 +70,106 @@ const goToMap = () => {
 
 <template>
   <MainLayout>
-    <template v-if="currentTask">
-      <GameHeader
-        title="Fotografen"
-        :level="currentLevel"
-        :totalLevels="totalLevels"
-        :color="currentTask.color"
-        :desc="currentTask.description"
-        :textColor="'white'"
-      />
-
-      <div
-        class="cards-grid"
-        :class="{
-          'two-cards': currentTask.cards.length === 2,
-          'three-cards': currentTask.cards.length === 3
-        }"
-      >
-        <div
-          v-for="card in currentTask.cards"
-          :key="card.id"
-          class="photo-card"
-        >
-          <img
-            :src="card.imageUrl"
-            :alt="card.id"
-            class="photo-image"
+    <div class="game-page">
+      <div class="content-wrapper">
+        <template v-if="currentTask">
+          <GameHeader
+            title="Fotografen"
+            :level="currentLevel"
+            :totalLevels="totalLevels"
+            :color="currentTask.color"
+            :desc="currentTask.description"
+            :textColor="'white'"
           />
 
-          <div class="options-list">
-            <button
-              v-for="option in card.options"
-              :key="option"
-              class="option-button"
-              :class="{ selected: isSelected(card.id, option) }"
-              @click="handleSelectOption(card.id, option)"
+          <div
+            class="cards-grid"
+            :class="{
+              'two-cards': currentTask.cards.length === 2,
+              'three-cards': currentTask.cards.length === 3
+            }"
+          >
+            <div
+              v-for="card in currentTask.cards"
+              :key="card.id"
+              class="photo-card"
             >
-              {{ option }}
+              <img
+                :src="card.imageUrl"
+                :alt="card.id"
+                class="photo-image"
+              />
+
+              <div class="options-list">
+                <button
+                  v-for="option in card.options"
+                  :key="option"
+                  class="option-button"
+                  :class="{ selected: isSelected(card.id, option) }"
+                  @click="handleSelectOption(card.id, option)"
+                >
+                  {{ option }}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="button-box">
+            <button class="check-button" @click="handleCheckAnswer">
+              Sjekk svar
             </button>
           </div>
+        </template>
+
+        <div v-else class="loading">
+          Laster oppgave...
         </div>
       </div>
 
-      <div class="button-box">
-        <button class="check-button" @click="handleCheckAnswer">
-          Sjekk svar
-        </button>
-      </div>
-    </template>
-
-    <div v-else class="loading">
-      Laster oppgave...
+      <TaskResultPopup
+        :visible="showPopup"
+        :is-correct="isCorrect"
+        :title="isCorrect ? currentTask?.successTitle ?? 'Helt rett!' : currentTask?.errorTitle ?? 'Ikke helt...'"
+        :subtitle="isCorrect ? currentTask?.successSubtitle ?? '' : currentTask?.errorSubtitle ?? 'Du må velge ett alternativ under hvert bilde.'"
+        :main-text="isCorrect ? currentTask?.successMainText ?? '' : ''"
+        :tip-text="!isCorrect ? currentTask?.errorTipText ?? 'Prøv igjen.' : ''"
+        :note-text="currentTask?.noteText ?? ''"
+        :primary-button-text="isCorrect ? (currentLevel < totalLevels ? 'Neste nivå' : 'Til kartet') : 'Prøv på nytt'"
+        secondary-button-text="Tilbake til kartet"
+        @primary="handlePrimaryAction"
+        @secondary="goToMap"
+      />
     </div>
-
-    <TaskResultPopup
-      :visible="showPopup"
-      :is-correct="isCorrect"
-      :title="isCorrect ? currentTask?.successTitle ?? 'Helt rett!' : currentTask?.errorTitle ?? 'Ikke helt...'"
-      :subtitle="isCorrect ? currentTask?.successSubtitle ?? '' : currentTask?.errorSubtitle ?? 'Du må velge ett alternativ under hvert bilde.'"
-      :main-text="isCorrect ? currentTask?.successMainText ?? '' : ''"
-      :tip-text="!isCorrect ? currentTask?.errorTipText ?? 'Prøv igjen.' : ''"
-      :note-text="currentTask?.noteText ?? ''"
-      :primary-button-text="isCorrect ? (currentLevel < totalLevels ? 'Neste nivå' : 'Til kartet') : 'Prøv på nytt'"
-      secondary-button-text="Tilbake til kartet"
-      @primary="handlePrimaryAction"
-      @secondary="goToMap"
-    />
   </MainLayout>
 </template>
 
 <style scoped>
+.game-page {
+  min-height: 100vh;
+  padding: 8px 16px 150px;
+  box-sizing: border-box;
+  position: relative;
+}
+
+.content-wrapper {
+  max-width: 1050px;
+  margin: 0 auto;
+}
 
 .cards-grid {
   display: grid;
   justify-content: center;
-  gap: 60px;
-  padding: 30px;
+  gap: 28px;
+  padding: 0px 12px 12px;
+  align-items: start;
 }
 
 .cards-grid.two-cards {
-  grid-template-columns: repeat(2, minmax(280px, 360px));
+  grid-template-columns: repeat(2, 260px);
 }
 
 .cards-grid.three-cards {
-  grid-template-columns: repeat(3, minmax(220px, 320px));
+  grid-template-columns: repeat(3, 220px);
 }
 
 .photo-card {
@@ -164,28 +180,28 @@ const goToMap = () => {
 
 .photo-image {
   width: 100%;
-  max-width: 280px;
+  max-width: 210px;
   aspect-ratio: 1 / 1;
   object-fit: cover;
+  border: 3px solid var(--color-card-border-blue);
   border-radius: 16px;
-  border: 3px solid #5c92d1;
-  box-shadow: 0 8px 18px rgba(0,0,0,0.12);
-  background: #f4f6fb;
+  background: var(--color-card-background);
+  display: block;
 }
 
 .options-list {
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  margin-top: 18px;
+  gap: 8px;
+  margin-top: 12px;
 }
 
 .option-button {
   border: none;
-  background: #eef1f7;
+  background: var(--color-surface-light);
   border-radius: 999px;
-  padding: 14px 18px;
+  padding: 10px 14px;
   text-align: center;
   font-size: 15px;
   cursor: pointer;
@@ -193,36 +209,36 @@ const goToMap = () => {
 }
 
 .option-button:hover {
-  background: #dde6f5;
+  background: var(--color-surface-light);
 }
 
 .option-button.selected {
-  background: #5c92d1;
+  background: var(--color-option-selected);
   color: white;
   font-weight: 600;
-  transform: scale(1.03);
+  transform: scale(1.02);
 }
 
 .button-box {
   display: flex;
   justify-content: center;
-  margin-top: 20px;
+  margin-top: 14px;
 }
 
 .check-button {
-  background: #5c92d1;
+  background-color: var(--color-primary-blue);
+  border: 2px solid var(--color-primary-blue-dark);
   color: white;
-  border: none;
   border-radius: 14px;
-  padding: 14px 42px;
+  padding: 10px 28px;
   font-weight: 600;
-  font-size: 16px;
+  font-size: 15px;
   cursor: pointer;
   transition: 0.2s;
 }
 
 .check-button:hover {
-  background: #4a7db8;
+  background-color: var(--color-primary-blue-hover);
 }
 
 .loading {
