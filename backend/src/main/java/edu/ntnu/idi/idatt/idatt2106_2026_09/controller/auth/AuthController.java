@@ -2,8 +2,11 @@ package edu.ntnu.idi.idatt.idatt2106_2026_09.controller.auth;
 
 import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.auth.LoginRequest;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.auth.LoginResponse;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.auth.RegisterRequest;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.auth.RegisterResponse;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.auth.RefreshTokenRequest;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.service.auth.AuthService;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.service.auth.RegistrationService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -25,11 +28,29 @@ import java.security.NoSuchAlgorithmException;
  */
 @Tag(name = "Authentication", description = "Endpoints for login, token refresh, and logout")
 @RestController
-@RequestMapping("/auth")
+@RequestMapping({"/auth", "/api/auth"})
 @RequiredArgsConstructor
 public class AuthController {
 
     private final AuthService authService;
+    private final RegistrationService registrationService;
+
+    @Operation(
+            summary = "Register user",
+            description = "Registers a new user and connects the user to a school."
+    )
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Registration successful"),
+            @ApiResponse(responseCode = "400", description = "Invalid registration request payload", content = @Content),
+            @ApiResponse(responseCode = "409", description = "Username already exists", content = @Content)
+    })
+    @PostMapping("/register")
+    public ResponseEntity<RegisterResponse> register(
+            @Valid @RequestBody RegisterRequest request
+    ) {
+        RegisterResponse response = registrationService.register(request);
+        return ResponseEntity.ok(response);
+    }
 
     /**
      * Authenticates a user and returns access and refresh tokens.

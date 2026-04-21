@@ -8,24 +8,28 @@ const api = axios.create({
 api.interceptors.response.use( (response) => response, (error) => {
   if(error.response) {
     const status = error.response.status;
+    const apiMessage = error.response.data?.message;
 
-    let message = "Error encountered";
+    let message = apiMessage || "An error occured";
 
     switch (status) {
       case 400:
-        message = "Bad request";
+        message = apiMessage || "Bad request";
         break;
       case 401:
-        message = "Unknowned user, please log in"
+        message = apiMessage || "Unknowned user, please log in"
         break;
       case 403:
-        message = "Not permited to access"
+        message = apiMessage || "Not permited to access"
         break;
       case 404:
-        message = "Resoure not found";
+        message = apiMessage || "Resoure not found";
+        break;
+      case 409:
+        message = apiMessage || "Conflict";
         break;
       case 500:
-        message = "Server error, please try again"
+        message = apiMessage || "Server error, please try again"
         break;
     }
     return Promise.reject({message, status});
