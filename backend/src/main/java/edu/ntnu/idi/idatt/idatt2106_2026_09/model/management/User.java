@@ -22,13 +22,8 @@ import java.util.Set;
 @NoArgsConstructor
 public class User {
 
-    /** Surrogate primary key */
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id", nullable = false, updatable = false)
-    private Integer id;
-
     /** Unique username used for login. */
+    @Id
     @NotBlank
     @Size(max = 31)
     @Column(name = "username", nullable = false, unique = true, length = 31)
@@ -69,6 +64,18 @@ public class User {
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
+    /** Timestamp for the most recent update to the user record. */
+    @Column(name = "updated_at", nullable = false)
+    private LocalDateTime updatedAt;
+
+    /** Flag indicating whether the user account is enabled. */
+    @Column(name = "active", nullable = false)
+    private boolean active = true;
+
+    /** Timestamp for the user's most recent successful login. */
+    @Column(name = "last_login_at")
+    private LocalDateTime lastLoginAt;
+
     /** Schools the user belongs to. */
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
@@ -81,8 +88,16 @@ public class User {
     /** Initializes creation timestamp before first persist. */
     @PrePersist
     private void prePersist() {
+        LocalDateTime now = LocalDateTime.now();
         if (this.createdAt == null) {
-            this.createdAt = LocalDateTime.now();
+            this.createdAt = now;
         }
+        this.updatedAt = now;
+    }
+
+    /** Initialises update timestamp before first persist*/
+    @PreUpdate
+    private void preUpdate() {
+        this.updatedAt = LocalDateTime.now();
     }
 }

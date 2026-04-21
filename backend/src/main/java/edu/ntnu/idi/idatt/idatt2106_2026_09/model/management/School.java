@@ -21,22 +21,27 @@ import java.util.Set;
 @NoArgsConstructor
 public class School {
 
+    /** The identifier of the school */
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id", nullable = false, updatable = false)
     private Integer id;
 
+    /** The name of the school */
     @NotBlank
     @Size(max = 100)
     @Column(name = "school_name", nullable = false, unique = true, length = 100)
     private String schoolName;
 
+    /** Timestamp of the creation */
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
+    /** Users belong to a school */
     @ManyToMany(mappedBy = "schools")
     private Set<User> users = new LinkedHashSet<>();
 
+    /** Initializes creation timestamp before first persist. */
     @PrePersist
     private void prePersist() {
         if (this.createdAt == null) {
