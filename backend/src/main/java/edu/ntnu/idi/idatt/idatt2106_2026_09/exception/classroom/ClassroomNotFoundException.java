@@ -1,0 +1,10 @@
+package edu.ntnu.idi.idatt.idatt2106_2026_09.exception.classroom;
+
+/**
+ * Thrown when a classroom cannot be found for the given identifier.
+ */
+public class ClassroomNotFoundException extends RuntimeException {
+    public ClassroomNotFoundException(Long classroomId) {
+        super("Classroom not found: " + classroomId);
+    }
+}
