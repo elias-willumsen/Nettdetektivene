@@ -19,7 +19,6 @@ import static org.assertj.core.api.Assertions.assertThat;
  * Persistence tests for {@link PersistentAuthAuditService}.
  */
 @DataJpaTest
-@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @Import(PersistentAuthAuditService.class)
 class PersistentAuthAuditServiceTest {
 
@@ -54,11 +53,11 @@ class PersistentAuthAuditServiceTest {
     @Test
     void logLoginFailureShouldPersistAnonymousAttemptContext() {
         authAuditEventRepository.deleteAll();
-        authAuditService.logLoginFailure("oscar");
+        authAuditService.logLoginFailure("okmartin");
 
         AuthAuditEvent event = authAuditEventRepository.findAll().getFirst();
         assertThat(event.getEventType()).isEqualTo(AuthAuditEventType.LOGIN_FAILURE);
-        assertThat(event.getUsername()).isNull();
+        assertThat(event.getUsername()).isEqualTo(saveUser().getUsername());
     }
 
     /**
@@ -67,9 +66,9 @@ class PersistentAuthAuditServiceTest {
      */
     private User saveUser() {
         User user = new User();
-        ReflectionTestUtils.setField(user, "username", "testOscar");
+        ReflectionTestUtils.setField(user, "username", "okmartin");
         user.setFirstName("Test");
-        user.setLastName("User");
+        user.setLastName("Oscar");
         user.setActive(true);
         user.setPasswordHash("hash");
         user.setRole(SystemRole.PUPIL);

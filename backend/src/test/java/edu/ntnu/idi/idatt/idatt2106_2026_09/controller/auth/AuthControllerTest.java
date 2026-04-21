@@ -8,8 +8,11 @@ import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.auth.RefreshTokenRequest;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.GlobalExceptionHandler;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.auth.InvalidRefreshTokenException;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.model.enums.SystemRole;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.security.JwtAuthenticationFilter;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.security.SecurityConfig;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.service.auth.AuthService;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.service.auth.JwtService;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.service.auth.RegistrationService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -45,6 +48,12 @@ class AuthControllerTest {
     @MockitoBean
     private AuthService authService;
 
+    @MockitoBean
+    private RegistrationService registrationService;
+
+    @MockitoBean
+    private JwtService jwtService;
+
     /**
      * Ensures the public login endpoint returns the expected JSON payload on success.
      *
@@ -52,13 +61,13 @@ class AuthControllerTest {
      */
     @Test
     void loginShouldReturnOkWithLoginResponseJson() throws Exception {
-        LoginRequest request = new LoginRequest("oscar",  "password123");
+        LoginRequest request = new LoginRequest("okmartin",  "password123");
         LoginResponse response = new LoginResponse(
                 "access-token",
                 "refresh-token",
                 LocalDateTime.of(2026, 3, 28, 12, 0),
                 LocalDateTime.of(2026, 3, 29, 12, 0),
-                "oscar",
+                "okmartin",
                 SystemRole.TEACHER
         );
         when(authService.login(any(LoginRequest.class))).thenReturn(response);
@@ -69,7 +78,7 @@ class AuthControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.accessToken").value("access-token"))
                 .andExpect(jsonPath("$.refreshToken").value("refresh-token"))
-                .andExpect(jsonPath("$.username").value("oscar"))
+                .andExpect(jsonPath("$.username").value("okmartin"))
                 .andExpect(jsonPath("$.role").value("TEACHER"));
 
         verify(authService).login(any(LoginRequest.class));

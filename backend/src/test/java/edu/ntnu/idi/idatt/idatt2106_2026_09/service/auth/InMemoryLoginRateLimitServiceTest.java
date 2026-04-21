@@ -20,10 +20,10 @@ class InMemoryLoginRateLimitServiceTest {
         InMemoryLoginRateLimitService service = new InMemoryLoginRateLimitService();
 
         for (int attempt = 0; attempt < 5; attempt++) {
-            service.recordFailedLogin("oscar");
+            service.recordFailedLogin("okmartin");
         }
 
-        assertThatThrownBy(() -> service.checkLoginAllowed("oscar"))
+        assertThatThrownBy(() -> service.checkLoginAllowed("okmartin"))
                 .isInstanceOf(TooManyLoginAttemptsException.class)
                 .hasMessage("Too many login attempts. Please try again later.");
     }
@@ -34,10 +34,10 @@ class InMemoryLoginRateLimitServiceTest {
     @Test
     void recordSuccessfulLoginShouldClearExistingFailures() {
         InMemoryLoginRateLimitService service = new InMemoryLoginRateLimitService();
-        service.recordFailedLogin("oscar");
-        service.recordSuccessfulLogin("oscar");
+        service.recordFailedLogin("okmartin");
+        service.recordSuccessfulLogin("okmartin");
 
-        assertThatCode(() -> service.checkLoginAllowed("oscar"))
+        assertThatCode(() -> service.checkLoginAllowed("okmartin"))
                 .doesNotThrowAnyException();
     }
 }

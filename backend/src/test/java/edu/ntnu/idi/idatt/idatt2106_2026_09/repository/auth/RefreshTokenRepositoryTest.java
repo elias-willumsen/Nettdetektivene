@@ -20,7 +20,6 @@ import static org.assertj.core.api.Assertions.assertThat;
  * Verifies filtering of active, revoked, and expired refresh tokens.
  */
 @DataJpaTest
-@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 class RefreshTokenRepositoryTest {
 
     @Autowired
