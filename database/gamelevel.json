@@ -1,0 +1,92 @@
+{
+    "postOffice": {
+        "description": "Task description",
+        "explaination": "Rare web domain",
+        "body": [[
+                {
+                    "type": "sender",
+                    "text": "Sender of the mail",
+                    "real": true
+                },
+                {
+                    "type": "subject",
+                    "text": "Mail subject",
+                    "real": true
+                },
+                {
+                    "type": "text",
+                    "text": "First part of text",
+                    "real": false
+                },
+                {
+                    "type": "link",
+                    "text": "Link text",
+                    "real": true
+                }
+            ],
+            [
+                {
+                    "type": "sender",
+                    "text": "Sender of the mail",
+                    "real": false
+                },
+                {
+                    "type": "subject",
+                    "text": "Mail subject",
+                    "real": false
+                },
+                {
+                    "type": "text",
+                    "text": "First part of text",
+                    "real": false
+                },
+                {
+                    "type": "link",
+                    "text": "Link text",
+                    "real": true
+                }
+            ]
+        ]
+    },
+
+    "newsCenter": {
+        "description": "Task description",
+        "newsCollection": [
+            {
+                "title": "Breaking news",
+                "text": "Some very real news",
+                "image": "assets/tasks/news/image1.png",
+                "explaination": "Clickbait",
+                "real": false
+            },
+            {
+                "title": "Breaking news",
+                "text": "Some very real news",
+                "image": "assets/tasks/news/image1.png",
+                "explaination": "Sounds plausible",
+                "real": true
+            }
+        ]
+    },
+
+    "thePhotographer": {
+        "description":"Task description",
+        "imageCollection": [
+            {
+                "image": "assets/tasks/photograph/image1.png",
+                "explaination": "Natural image",
+                "correct": "real"
+            },
+            {
+                "image": "assets/tasks/photograph/image2.png",
+                "explaination": "Wrong amount of legs",
+                "correct": "generated"
+            },
+            {
+                "image": "assets/tasks/photograph/image3.png",
+                "explaination": "Real persons, but not so real animal",
+                "correct": "manipulated"
+            }
+        ]
+    }
+}
