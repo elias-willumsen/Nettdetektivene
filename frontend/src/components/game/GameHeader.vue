@@ -41,12 +41,8 @@ defineProps<{
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-<<<<<<< HEAD
   margin-bottom: 15px;
   width: 100%;
-=======
-  margin-bottom: 8px;
->>>>>>> ac647860f48b138b2ebeb34632c42eb9ba28d64f
 }
 .title-section {
   text-align: center;
