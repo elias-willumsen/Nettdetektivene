@@ -1,7 +1,7 @@
 <template>
   <div class="page-container">
-    <header class="header">
-      <button @click="$router.back()" class="btn-return">
+    <header class="header" :class="props.variant">
+      <button @click="$router.back()" class="btn-return" :class="props.variant">
         Tilbake
       </button>
     </header>
@@ -39,11 +39,10 @@
 <script setup lang="ts">
   import {computed} from 'vue';
 
-  const props = defineProps
-  <
-  {
-  bgImage?: string
-  }>();
+  const props = defineProps<{
+    bgImage?: string
+    variant?: 'default' | 'post-office'
+  }>()
 
   const layoutStyle = computed(() => {
   if (!props.bgImage) return {};
@@ -68,7 +67,6 @@
 
 .header {
   position: absolute;
-  top: 12px;
   left: 12px;
   z-index: 20;
 }
@@ -145,6 +143,24 @@
 }
 .help-img{
   width: 30px;
+}
+
+.btn-return.post-office {
+  background: var(--color-text-heading);
+  color: var(--color-page-bg);
+  border-radius: 16px;
+  margin-top: 15px;
+  padding: 12px 22px;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.btn-return.post-office:hover {
+  background: var(--color-text-muted);
+}
+
+.header.post-office {
+  left: 20px;
 }
 
 @media (max-width: 880px) {

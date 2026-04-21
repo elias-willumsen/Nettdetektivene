@@ -5,11 +5,12 @@ defineProps<{
   totalLevels: number;
   desc: string;
   color: string;
+  variant?: 'default' | 'post-office';
 }>();
 </script>
 
 <template>
-  <header class="game-header">
+  <header class="game-header" :class="variant">
     <div class="title-section">
       <h1>Oppdrag: {{ title }}</h1>
       <div class="progress-container">
@@ -23,7 +24,7 @@ defineProps<{
       </div>
     </div>
   </header>
-    <div class="mission-alert">
+    <div class="mission-alert" :class="variant">
       <div class="alert-icon">🚨</div>
       <p>
         <strong>Ditt oppdrag:</strong> {{desc}}
@@ -38,23 +39,24 @@ defineProps<{
   align-items: flex-start;
   justify-content: space-between;
   margin-bottom: 15px;
+  width: 100%;
 }
 .title-section {
   text-align: center;
-  flex-grow: 1;
+  width: 100%;
 }
 .progress-container {
   width: 60%;
   margin: 0 auto;
 }
 .progress-bar {
-  background: #c5d9b5;
+  background: var(--color-progress-inactive);
   height: 12px;
   border-radius: 10px;
-  border: 1px solid #999;
+  border: 1px solid var(--color-progress-inactive);
 }
 .progress-fill {
-  background: #64dd17;
+  background: var(--color-progress-green);
   height: 100%;
   border-radius: 10px;
 }
@@ -71,5 +73,29 @@ defineProps<{
 .alert-icon {
   font-size: 2.2rem;
   margin-right: 20px;
+}
+
+.game-header.post-office h1 {
+  color: var(--color-text-heading);
+  font-size: 3rem;
+}
+
+.game-header.post-office .step-text {
+  color: var(--color-text-heading);
+  font-weight: 700;
+}
+
+.game-header.post-office .progress-bar {
+  border: none;
+  margin-bottom: 10px;
+}
+
+.mission-alert.post-office {
+  background: var(--color-option-hover);
+  border: 2px solid var(--color-text-heading);
+}
+
+.mission-alert.post-office p {
+  color: var(--color-text-heading);
 }
 </style>

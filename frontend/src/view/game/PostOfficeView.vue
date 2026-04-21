@@ -292,14 +292,15 @@ function handlePrimaryAction() {
 </script>
 
 <template>
-  <MainLayout>
+  <MainLayout variant="post-office">
     <div class="post-office-view">
       <GameHeader
         title="Postkontoret"
         :level="task.taskNumber"
         :total-levels="tasks.length"
         desc="Les e-posten nøye og velg hva du ville gjort."
-        color="#FFE550"
+        color="var(--color-background-option)"
+        variant="post-office"
       />
 
       <p v-if="errorMessage" class="error-text">
@@ -384,18 +385,23 @@ function handlePrimaryAction() {
 
 <style scoped>
 .post-office-view {
-  max-width: 1040px;
+  max-width: 1120px;
   margin: 0 auto;
   padding: 4px 0 8px;
   display: grid;
   gap: 12px;
   box-sizing: border-box;
+  font-family: var(--font-family);
+}
+
+:deep(.content) {
+  background: var(--color-page-bg);
 }
 
 .content-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.5fr) minmax(300px, 0.85fr);
-  gap: 16px;
+  gap: var(--space-lg, 1rem);
   align-items: center;
 }
 
@@ -407,12 +413,14 @@ function handlePrimaryAction() {
 .phone-frame {
   position: relative;
   width: min(680px, 100%);
-  background: linear-gradient(180deg, #191919 0%, #050505 100%);
+  background: linear-gradient(
+    180deg,
+    var(--color-phone-body-start) 0%,
+    var(--color-phone-body-end) 100%
+  );
+  box-shadow: var(--shadow-phone);
   border-radius: 48px;
   padding: clamp(18px, 2.2vh, 24px) 46px;
-  box-shadow:
-    inset 0 0 0 3px #2a2a2a,
-    0 10px 24px rgba(0, 0, 0, 0.18);
 }
 
 .phone-speaker {
@@ -421,9 +429,9 @@ function handlePrimaryAction() {
   width: 10px;
   height: clamp(90px, 10vh, 120px);
   transform: translateY(-50%);
-  background: #cfcfcf;
-  border-radius: 999px;
-  box-shadow: inset 0 0 0 3px #444;
+  background: var(--color-phone-detail);
+  border-radius: var(--radius-pill);
+  box-shadow: inset 0 0 0 3px var(--color-phone-detail-dark);
 }
 
 .phone-speaker.left {
@@ -441,32 +449,32 @@ function handlePrimaryAction() {
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: #f5f5f5;
-  box-shadow: inset 0 0 0 2px #333;
+  background: var(--color-phone-camera);
+  box-shadow: inset 0 0 0 2px var(--color-phone-detail-dark);
 }
 
 .phone-screen {
-  background: #f9f9f9;
+  background: var(--color-background-page);
   border-radius: 24px;
   overflow: hidden;
   min-height: clamp(300px, 36vh, 420px);
 }
 
 .email-card {
-  background: #f7f7f7;
+  background: var(--color-background-surface);
   min-height: 100%;
 }
 
 .email-meta {
-  background: #ececec;
+  background: var(--color-background-surface-muted);
   padding: 12px 18px;
-  border-bottom: 1px solid #ddd;
+  border-bottom: var(--border-width-thin) solid var(--color-panel-border);
 }
 
 .email-meta p {
   margin: 2px 0;
   font-size: 0.9rem;
-  color: #1f1f1f;
+  color: var(--color-text);
   word-break: break-word;
 }
 
@@ -485,20 +493,20 @@ function handlePrimaryAction() {
   margin: 0;
   font-size: 0.94rem;
   line-height: 1.35;
-  color: #222;
+  color: var(--color-text);
   word-break: break-word;
 }
 
 .link-line {
-  color: #2979ff;
+  color: var(--color-link);
   text-decoration: underline;
 }
 
 .question-section {
   width: 100%;
-  background: #f7f2cf;
-  border: 2px solid #dec85b;
-  border-radius: 20px;
+  background: var(--color-background-panel);
+  border: var(--border-width-normal) solid var(--color-panel-border);
+  border-radius: var(--radius-lg);
   padding: 16px 16px 18px;
   box-sizing: border-box;
 }
@@ -506,7 +514,7 @@ function handlePrimaryAction() {
 .question-section h2 {
   margin: 0 0 14px;
   font-size: 1.2rem;
-  color: #8d6f00;
+  color: var(--color-text-heading);
 }
 
 .options {
@@ -521,24 +529,24 @@ function handlePrimaryAction() {
   align-items: center;
   gap: 14px;
   padding: 14px 16px;
-  border: 2px solid #e0c94b;
-  border-radius: 14px;
-  background: #f8e993;
+  background: var(--color-background-option);
+  border: var(--border-width-normal) solid var(--color-option-border);
+  color: var(--color-text-heading);
+  transition: var(--transition-fast);
+  border-radius: var(--radius-md);
   text-align: left;
   font-size: 0.95rem;
-  color: #4a3b00;
   cursor: pointer;
-  transition: 0.15s ease;
 }
 
 .option-button:hover:not(:disabled) {
-  background: #fbeea9;
-  border-color: #c7a814;
+  background: var(--color-background-option-hover);
+  border-color: var(--color-option-border-hover);
 }
 
 .option-button.selected {
-  border-color: #4a7dff;
-  background: #e7efff;
+  border-color: var(--color-option-border-selected);
+  background: var(--color-background-option-selected);
 }
 
 .option-button.disabled {
@@ -549,12 +557,13 @@ function handlePrimaryAction() {
   margin-top: 14px;
   padding: 11px 20px;
   border: none;
-  border-radius: 999px;
   font-size: 0.95rem;
   font-weight: 700;
   cursor: pointer;
-  background: #6cb256;
-  color: white;
+  background: var(--color-submit);
+  color: var(--color-white);
+  border-radius: var(--radius-pill);
+  transition: var(--transition-fast);
 }
 
 .submit-button:disabled {
@@ -566,9 +575,9 @@ function handlePrimaryAction() {
   max-width: 840px;
   margin: 0 auto;
   padding: 10px 14px;
-  border-radius: 12px;
-  background: #fde8e8;
-  color: #9b1c1c;
+  border-radius: var(--radius-md);
+  background: var(--color-background-error);
+  color: var(--color-text-danger);
   font-weight: 600;
 }
 
@@ -619,10 +628,12 @@ function handlePrimaryAction() {
     aspect-ratio: 9 / 18.5;
     padding: 16px 12px 18px;
     border-radius: 38px;
-    background: linear-gradient(180deg, #1a1a1a 0%, #050505 100%);
-    box-shadow:
-      inset 0 0 0 3px #2a2a2a,
-      0 10px 24px rgba(0, 0, 0, 0.22);
+    background: linear-gradient(
+      180deg,
+      var(--color-phone-body-mobile-start) 0%,
+      var(--color-phone-body-mobile-end) 100%
+    );
+    box-shadow: var(--shadow-phone-mobile);
     display: flex;
     align-items: stretch;
   }
@@ -649,7 +660,7 @@ function handlePrimaryAction() {
     transform: translateX(-50%);
     width: 110px;
     height: 18px;
-    background: #0d0d0d;
+    background: var(--color-phone-notch);
     border-bottom-left-radius: 14px;
     border-bottom-right-radius: 14px;
     z-index: 2;
@@ -663,8 +674,8 @@ function handlePrimaryAction() {
     transform: translateX(-50%);
     width: 110px;
     height: 5px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.7);
+    border-radius: var(--radius-pill);
+    background: var(--color-phone-home-indicator);
   }
 
   .email-meta {
