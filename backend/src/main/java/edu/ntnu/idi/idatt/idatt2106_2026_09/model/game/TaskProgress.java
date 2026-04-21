@@ -1,5 +1,6 @@
 package edu.ntnu.idi.idatt.idatt2106_2026_09.model.game;
 
+import jakarta.persistence.Embeddable;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -7,6 +8,7 @@ import lombok.Setter;
 /**
  * Represents the progress of a single task within a stop point.
  */
+@Embeddable
 @Getter
 @Setter
 @NoArgsConstructor

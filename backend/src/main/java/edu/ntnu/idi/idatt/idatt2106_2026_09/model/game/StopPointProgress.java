@@ -56,8 +56,11 @@ public class StopPointProgress {
      *  Returns the tasks belonging to this stop point.
      *
      */
-    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
-    @JoinColumn(name = "stop_point_progress_id")
+    @ElementCollection
+    @CollectionTable(
+            name = "stop_point_progress_tasks",
+            joinColumns = @JoinColumn(name = "stop_point_progress_id")
+    )
     private List<TaskProgress> tasks = new ArrayList<>();
 
     /**
