@@ -12,7 +12,7 @@ import MysteryOfTheWeekView from '@/view/pupil/MysteryOfTheWeekView.vue'
 import LeaderboardView from '@/view/pupil/LeaderboardView.vue'
 import GameMapView from '@/view/pupil/GameMapView.vue'
 import MakeAvatarView from '@/view/pupil/MakeAvatarView.vue'
-import PostkontoretView from '@/view/pupil/PostkontoretView.vue'
+import PostOfficeView from '@/view/game/PostOfficeView.vue'
 import NewsQuarterView from "@/view/game/NewsQuarterView.vue";
 
 const routes = [
@@ -87,11 +87,11 @@ const routes = [
     component: MakeAvatarView,
   },
   {
-  path: '/pupilGamePostkontoret',
-  name: 'pupilGamePostkontoret',
-  component: PostkontoretView,
+  path: '/gamePostOffice',
+  name: 'gamePostOffice',
+  component: PostOfficeView,
   },
-  {  path: '/game/newsQuarter',
+  {  path: '/gameNewsQuarter',
     name: 'newsQuarter',
     component: NewsQuarterView,
   },

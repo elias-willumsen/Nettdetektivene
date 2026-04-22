@@ -3,7 +3,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import MainLayout from '@/view/layouts/MainLayout.vue'
 import TaskResultPopup from '@/components/game/TaskResultPopup.vue'
-import { gameApi } from '@/api/services'
+import { gameApi } from '@/api/services.ts'
 
 const router = useRouter()
 
