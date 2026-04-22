@@ -67,7 +67,9 @@ public class RegistrationService {
         user.setFirstName(firstName);
         user.setLastName(lastName);
         user.setRole(role);
-        user.setSchools(resolveSchools(schoolNames));
+        Set<School> resolvedSchools = resolveSchools(schoolNames);
+        user.setSchool(resolvedSchools.iterator().next());
+        user.setSchools(resolvedSchools);
 
         userRepository.save(user);
 
