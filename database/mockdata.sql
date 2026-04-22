@@ -18,7 +18,7 @@ INSERT INTO users (
 VALUES
     ('feidafe', 'hash123', 'Feide André', 'Feidesen', 'USER', 120, 2),
     ('eliafe', 'hash456', 'Elias', 'Feide', 'USER', 200, 1),
-    ('admin1', 'hash789', 'Admin', 'Bruker', 'ADMIN', 999, 0);
+    ('admin1', 'hash789', 'Admin', 'Bruker', 'TEACHER', 999, 0);
 
 -- SCHOOLS
 INSERT INTO schools (id, school_name)
