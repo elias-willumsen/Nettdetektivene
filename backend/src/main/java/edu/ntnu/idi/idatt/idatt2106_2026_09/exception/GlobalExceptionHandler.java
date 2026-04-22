@@ -1,17 +1,12 @@
 package edu.ntnu.idi.idatt.idatt2106_2026_09.exception;
 
-import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.common.ApiErrorResponse;
-import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.auth.*;
-import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.game.GameSessionNotFoundException;
-import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.game.StopPointLockedException;
-import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.game.TaskAlreadyCompletedException;
-import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.game.TaskLockedException;
-import jakarta.servlet.http.HttpServletRequest;
+import java.time.LocalDateTime;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
-import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -19,7 +14,21 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.time.LocalDateTime;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.common.ApiErrorResponse;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.auth.AuthenticationRequestException;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.auth.InvalidCredentialsException;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.auth.InvalidRefreshTokenException;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.auth.TooManyLoginAttemptsException;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.classroom.ClassroomNotFoundException;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.classroom.LastTeacherException;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.classroom.NotAClassroomTeacherException;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.classroom.UserAlreadyInClassroomException;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.classroom.UserNotFoundException;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.game.GameSessionNotFoundException;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.game.StopPointLockedException;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.game.TaskAlreadyCompletedException;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.game.TaskLockedException;
+import jakarta.servlet.http.HttpServletRequest;
 
 /**
  * Global exception handler that converts application and security exceptions
@@ -88,7 +97,7 @@ public class GlobalExceptionHandler {
         return buildErrorResponse(HttpStatus.TOO_MANY_REQUESTS, exception, request);
     }
 
-    // ── Game exceptions ──────────────────────────────────────────────────────
+    // -- Game exceptions ------------------------------------------------------
 
     /**
      * Handles a missing game session.
@@ -147,6 +156,53 @@ public class GlobalExceptionHandler {
             TaskAlreadyCompletedException exception,
             HttpServletRequest request
     ) {
+        return buildErrorResponse(HttpStatus.CONFLICT, exception, request);
+    }
+
+        // -- Classroom exceptions -------------------------------------------------
+
+    /**
+     * Handles a missing classroom (404 Not Found).
+     */
+    @ExceptionHandler(ClassroomNotFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handleClassroomNotFoundException(
+            ClassroomNotFoundException exception, HttpServletRequest request) {
+        return buildErrorResponse(HttpStatus.NOT_FOUND, exception, request);
+    }
+
+    /**
+     * Handles a missing user by username (404 Not Found).
+     */
+    @ExceptionHandler(UserNotFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handleUserNotFoundException(
+            UserNotFoundException exception, HttpServletRequest request) {
+        return buildErrorResponse(HttpStatus.NOT_FOUND, exception, request);
+    }
+
+    /**
+     * Handles an unauthorised classroom operation (403 Forbidden).
+     */
+    @ExceptionHandler(NotAClassroomTeacherException.class)
+    public ResponseEntity<ApiErrorResponse> handleNotAClassroomTeacherException(
+            NotAClassroomTeacherException exception, HttpServletRequest request) {
+        return buildErrorResponse(HttpStatus.FORBIDDEN, exception, request);
+    }
+
+    /**
+     * Handles an attempt by the last teacher to leave a classroom (409 Conflict).
+     */
+    @ExceptionHandler(LastTeacherException.class)
+    public ResponseEntity<ApiErrorResponse> handleLastTeacherException(
+            LastTeacherException exception, HttpServletRequest request) {
+        return buildErrorResponse(HttpStatus.CONFLICT, exception, request);
+    }
+
+    /**
+     * Handles duplicate membership in a classroom (409 Conflict).
+     */
+    @ExceptionHandler(UserAlreadyInClassroomException.class)
+    public ResponseEntity<ApiErrorResponse> handleUserAlreadyInClassroomException(
+            UserAlreadyInClassroomException exception, HttpServletRequest request) {
         return buildErrorResponse(HttpStatus.CONFLICT, exception, request);
     }
 
