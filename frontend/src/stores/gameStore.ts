@@ -21,7 +21,7 @@ export const useGameStore = defineStore('game', {
             }
 
             try {
-                const response = await fetch('/game/sessions');
+                const response = await fetch('http:8080/game/sessions');
                 const data = await response.json();
 
                 const newId = data.sessionId || data;
