@@ -59,10 +59,12 @@
   display: grid;
   grid-template-rows: auto 1fr auto;
   height: 100vh;
+  overflow: hidden;
 }
 
 .content {
-  overflow-y: hidden;
+  overflow-y: auto;
+  min-height: 0;
   padding: 20px;
   border-bottom-left-radius: 0;
   border-bottom-right-radius: 0;
