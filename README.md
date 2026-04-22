@@ -60,13 +60,13 @@ Rollebaserte use cases er illustrert i dette [use-case diagrammet]().
 For en rask veiledning til applikasjonens hovedarbeidsflyter og rollebasert tilgang, sjekk [brukermanual]().
 
 ## Tech Stack
-- Frontend: Vue 3, Vite, Vue Router, Pinia
+- Frontend: Vue 3, Vite, Vue Router, Pinia, Axios
 - Backend: Java 21, Spring Boot, Spring Security, Spring Data JPA
 - Database: MySQL, Flyway
 - Auth: JWT
 - Docs: OpenAPI/Swagger
 - Testing: Vitest, Cypress, JUnit, Mockito
-- Andre: Docker, Axios
+- Andre: Docker
 
 ## Project Structure
 ```
@@ -176,7 +176,7 @@ cd frontend
 npm run dev
 ```
 
-Frontenden kjører på `http://localhost:5173` og proxyer API-forespørsler til backend på `http://localhost:8080`.
+Frontenden kjører på `http://localhost` og proxyer API-forespørsler til backend på `http://localhost:8080`.
 
 ## Testing
 
