@@ -1,48 +1,104 @@
-import axios from "axios";
+import axios, { AxiosHeaders, type InternalAxiosRequestConfig } from "axios";
+
+export type ApiError = Error & { status: number | null; data?: unknown };
+
+type InterceptorError = {
+  response?: {
+    status: number;
+    data?: { message?: unknown } & Record<string, unknown>;
+  };
+  request?: unknown;
+};
 
 const api = axios.create({
     baseURL: '/api',
     headers: { 'Content-Type': 'application/json'},
 })
 
-api.interceptors.response.use( (response) => response, (error) => {
-  if(error.response) {
-    const status = error.response.status;
+export function attachAuthHeader(config: InternalAxiosRequestConfig): InternalAxiosRequestConfig {
+  const token = localStorage.getItem('token');
 
-    let message = "Error encountered";
+  if (!token) {
+    return config;
+  }
+
+  if (!config.headers) {
+    config.headers = new AxiosHeaders();
+  }
+
+  if (config.headers instanceof AxiosHeaders) {
+    if (!config.headers.has('Authorization')) {
+      config.headers.set('Authorization', `Bearer ${token}`);
+    }
+    return config;
+  }
+
+  const headers = config.headers as Record<string, string>;
+  if (!headers.Authorization) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+
+  return config;
+}
+
+export function toApiError(error: unknown): ApiError {
+  const interceptorError = error as InterceptorError;
+
+  if (interceptorError.response) {
+    const status = interceptorError.response.status;
+    const serverMessage = interceptorError.response.data?.message;
+
+    let defaultMessage = "Error encountered";
 
     switch (status) {
       case 400:
-        message = "Bad request";
+        defaultMessage = "Bad request";
         break;
       case 401:
-        message = "Unknowned user, please log in"
+        defaultMessage = "Unknown user, please log in";
         break;
       case 403:
-        message = "Not permited to access"
+        defaultMessage = "Not permitted to access";
         break;
       case 404:
-        message = "Resoure not found";
+        defaultMessage = "Resource not found";
+        break;
+      case 429:
+        defaultMessage = "Too many requests, please try again later";
         break;
       case 500:
-        message = "Server error, please try again"
+        defaultMessage = "Server error, please try again";
+        break;
+      case 503:
+        defaultMessage = "Service unavailable, please try again later";
         break;
     }
-    return Promise.reject({message, status});
+
+    const message = typeof serverMessage === "string" && serverMessage.trim().length > 0
+      ? serverMessage
+      : defaultMessage;
+
+    const enrichedError = new Error(message) as ApiError;
+    enrichedError.status = status;
+    enrichedError.data = interceptorError.response.data;
+    return enrichedError;
   }
 
-  if(error.request) {
-    return Promise.reject({
-      message: "Network error, coud not reach server",
-      status: null
-    });
+  if (interceptorError.request) {
+    const networkError = new Error("Network error, could not reach server") as ApiError;
+    networkError.status = null;
+    return networkError;
   }
 
-  return Promise.reject({
-    message: "Unknow error ¯\_(ツ)_/¯",
-    status: null
-  })
+  const unknownError = new Error("Unknown error, please try again") as ApiError;
+  unknownError.status = null;
+  return unknownError;
+}
 
+api.interceptors.request.use((config) => attachAuthHeader(config));
+
+api.interceptors.response.use( (response) => response, (error) => {
+  return Promise.reject(toApiError(error));
 });
 
 export default api
