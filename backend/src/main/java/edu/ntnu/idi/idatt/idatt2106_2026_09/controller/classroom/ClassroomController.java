@@ -1,6 +1,23 @@
 package edu.ntnu.idi.idatt.idatt2106_2026_09.controller.classroom;
 
-import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.classroom.*;
+import java.util.List;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.classroom.AddUserRequest;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.classroom.ClassroomResponse;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.classroom.CreateClassroomRequest;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.classroom.UpdateClassroomRequest;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.common.ApiErrorResponse;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.model.management.User;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.security.AuthenticatedUserResolver;
@@ -14,12 +31,6 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
-import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 /**
  * REST controller exposing classroom management endpoints for teachers.
@@ -53,7 +64,7 @@ public class ClassroomController {
     private final ClassroomService classroomService;
     private final AuthenticatedUserResolver userResolver;
 
-    // ── Create ────────────────────────────────────────────────────────────────
+    // -- Create ----------------------------------------------------------------
 
     @Operation(summary = "Create a classroom",
             description = "Creates a new classroom. The authenticated teacher becomes the sole initial teacher.")
@@ -74,7 +85,7 @@ public class ClassroomController {
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
-    // ── Read ──────────────────────────────────────────────────────────────────
+    // -- Read ------------------------------------------------------------------
 
     @Operation(summary = "List own classrooms",
             description = "Returns all classrooms where the authenticated teacher is a member.")
@@ -107,7 +118,7 @@ public class ClassroomController {
         return ResponseEntity.ok(classroomService.getClassroom(classroomId, teacher));
     }
 
-    // ── Update info ───────────────────────────────────────────────────────────
+    // -- Update info -----------------------------------------------------------
 
     @Operation(summary = "Edit classroom info",
             description = "Updates the title and description of a classroom.")
@@ -130,7 +141,7 @@ public class ClassroomController {
         return ResponseEntity.ok(classroomService.updateClassroom(classroomId, request, teacher));
     }
 
-    // ── Students ──────────────────────────────────────────────────────────────
+    // -- Students --------------------------------------------------------------
 
     @Operation(summary = "Add student by username",
             description = "Adds a student to the classroom by username. "
@@ -175,7 +186,7 @@ public class ClassroomController {
         return ResponseEntity.ok(classroomService.removeStudent(classroomId, username, teacher));
     }
 
-    // ── Co-teachers ───────────────────────────────────────────────────────────
+    // -- Co-teachers -----------------------------------------------------------
 
     @Operation(summary = "Add a co-teacher",
             description = "Adds another teacher to the classroom by username. "
@@ -201,7 +212,7 @@ public class ClassroomController {
         return ResponseEntity.ok(classroomService.addTeacher(classroomId, request, teacher));
     }
 
-    // ── Leave / Delete ────────────────────────────────────────────────────────
+    // -- Leave / Delete --------------------------------------------------------
 
     @Operation(summary = "Leave classroom",
             description = "Removes the authenticated teacher from the classroom. "

@@ -1,17 +1,16 @@
 package edu.ntnu.idi.idatt.idatt2106_2026_09.controller.classroom;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.classroom.*;
-import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.classroom.*;
-import edu.ntnu.idi.idatt.idatt2106_2026_09.model.management.User;
-import edu.ntnu.idi.idatt.idatt2106_2026_09.model.enums.SystemRole;
-import edu.ntnu.idi.idatt.idatt2106_2026_09.repository.managment.UserRepository;
-import edu.ntnu.idi.idatt.idatt2106_2026_09.security.AuthenticatedUserResolver;
-import edu.ntnu.idi.idatt.idatt2106_2026_09.service.auth.JwtService;
-import edu.ntnu.idi.idatt.idatt2106_2026_09.service.classroom.ClassroomService;
-import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.GlobalExceptionHandler;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Set;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.when;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -20,15 +19,31 @@ import org.springframework.http.MediaType;
 import org.springframework.security.core.Authentication;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Set;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
-import static org.mockito.ArgumentMatchers.*;
-import static org.mockito.Mockito.*;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.classroom.AddUserRequest;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.classroom.ClassroomResponse;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.classroom.CreateClassroomRequest;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.classroom.UpdateClassroomRequest;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.GlobalExceptionHandler;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.classroom.ClassroomNotFoundException;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.classroom.LastTeacherException;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.classroom.NotAClassroomTeacherException;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.classroom.UserAlreadyInClassroomException;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.classroom.UserNotFoundException;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.model.enums.SystemRole;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.model.management.User;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.repository.managment.UserRepository;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.security.AuthenticatedUserResolver;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.service.auth.JwtService;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.service.classroom.ClassroomService;
 
 /**
  * Web-layer slice tests for {@link ClassroomController}.
@@ -65,7 +80,7 @@ class ClassroomControllerTest {
         when(userResolver.resolve(any(Authentication.class))).thenReturn(teacher);
     }
 
-    // ── POST /classrooms ──────────────────────────────────────────────────────
+    // -- POST /classrooms ------------------------------------------------------
 
     @Test
     void createClassroom_shouldReturn201() throws Exception {
@@ -87,7 +102,7 @@ class ClassroomControllerTest {
                 .andExpect(status().isBadRequest());
     }
 
-    // ── GET /classrooms ───────────────────────────────────────────────────────
+    // -- GET /classrooms -------------------------------------------------------
 
     @Test
     void listClassrooms_shouldReturn200WithList() throws Exception {
@@ -98,7 +113,7 @@ class ClassroomControllerTest {
                 .andExpect(jsonPath("$[0].id").value(1));
     }
 
-    // ── GET /classrooms/{id} ──────────────────────────────────────────────────
+    // -- GET /classrooms/{id} --------------------------------------------------
 
     @Test
     void getClassroom_shouldReturn200() throws Exception {
@@ -127,7 +142,7 @@ class ClassroomControllerTest {
                 .andExpect(status().isForbidden());
     }
 
-    // ── PUT /classrooms/{id} ──────────────────────────────────────────────────
+    // -- PUT /classrooms/{id} --------------------------------------------------
 
     @Test
     void updateClassroom_shouldReturn200() throws Exception {
@@ -153,7 +168,7 @@ class ClassroomControllerTest {
                 .andExpect(status().isBadRequest());
     }
 
-    // ── POST /classrooms/{id}/students ────────────────────────────────────────
+    // -- POST /classrooms/{id}/students ----------------------------------------
 
     @Test
     void addStudent_shouldReturn200() throws Exception {
@@ -192,7 +207,7 @@ class ClassroomControllerTest {
                 .andExpect(status().isConflict());
     }
 
-    // ── DELETE /classrooms/{id}/students/{username} ───────────────────────────
+    // -- DELETE /classrooms/{id}/students/{username} ---------------------------
 
     @Test
     void removeStudent_shouldReturn200() throws Exception {
@@ -202,7 +217,7 @@ class ClassroomControllerTest {
                 .andExpect(status().isOk());
     }
 
-    // ── POST /classrooms/{id}/teachers ────────────────────────────────────────
+    // -- POST /classrooms/{id}/teachers ----------------------------------------
 
     @Test
     void addTeacher_shouldReturn200() throws Exception {
@@ -241,7 +256,7 @@ class ClassroomControllerTest {
                 .andExpect(status().isConflict());
     }
 
-    // ── DELETE /classrooms/{id}/leave ─────────────────────────────────────────
+    // -- DELETE /classrooms/{id}/leave -----------------------------------------
 
     @Test
     void leaveClassroom_shouldReturn204() throws Exception {
@@ -260,7 +275,7 @@ class ClassroomControllerTest {
                 .andExpect(status().isConflict());
     }
 
-    // ── DELETE /classrooms/{id} ───────────────────────────────────────────────
+    // -- DELETE /classrooms/{id} -----------------------------------------------
 
     @Test
     void deleteClassroom_shouldReturn204() throws Exception {

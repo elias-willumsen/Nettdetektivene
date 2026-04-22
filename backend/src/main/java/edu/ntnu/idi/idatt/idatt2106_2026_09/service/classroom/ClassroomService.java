@@ -29,7 +29,7 @@ public class ClassroomService {
     private final ClassroomRepository classroomRepository;
     private final UserRepository userRepository;
 
-    // ── Create ────────────────────────────────────────────────────────────────
+    // -- Create ----------------------------------------------------------------
 
     /**
      * Creates a new classroom with the requesting teacher as the sole initial teacher.
@@ -47,7 +47,7 @@ public class ClassroomService {
         return toResponse(classroomRepository.save(classroom));
     }
 
-    // ── Read ──────────────────────────────────────────────────────────────────
+    // -- Read ------------------------------------------------------------------
 
     /**
      * Returns all classrooms where the given teacher is a member.
@@ -80,7 +80,7 @@ public class ClassroomService {
         return toResponse(classroom);
     }
 
-    // ── Update classroom info ─────────────────────────────────────────────────
+    // -- Update classroom info -------------------------------------------------
 
     /**
      * Updates the title and description of a classroom.
@@ -101,7 +101,7 @@ public class ClassroomService {
         return toResponse(classroomRepository.save(classroom));
     }
 
-    // ── Students ──────────────────────────────────────────────────────────────
+    // -- Students --------------------------------------------------------------
 
     /**
      * Adds a student to the classroom by username. Students cannot join by themselves —
@@ -148,7 +148,7 @@ public class ClassroomService {
         return toResponse(classroomRepository.save(classroom));
     }
 
-    // ── Co-teachers ───────────────────────────────────────────────────────────
+    // -- Co-teachers -----------------------------------------------------------
 
     /**
      * Adds a co-teacher to the classroom by username.
@@ -181,7 +181,7 @@ public class ClassroomService {
         return toResponse(classroomRepository.save(classroom));
     }
 
-    // ── Leave / Delete ────────────────────────────────────────────────────────
+    // -- Leave / Delete --------------------------------------------------------
 
     /**
      * Removes the requesting teacher from the classroom.
@@ -220,7 +220,7 @@ public class ClassroomService {
         classroomRepository.delete(classroom);
     }
 
-    // ── Private helpers ───────────────────────────────────────────────────────
+    // -- Private helpers -------------------------------------------------------
 
     /**
      * Loads a classroom by ID or throws {@link ClassroomNotFoundException}.

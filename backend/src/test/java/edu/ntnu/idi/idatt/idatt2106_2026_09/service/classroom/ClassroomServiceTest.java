@@ -1,25 +1,38 @@
 package edu.ntnu.idi.idatt.idatt2106_2026_09.service.classroom;
 
-import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.classroom.*;
-import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.classroom.*;
+import java.util.List;
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import static org.mockito.ArgumentMatchers.any;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.classroom.AddUserRequest;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.classroom.ClassroomResponse;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.classroom.CreateClassroomRequest;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.classroom.UpdateClassroomRequest;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.classroom.ClassroomNotFoundException;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.classroom.LastTeacherException;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.classroom.NotAClassroomTeacherException;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.classroom.UserAlreadyInClassroomException;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.classroom.UserNotFoundException;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.model.classroom.Classroom;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.model.enums.SystemRole;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.model.management.User;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.repository.classroom.ClassroomRepository;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.repository.managment.UserRepository;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
-
-import java.util.List;
-import java.util.Optional;
-
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
 
 /**
  * Unit tests for {@link ClassroomService}.
@@ -50,7 +63,7 @@ class ClassroomServiceTest {
         classroom.getTeachers().add(teacher);
     }
 
-    // ── createClassroom ───────────────────────────────────────────────────────
+    // -- createClassroom -------------------------------------------------------
 
     @Test
     void createClassroom_shouldSaveAndReturnResponse() {
@@ -82,7 +95,7 @@ class ClassroomServiceTest {
         assertTrue(response.teacherUsernames().contains(teacher.getUsername()));
     }
 
-    // ── getClassroomsForTeacher ───────────────────────────────────────────────
+    // -- getClassroomsForTeacher -----------------------------------------------
 
     @Test
     void getClassroomsForTeacher_shouldReturnTeacherClassrooms() {
@@ -95,7 +108,7 @@ class ClassroomServiceTest {
         assertEquals("Klasse 3b", result.get(0).title());
     }
 
-    // ── getClassroom ──────────────────────────────────────────────────────────
+    // -- getClassroom ----------------------------------------------------------
 
     @Test
     void getClassroom_byTeacher_shouldReturnResponse() {
@@ -122,7 +135,7 @@ class ClassroomServiceTest {
                 () -> classroomService.getClassroom(99L, teacher));
     }
 
-    // ── updateClassroom ───────────────────────────────────────────────────────
+    // -- updateClassroom -------------------------------------------------------
 
     @Test
     void updateClassroom_shouldUpdateTitleAndDescription() {
@@ -145,7 +158,7 @@ class ClassroomServiceTest {
                         1L, new UpdateClassroomRequest("X", null), coTeacher));
     }
 
-    // ── addStudent ────────────────────────────────────────────────────────────
+    // -- addStudent ------------------------------------------------------------
 
     @Test
     void addStudent_shouldAddStudentToClassroom() {
@@ -186,7 +199,7 @@ class ClassroomServiceTest {
                 () -> classroomService.addStudent(1L, new AddUserRequest("student1"), coTeacher));
     }
 
-    // ── removeStudent ─────────────────────────────────────────────────────────
+    // -- removeStudent ---------------------------------------------------------
 
     @Test
     void removeStudent_shouldRemoveStudentFromClassroom() {
@@ -207,7 +220,7 @@ class ClassroomServiceTest {
                 () -> classroomService.removeStudent(1L, "student1", coTeacher));
     }
 
-    // ── addTeacher ────────────────────────────────────────────────────────────
+    // -- addTeacher ------------------------------------------------------------
 
     @Test
     void addTeacher_shouldAddCoTeacher() {
@@ -249,7 +262,7 @@ class ClassroomServiceTest {
                 () -> classroomService.addTeacher(1L, new AddUserRequest("ghost"), teacher));
     }
 
-    // ── leaveClassroom ────────────────────────────────────────────────────────
+    // -- leaveClassroom --------------------------------------------------------
 
     @Test
     void leaveClassroom_withMultipleTeachers_shouldRemoveTeacher() {
@@ -279,7 +292,7 @@ class ClassroomServiceTest {
                 () -> classroomService.leaveClassroom(1L, coTeacher));
     }
 
-    // ── deleteClassroom ───────────────────────────────────────────────────────
+    // -- deleteClassroom -------------------------------------------------------
 
     @Test
     void deleteClassroom_shouldCallRepositoryDelete() {
@@ -306,7 +319,7 @@ class ClassroomServiceTest {
                 () -> classroomService.deleteClassroom(99L, teacher));
     }
 
-    // ── Helpers ───────────────────────────────────────────────────────────────
+    // -- Helpers ---------------------------------------------------------------
 
     private User makeUser(String username, SystemRole role) {
         User u = new User();
