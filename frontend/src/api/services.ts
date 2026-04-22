@@ -13,6 +13,34 @@ export interface MessageResponse {
     message: string
 }
 
+export interface StartSessionResponse {
+    id: string
+}
+
+export interface SubmitTaskPayload {
+    stopPointIndex: number
+    taskNumber: number
+    correct: boolean
+    feedbackKey?:string
+}
+
+export interface SubmitTaskResponse {
+    success: boolean
+    explanation: string
+    stopPointCompleted: boolean
+}
+
+export const gameApi = {
+  startSession: () =>
+    api.post<StartSessionResponse>('/game/sessions'),
+
+  submitTask: (sessionId: string, payload: SubmitTaskPayload) =>
+    api.post<SubmitTaskResponse>(
+      `/game/sessions/${sessionId}/tasks`,
+      payload
+    ),
+}
+
 export const testApi = {
     test: () => api.get('/test')
 }
