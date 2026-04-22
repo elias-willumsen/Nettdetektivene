@@ -1,27 +1,60 @@
 <script setup lang="ts">
-import { ref, onMounted } from "vue";
+import { ref, onMounted, computed } from "vue";
+import { useRouter } from "vue-router";
 import MainLayout from "@/view/layouts/MainLayout.vue";
 import { useLevelStore } from "@/stores/levelStore.ts";
 import GameHeader from "@/components/game/GameHeader.vue";
+import TaskResultPopup from "@/components/game/TaskResultPopup.vue";
 
 const levelStore = useLevelStore();
+const router = useRouter();
+
+const showPopup = ref(false);
+const isCorrect = ref(false);
 const selectedArticle = ref<number | null>(null);
 
+const currentLevel = ref(1);
+const totalLevels = 3;
+
 onMounted(async () => {
-  await levelStore.fetchTask();
+  await levelStore.fetchTask(currentLevel.value);
 });
 
 const handleCheckAnswer = () => {
   if (selectedArticle.value === null) return;
 
   const chosen = levelStore.currentTask?.newsCollection[selectedArticle.value];
-  //Should use modal here later
-  if (chosen?.real) {
-    alert("Riktig! " + chosen.explaination);
-  } else {
-    alert("Feil! " + chosen.explaination);
+
+  if (chosen) {
+    isCorrect.value = chosen.real;
+    showPopup.value = true;
   }
 };
+
+const handlePrimaryAction = async () => {
+  if (isCorrect.value) {
+    if (currentLevel.value < totalLevels) {
+      currentLevel.value++;
+      showPopup.value = false;
+      selectedArticle.value = null;
+
+      await levelStore.fetchTask(currentLevel.value);
+    } else {
+      router.push('/pupilGameMap');
+    }
+  } else {
+    showPopup.value = false;
+    selectedArticle.value = null;
+  }
+};
+
+const goToMap = () => {
+  router.push('/pupilGameMap');
+};
+
+const chosenArticle = computed(() =>
+    selectedArticle.value !== null ? levelStore.currentTask?.newsCollection[selectedArticle.value] : null
+);
 </script>
 
 <template>
@@ -29,8 +62,8 @@ const handleCheckAnswer = () => {
     <template v-if="levelStore.currentTask">
       <GameHeader
           title="Nyhetskvartalet"
-          :level="1"
-          :totalLevels="3"
+          :level="currentLevel"
+          :totalLevels="totalLevels"
           color="#8BEB75"
           :desc="levelStore.currentTask.description"
       />
@@ -50,7 +83,6 @@ const handleCheckAnswer = () => {
           <div class="article-content">
             <h3>{{ article.title }}</h3>
             <p>{{ article.text }}</p>
-
             <p class="source">- {{ article.source }}</p>
           </div>
         </div>
@@ -70,6 +102,20 @@ const handleCheckAnswer = () => {
     <div v-else class="loading">
       Laster oppgave...
     </div>
+
+    <TaskResultPopup
+        :visible="showPopup"
+        :is-correct="isCorrect"
+        :title="isCorrect ? 'Helt rett!' : 'Ikke helt...'"
+        :subtitle="isCorrect ? 'Du avslørte den ekte nyheten!' : 'Denne nyheten var nok falsk.'"
+        :main-text="isCorrect ? 'Godt jobbet, detektiv!' : ''"
+        :tip-text="!isCorrect ? chosenArticle?.explaination : ''"
+        note-text="Ny kunnskap er lagt til i notatblokken!"
+        :primary-button-text="isCorrect ? (currentLevel < totalLevels ? 'Neste nivå' : 'Til kartet') : 'Prøv på nytt'"
+        secondary-button-text="Tilbake til kartet"
+        @primary="handlePrimaryAction"
+        @secondary="goToMap"
+    />
   </MainLayout>
 </template>
 

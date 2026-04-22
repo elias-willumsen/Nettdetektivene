@@ -5,15 +5,21 @@ import MainLayout from '@/view/layouts/MainLayout.vue'
 <template>
   <MainLayout>
     <div class="game-map-view">
-      <h1>Game Map</h1>
-      <p>This is a temporary game map page for testing stop points.</p>
+      <h1>Spill kart</h1>
+      <p>Midlertidig spill kart for ruting</p>
 
       <div class="stop-points">
         <button
           class="stop-point-button"
-          @click="$router.push('/pupilGamePostkontoret')"
+          @click="$router.push('/gamePostOffice')"
         >
-          Go to Postkontoret
+          Gå til Postkontoret
+        </button>
+        <button
+            class="stop-point-button"
+            @click="$router.push('/gameNewsQuarter')"
+        >
+          Gå til Nyhetskvartalet
         </button>
       </div>
     </div>
