@@ -50,9 +50,9 @@ class NotebookServiceTest {
         when(projection.getTitle()).thenReturn("Clickbait");
         when(projection.getContent()).thenReturn("Sjekk overskrifter nøye.");
 
-        when(officialNoteRepository.findUnlockedOfficialNotesByUserId(1)).thenReturn(List.of(projection));
+        when(officialNoteRepository.findUnlockedOfficialNotesByUserId("feidafe")).thenReturn(List.of(projection));
 
-        List<OfficialNoteResponse> result = notebookService.getUnlockedOfficialNotesForStudent(1);     
+        List<OfficialNoteResponse> result = notebookService.getUnlockedOfficialNotesForStudent("feidafe");     
 
         assertNotNull(result);
         assertEquals(1, result.size());
@@ -66,20 +66,21 @@ class NotebookServiceTest {
     @Test
     void getPrivateNotesForStudent_shouldReturnMappedPrivateNotes() {
         PrivateNote note = new PrivateNote();
-        note.setUserId(1);
+        note.setUserId("feidafe");
         note.setStopId(1);
         note.setTitle("Mine tanker");
         note.setContent("Jeg lærte mye.");
 
-        when(privateNoteRepository.findByUserIdOrderByStopIdAsc(1)).thenReturn(List.of(note));
+        when(privateNoteRepository.findByUserIdOrderByStopIdAsc("feidafe")).thenReturn(List.of(note));
 
-        List<PrivateNoteResponse> result = notebookService.getPrivateNotesForStudent(1);
+        List<PrivateNoteResponse> result = notebookService.getPrivateNotesForStudent("feidafe");
 
         assertNotNull(result);
         assertEquals(1, result.size());
-        assertEquals(1, result.get(0).userId());
+        assertEquals("feidafe", result.get(0).userId());
         assertEquals(1, result.get(0).stopId());
         assertEquals("Mine tanker", result.getFirst().title());
+        assertEquals("Jeg lærte mye.", result.getFirst().content());
     }
 
     /**
@@ -88,19 +89,21 @@ class NotebookServiceTest {
     @Test
     void getPrivateNoteForStop_shouldReturnExistingNoteIfFound() {
         PrivateNote note = new PrivateNote();
-        note.setUserId(1);
+        note.setUserId("feidafe");
         note.setStopId(1);
         note.setTitle("Refleksjon");
-        note.setContent("Jeg lærer å sjekke kilder.");
+        note.setContent("Jeg lærte å sjekke kilder.");
 
-        when(privateNoteRepository.findByUserIdAndStopId(1,1)).thenReturn(Optional.of(note));
+        when(privateNoteRepository.findByUserIdAndStopId("feidafe",1))
+        .thenReturn(Optional.of(note));
 
-        PrivateNoteResponse result = notebookService.getPrivateNoteForStop(1, 1);
+        PrivateNoteResponse result = notebookService.getPrivateNoteForStop("feidafe", 1);
 
         assertNotNull(result);
-        assertEquals(1, result.userId());
+        assertEquals("feidafe", result.userId());
         assertEquals(1, result.stopId());
         assertEquals("Refleksjon", result.title());
+        assertEquals("Jeg lærte å sjekke kilder.", result.content());
     }
 
     /**
@@ -108,13 +111,14 @@ class NotebookServiceTest {
      */
     @Test
     void getPrivateNoteForStop_shouldReturnEmptyDefaultNoteIfNotFound() {
-        when(privateNoteRepository.findByUserIdAndStopId(1, 1)).thenReturn(Optional.empty());
+        when(privateNoteRepository.findByUserIdAndStopId("feidafe", 1))
+        .thenReturn(Optional.empty());
 
-        PrivateNoteResponse result = notebookService.getPrivateNoteForStop(1, 1);
+        PrivateNoteResponse result = notebookService.getPrivateNoteForStop("feidafe", 1);
 
         assertNotNull(result);
         assertNull(result.id());
-        assertEquals(1, result.userId());
+        assertEquals("feidafe", result.userId());
         assertEquals(1, result.stopId());
         assertEquals("Refleksjon", result.title());
         assertEquals("", result.content());
@@ -127,20 +131,21 @@ class NotebookServiceTest {
     void saveOrUpdatePrivateNote_shouldCreateNewNoteIfNotFound() {
         UpdatePrivateNoteRequest request = new UpdatePrivateNoteRequest("Mine tanker", "Ny tekst");
 
-        when(privateNoteRepository.findByUserIdAndStopId(1, 1)).thenReturn(Optional.empty());
+        when(privateNoteRepository.findByUserIdAndStopId("feidafe", 1))
+        .thenReturn(Optional.empty());
 
         PrivateNote savedNote = new PrivateNote();
-        savedNote.setUserId(1);
+        savedNote.setUserId("feidafe");
         savedNote.setStopId(1);
         savedNote.setTitle("Mine tanker");
         savedNote.setContent("Ny tekst");
 
         when(privateNoteRepository.save(any(PrivateNote.class))).thenReturn(savedNote);
 
-        PrivateNoteResponse result = notebookService.saveOrUpdatePrivateNote(1, 1, request);
+        PrivateNoteResponse result = notebookService.saveOrUpdatePrivateNote("feidafe", 1, request);
 
         assertNotNull(result);
-        assertEquals(1, result.userId());
+        assertEquals("feidafe", result.userId());
         assertEquals(1, result.stopId());
         assertEquals("Mine tanker", result.title());
         assertEquals("Ny tekst", result.content());
@@ -153,19 +158,20 @@ class NotebookServiceTest {
     void saveOrUpdatePrivateNote_shouldUseDefaultTitleWhenTitleIsBlank() {
         UpdatePrivateNoteRequest request = new UpdatePrivateNoteRequest(" ", "Innhold");
 
-        when(privateNoteRepository.findByUserIdAndStopId(1, 1)).thenReturn(Optional.empty());
+        when(privateNoteRepository.findByUserIdAndStopId("feidafe", 1)).thenReturn(Optional.empty());
 
         PrivateNote savedNote = new PrivateNote();
-        savedNote.setUserId(1);
+        savedNote.setUserId("feidafe");
         savedNote.setStopId(1);
         savedNote.setTitle("Refleksjon");
         savedNote.setContent("Innhold");
 
         when(privateNoteRepository.save(any(PrivateNote.class))).thenReturn(savedNote);
 
-        PrivateNoteResponse result = notebookService.saveOrUpdatePrivateNote(1, 1, request);
+        PrivateNoteResponse result = notebookService.saveOrUpdatePrivateNote("feidafe", 1, request);
 
         assertEquals("Refleksjon", result.title());
+        assertEquals("Innhold", result.content());
     }
 
     /**
@@ -174,17 +180,38 @@ class NotebookServiceTest {
     @Test
     void getPrivateNotesForTeacher_shouldReturnStudentPrivateNotes() {
         PrivateNote note = new PrivateNote();
-        note.setUserId(1);
+        note.setUserId("feidafe");
         note.setStopId(1);
         note.setTitle("Lærer kan lese");
         note.setContent("Dette er en note.");
 
-        when(privateNoteRepository.findByUserIdOrderByStopIdAsc(1)).thenReturn(List.of(note));
+        when(privateNoteRepository.findByUserIdOrderByStopIdAsc("feidafe")).thenReturn(List.of(note));
 
-        List<PrivateNoteResponse> result = notebookService.getPrivateNotesForTeacher(1);
+        List<PrivateNoteResponse> result = notebookService.getPrivateNotesForTeacher("feidafe");
 
         assertNotNull(result);
         assertEquals(1, result.size());
         assertEquals("Lærer kan lese", result.getFirst().title());
+        assertEquals("feidafe", result.getFirst().userId());
+    }
+
+    @Test
+    void saveOrUpdatePrivateNote_shouldTrimContent() {
+        UpdatePrivateNoteRequest request = new UpdatePrivateNoteRequest("Tittel", "   tekst med mellomrom   ");
+
+        when(privateNoteRepository.findByUserIdAndStopId("feidafe", 1))
+        .thenReturn(Optional.empty());
+
+        PrivateNote savedNote = new PrivateNote();
+        savedNote.setUserId("feidafe");
+        savedNote.setStopId(1);
+        savedNote.setTitle("Tittel");
+        savedNote.setContent("tekst med mellomrom");
+
+        when(privateNoteRepository.save(any(PrivateNote.class))).thenReturn(savedNote);
+
+        PrivateNoteResponse result = notebookService.saveOrUpdatePrivateNote("feidafe", 1, request);
+
+        assertEquals("tekst med mellomrom", result.content());
     }
 }

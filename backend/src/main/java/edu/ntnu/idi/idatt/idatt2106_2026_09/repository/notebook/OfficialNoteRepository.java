@@ -31,7 +31,7 @@ public interface OfficialNoteRepository extends JpaRepository<OfficialNote, Inte
             o.level_id AS levelId,
             s.id AS stopId,
             s.title AS stopTitle,
-            s.title AS title,
+            o.title AS title,
             o.content AS content
         FROM unlocked_notes u
         JOIN official_notes o ON u.note_id = o.id
@@ -40,6 +40,6 @@ public interface OfficialNoteRepository extends JpaRepository<OfficialNote, Inte
         WHERE u.user_id = :userId
         ORDER BY s.sort_order, l.sort_order, o.sort_order
         """, nativeQuery = true)
-    List<OfficialNoteProjection> findUnlockedOfficialNotesByUserId(@Param("userId") Integer userId);
+    List<OfficialNoteProjection> findUnlockedOfficialNotesByUserId(@Param("userId") String userId);
 
 }

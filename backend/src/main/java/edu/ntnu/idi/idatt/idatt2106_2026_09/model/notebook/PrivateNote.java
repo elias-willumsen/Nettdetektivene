@@ -27,8 +27,8 @@ public class PrivateNote {
     private Integer id;
 
     /** The user identifier to which the note belongs to */
-    @Column(name = "user_id", nullable = false)
-    private Integer userId;
+    @Column(name = "user_id", nullable = false, length = 31)
+    private String userId;
 
     /** The identifier of the stopping point */
     @Column(name = "stop_id", nullable = false)

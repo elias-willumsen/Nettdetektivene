@@ -45,11 +45,11 @@ public class NotebookService {
      * Returns all unlocked official notes for one student.
      * These are the premade notes the student has unlocked through the game.
      * 
-     * @param studentId the id of the student/user
+     * @param username the student username
      * @return a list of official notes unlocked by the student
      */
-    public List<OfficialNoteResponse> getUnlockedOfficialNotesForStudent(Integer studentId) {
-        List<OfficialNoteProjection> rows = officialNoteRepository.findUnlockedOfficialNotesByUserId(studentId);
+    public List<OfficialNoteResponse> getUnlockedOfficialNotesForStudent(String username) {
+        List<OfficialNoteProjection> rows = officialNoteRepository.findUnlockedOfficialNotesByUserId(username);
         return rows.stream().map(row -> new OfficialNoteResponse(
             row.getId(),
             row.getLevelId(),
@@ -65,11 +65,11 @@ public class NotebookService {
      * Returns all private notes for one student.
      * These are the student's own notes/reflections.
      * 
-     * @param studentId the id of the student/user
+     * @param username the student username
      * @return a list of private notes belonging to the student
      */
-    public List<PrivateNoteResponse> getPrivateNotesForStudent(Integer studentId) {
-        return privateNoteRepository.findByUserIdOrderByStopIdAsc(studentId).stream()
+    public List<PrivateNoteResponse> getPrivateNotesForStudent(String username) {
+        return privateNoteRepository.findByUserIdOrderByStopIdAsc(username).stream()
         .map(this::mapPrivateNoteToResponse).toList();
     }
 
@@ -77,15 +77,15 @@ public class NotebookService {
      * Returns one private note for one student and one stop.
      * If no note exists yet, an empty note structure is returned.
      * 
-     * @param studentId the id of the student/user
+     * @param username the student username
      * @param stopId the id of the stop
      * @return the existing private note, or an empty default note structure
      */
-    public PrivateNoteResponse getPrivateNoteForStop(Integer studentId, Integer stopId) {
-        return privateNoteRepository.findByUserIdAndStopId(studentId, stopId)
+    public PrivateNoteResponse getPrivateNoteForStop(String username, Integer stopId) {
+        return privateNoteRepository.findByUserIdAndStopId(username, stopId)
         .map(this::mapPrivateNoteToResponse).orElse(new PrivateNoteResponse(
             null, 
-            studentId, 
+            username, 
             stopId, 
             "Refleksjon", 
             ""
@@ -98,19 +98,19 @@ public class NotebookService {
      * Database note:
      * title is NOT NULL in private_notes, so it has to provide a safe default title if needed.
      * 
-     * @param studentId the id of the student/user
+     * @param username the student username
      * @param stopId the id of the stop
      * @param requset request body containing title and content
      * @return the saved private note as a response DTO
      */
     public PrivateNoteResponse saveOrUpdatePrivateNote(
-        Integer studentId,
+        String username,
         Integer stopId,
         UpdatePrivateNoteRequest requset
     ) {
-        PrivateNote note = privateNoteRepository.findByUserIdAndStopId(studentId, stopId).orElseGet(() -> {
+        PrivateNote note = privateNoteRepository.findByUserIdAndStopId(username, stopId).orElseGet(() -> {
             PrivateNote newNote = new PrivateNote();
-            newNote.setUserId(studentId);
+            newNote.setUserId(username);
             newNote.setStopId(stopId);
             return newNote;
         });
@@ -125,11 +125,11 @@ public class NotebookService {
     /**
      * Returns private notes for teacher view.
      * 
-     * @param studentId the id of the student/user
-     * @return
+     * @param username the student username
+     * @return the student's private notes 
      */
-    public List<PrivateNoteResponse> getPrivateNotesForTeacher(Integer studentId) {
-        return getPrivateNotesForStudent(studentId);
+    public List<PrivateNoteResponse> getPrivateNotesForTeacher(String username) {
+        return getPrivateNotesForStudent(username);
     }
 
     /**
@@ -158,7 +158,7 @@ public class NotebookService {
         if (title == null || title.isBlank()) {
             return "Refleksjon";
         }
-        return title;
+        return title.trim();
     }
 
 }

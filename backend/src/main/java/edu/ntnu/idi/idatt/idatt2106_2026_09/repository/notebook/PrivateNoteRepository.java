@@ -20,7 +20,7 @@ public interface PrivateNoteRepository extends JpaRepository<PrivateNote, Intege
      * @param userId the id of the student/user
      * @return all private notes for the user
      */
-    List<PrivateNote> findByUserIdOrderByStopIdAsc(Integer userId);
+    List<PrivateNote> findByUserIdOrderByStopIdAsc(String userId);
 
     /**
      * Finds the private note for the given user and stop.
@@ -28,6 +28,6 @@ public interface PrivateNoteRepository extends JpaRepository<PrivateNote, Intege
      * @param stopId the id of the stop 
      * @return the matching private note if it exists
      */
-    Optional<PrivateNote> findByUserIdAndStopId(Integer userId, Integer stopId);
+    Optional<PrivateNote> findByUserIdAndStopId(String userId, Integer stopId);
 
 }

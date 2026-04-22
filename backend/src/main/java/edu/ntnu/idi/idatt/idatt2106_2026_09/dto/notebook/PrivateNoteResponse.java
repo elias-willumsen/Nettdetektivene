@@ -10,10 +10,10 @@ public record PrivateNoteResponse(
         @Schema(description = "Identifier of the note.", example = "13")
         Integer id,
 
-        @Schema(description = "Identifier of the player.", example = "051213")
-        Integer userId,
+        @Schema(description = "Identifier of the player.", example = "feidafe")
+        String userId,
 
-        @Schema(description = "Identifier of the stopping point.", example = "NYKV02")
+        @Schema(description = "Identifier of the stopping point.", example = "2")
         Integer stopId,
 
         @Schema(description = "Title of the note.", example = "Nyhetskvartal steg 2")

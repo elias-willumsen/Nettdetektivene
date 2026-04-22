@@ -42,24 +42,24 @@ public class TeacherNotebookControllerTest {
      * @throws Exception if the request fails
      */
     @Test
-    @DisplayName("GET /api/teacher/notebook/{studentId}/private-notes should return student's private notes")
+    @DisplayName("GET /api/teacher/notebook/{username}/private-notes should return student's private notes")
     void getStudentPrivateNotes_shouldReturnPrivateNotes() throws Exception {
         List<PrivateNoteResponse> response = List.of(
             new PrivateNoteResponse(
                 1, 
-                1, 
+                "feidafe", 
                 1, 
                 "Lærer kan lese", 
                 "Dette er elevens notat."
             )
         );
 
-        when(notebookService.getPrivateNotesForTeacher(1)).thenReturn(response);
+        when(notebookService.getPrivateNotesForTeacher("feidafe")).thenReturn(response);
 
-        mockMvc.perform(get("/api/teacher/notebook/1/private-notes"))
+        mockMvc.perform(get("/api/teacher/notebook/feidafe/private-notes"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$[0].id").value(1))
-        .andExpect(jsonPath("$[0].userId").value(1))
+        .andExpect(jsonPath("$[0].userId").value("feidafe"))
         .andExpect(jsonPath("$[0].stopId").value(1))
         .andExpect(jsonPath("$[0].title").value("Lærer kan lese"))
         .andExpect(jsonPath("$[0].content").value("Dette er elevens notat."));

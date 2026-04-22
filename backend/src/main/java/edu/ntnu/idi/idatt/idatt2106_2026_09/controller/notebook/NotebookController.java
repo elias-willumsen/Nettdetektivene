@@ -13,6 +13,7 @@ import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.notebook.OfficialNoteResponse;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.notebook.PrivateNoteResponse;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.notebook.UpdatePrivateNoteRequest;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.service.notebook.NotebookService;
+import jakarta.validation.Valid;
 
 /**
  * Controller for student notebook endpoints.
@@ -20,6 +21,7 @@ import edu.ntnu.idi.idatt.idatt2106_2026_09.service.notebook.NotebookService;
 @RestController
 @RequestMapping("/api/notebook")
 public class NotebookController {
+
     private final NotebookService notebookService;
 
     public NotebookController(NotebookService notebookService) {
@@ -32,52 +34,52 @@ public class NotebookController {
      * @param studentId the id of the student/user
      * @return a list of unlocked official notes
      */    
-    @GetMapping("/{studentId}/official-notes")
-    public List<OfficialNoteResponse> getOfficialNotes(@PathVariable Integer studentId) {
-        return notebookService.getUnlockedOfficialNotesForStudent(studentId);
+    @GetMapping("/{username}/official-notes")
+    public List<OfficialNoteResponse> getOfficialNotes(@PathVariable String username) {
+        return notebookService.getUnlockedOfficialNotesForStudent(username);
     }
 
     /**
      * Returns all private notes for one student.
      * 
-     * @param studentId the id of the student/user
+     * @param username the student username
      * @return a list of the student's private notes
      */
-    @GetMapping("/{studentId}/private-notes")
-    public List<PrivateNoteResponse> getPrivateNotes(@PathVariable Integer studentId) {
-        return notebookService.getPrivateNotesForStudent(studentId);
+    @GetMapping("/{username}/private-notes")
+    public List<PrivateNoteResponse> getPrivateNotes(@PathVariable String username) {
+        return notebookService.getPrivateNotesForStudent(username);
     }
 
     /**
      * Returns one private note for a specific stop.
      * 
-     * @param studentId the id of the student/user
+     * @param username the student username
      * @param stopId the id of the stop
      * @return the private note for the given stop, or an empty default note
      */
-    @GetMapping("/{studentId}/private-notes/{stopId}")
+    @GetMapping("/{username}/private-notes/{stopId}")
     public PrivateNoteResponse getPrivateNoteForStop(
-        @PathVariable Integer studentId,
+        @PathVariable String username,
         @PathVariable Integer stopId
     ) {
-        return notebookService.getPrivateNoteForStop(studentId, stopId);
+        return notebookService.getPrivateNoteForStop(username, stopId);
     }
 
     /**
      * Creates or updates a private note for a specific stop.
      * 
-     * @param studentId the id of the student/user
+     * @param username the student username
      * @param stop the id of the stop
      * @param request request body containing title and content
      * @return the saved or updated private note
      */
-    @PutMapping("/{studentId}/private-notes/{stopId}")
+    @PutMapping("/{username}/private-notes/{stopId}")
     public PrivateNoteResponse saveOrUpdatePrivateNote(
-        @PathVariable Integer studentId,
+        @PathVariable String username,
         @PathVariable Integer stopId,
-        @RequestBody UpdatePrivateNoteRequest request
+        @Valid @RequestBody UpdatePrivateNoteRequest request
     ) {
-        return notebookService.saveOrUpdatePrivateNote(studentId, stopId, request);
+        return notebookService.saveOrUpdatePrivateNote(username, stopId, request);
     }
 
 }

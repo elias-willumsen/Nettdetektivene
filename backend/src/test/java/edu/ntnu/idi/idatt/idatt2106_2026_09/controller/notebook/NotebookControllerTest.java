@@ -73,15 +73,16 @@ class NotebookControllerTest {
             )
         );
 
-        when(notebookService.getUnlockedOfficialNotesForStudent(1)).thenReturn(response);
+        when(notebookService.getUnlockedOfficialNotesForStudent("feidafe")).thenReturn(response);
 
-        mockMvc.perform(get("/api/notebook/1/official-notes"))
+        mockMvc.perform(get("/api/notebook/feidafe/official-notes"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$[0].id").value(1))
         .andExpect(jsonPath("$[0].levelId").value(6))
         .andExpect(jsonPath("$[0].stopId").value(1))
         .andExpect(jsonPath("$[0].stopTitle").value("Nyhetskvartalet"))
-        .andExpect(jsonPath("$[0].title").value("Clickbait"));
+        .andExpect(jsonPath("$[0].title").value("Clickbait"))
+        .andExpect(jsonPath("$[0].content").value("Sjekk overskrifter nøye."));
     }
 
     /**
@@ -90,24 +91,24 @@ class NotebookControllerTest {
      * @throws Exception if the request fails
      */
     @Test
-    @DisplayName("GET /api/notebook/{studentId}/private-notes should return private notes")
+    @DisplayName("GET /api/notebook/{username}/private-notes should return private notes")
     void getPrivateNotes_shouldReturnPrivateNotes() throws Exception {
         List<PrivateNoteResponse> response = List.of(
             new PrivateNoteResponse(
                 1,
-                1,
+                "feidafe",
                 1,
                 "Mine tanker",
                 "Jeg lærte å være mer kritisk."
             )
         );
 
-        when(notebookService.getPrivateNotesForStudent(1)).thenReturn(response);
+        when(notebookService.getPrivateNotesForStudent("feidafe")).thenReturn(response);
 
-        mockMvc.perform(get("/api/notebook/1/private-notes"))
+        mockMvc.perform(get("/api/notebook/feidafe/private-notes"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$[0].id").value(1))
-        .andExpect(jsonPath("$[0].userId").value(1))
+        .andExpect(jsonPath("$[0].userId").value("feidafe"))
         .andExpect(jsonPath("$[0].stopId").value(1))
         .andExpect(jsonPath("$[0].title").value("Mine tanker"))
         .andExpect(jsonPath("$[0].content").value("Jeg lærte å være mer kritisk."));
@@ -119,22 +120,22 @@ class NotebookControllerTest {
      * @throws Exception if the request fails
      */
     @Test
-    @DisplayName("GET /api/notebook/{studentId}/private-notes/{stopId} should return one private note")
+    @DisplayName("GET /api/notebook/{username}/private-notes/{stopId} should return one private note")
     void getPrivateNoteForStop_shouldReturnOnePrivateNote() throws Exception {
         PrivateNoteResponse response = new PrivateNoteResponse(
             1,
-            1,
+            "feidafe",
             1,
             "Refleksjon",
             "Dette er notatet mitt."
         );
 
-        when(notebookService.getPrivateNoteForStop(1, 1)).thenReturn(response);
+        when(notebookService.getPrivateNoteForStop("feidafe", 1)).thenReturn(response);
 
-        mockMvc.perform(get("/api/notebook/1/private-notes/1"))
+        mockMvc.perform(get("/api/notebook/feidafe/private-notes/1"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.id").value(1))
-        .andExpect(jsonPath("$.userId").value(1))
+        .andExpect(jsonPath("$.userId").value("feidafe"))
         .andExpect(jsonPath("$.stopId").value(1))
         .andExpect(jsonPath("$.title").value("Refleksjon"))
         .andExpect(jsonPath("$.content").value("Dette er notatet mitt."));
@@ -146,7 +147,7 @@ class NotebookControllerTest {
      * @throws Exception if the request fails
      */
     @Test
-    @DisplayName("POST /api/notebook/{studentId}/private-notes/{stopId} should save or update a private note")
+    @DisplayName("POST /api/notebook/{username}/private-notes/{stopId} should save or update a private note")
     void saveOrUpdatePrivateNote_shouldReturnSavedNote() throws Exception {
         UpdatePrivateNoteRequest request = new UpdatePrivateNoteRequest(
             "Mine tanker",
@@ -155,20 +156,20 @@ class NotebookControllerTest {
 
         PrivateNoteResponse response = new PrivateNoteResponse(
             1,
-            1,
+            "feidafe",
             1,
             "Mine tanker",
             "Jeg lærte noe nytt."
         );
 
-        when(notebookService.saveOrUpdatePrivateNote(1, 1, request)).thenReturn(response);
+        when(notebookService.saveOrUpdatePrivateNote("feidafe", 1, request)).thenReturn(response);
 
-        mockMvc.perform(put("/api/notebook/1/private-notes/1")
+        mockMvc.perform(put("/api/notebook/feidafe/private-notes/1")
         .contentType(MediaType.APPLICATION_JSON)
         .content(objectMapper.writeValueAsString(request)))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.id").value(1))
-        .andExpect(jsonPath("$.userId").value(1))
+        .andExpect(jsonPath("$.userId").value("feidafe"))
         .andExpect(jsonPath("$.stopId").value(1))
         .andExpect(jsonPath("$.title").value("Mine tanker"))
         .andExpect(jsonPath("$.content").value("Jeg lærte noe nytt."));

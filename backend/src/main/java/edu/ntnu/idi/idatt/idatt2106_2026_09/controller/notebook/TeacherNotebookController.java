@@ -31,12 +31,12 @@ public class TeacherNotebookController {
     /**
      * Returns all private notes for one student, for teacher view.
      * 
-     * @param studentId the id of the student/user
+     * @param username the student username
      * @return a list of the student's private notes
      */
-    @GetMapping("/{studentId}/private-notes")
-    public List<PrivateNoteResponse> getStudentPrivateNotes(@PathVariable Integer studentId) {
-        return notebookService.getPrivateNotesForTeacher(studentId);
+    @GetMapping("/{username}/private-notes")
+    public List<PrivateNoteResponse> getStudentPrivateNotes(@PathVariable String username) {
+        return notebookService.getPrivateNotesForTeacher(username);
     }
    
 
