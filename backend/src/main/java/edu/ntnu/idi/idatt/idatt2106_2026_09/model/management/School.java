@@ -6,6 +6,8 @@ import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import java.time.LocalDateTime;
 import java.util.LinkedHashSet;
@@ -25,7 +27,8 @@ public class School {
     /** The identifier of the school */
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
-    @Column(name = "school_id", nullable = false, updatable = false)
+    @JdbcTypeCode(SqlTypes.BINARY)
+    @Column(name = "school_id", nullable = false, updatable = false, columnDefinition = "BINARY(16)")
     private UUID schoolId;
 
     /** The name of the school */

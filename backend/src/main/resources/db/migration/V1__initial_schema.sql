@@ -1,3 +1,10 @@
+CREATE TABLE schools (
+                school_id BINARY(16) PRIMARY KEY,
+                school_name VARCHAR(100) NOT NULL UNIQUE,
+                created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
 CREATE TABLE users (
                username VARCHAR(31) PRIMARY KEY,
                password_hash VARCHAR(255) NOT NULL,
@@ -10,25 +17,37 @@ CREATE TABLE users (
                created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
                updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
                last_login_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-               active BOOLEAN NOT NULL DEFAULT 1
+               active BOOLEAN NOT NULL DEFAULT 1,
+               CONSTRAINT fk_users_school
+                   FOREIGN KEY (school_id) REFERENCES schools(school_id) ON DELETE CASCADE
 );
 
-CREATE TABLE schools (
-                school_id BINARY(16) PRIMARY KEY,
-                school_name VARCHAR(100) NOT NULL UNIQUE,
+CREATE TABLE classrooms (
+                classroom_id BINARY(16) PRIMARY KEY,
+                title VARCHAR(100) NOT NULL,
+                description VARCHAR(500),
                 created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
                 updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE TABLE classrooms (
-                id INT PRIMARY KEY AUTO_INCREMENT,
-                school_id BINARY(16) NOT NULL,
-                classroom_name VARCHAR(100) NOT NULL,
-                total_score INT NOT NULL DEFAULT 0,
-                created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-                CONSTRAINT uq_classroom_per_school UNIQUE (school_id, classroom_name),
-                CONSTRAINT fk_classrooms_school
-                    FOREIGN KEY (school_id) REFERENCES schools(school_id) ON DELETE CASCADE
+CREATE TABLE classroom_teachers (
+                classroom_id BINARY(16) NOT NULL,
+                username VARCHAR(31) NOT NULL,
+                PRIMARY KEY (classroom_id, username),
+                CONSTRAINT fk_classroom_teachers_classroom
+                    FOREIGN KEY (classroom_id) REFERENCES classrooms(classroom_id) ON DELETE CASCADE,
+                CONSTRAINT fk_classroom_teachers_user
+                    FOREIGN KEY (username) REFERENCES users(username) ON DELETE CASCADE
+);
+
+CREATE TABLE classroom_students (
+                classroom_id BINARY(16) NOT NULL,
+                username VARCHAR(31) NOT NULL,
+                PRIMARY KEY (classroom_id, username),
+                CONSTRAINT fk_classroom_students_classroom
+                    FOREIGN KEY (classroom_id) REFERENCES classrooms(classroom_id) ON DELETE CASCADE,
+                CONSTRAINT fk_classroom_students_user
+                    FOREIGN KEY (username) REFERENCES users(username) ON DELETE CASCADE
 );
 
 CREATE TABLE user_school_connector (
@@ -42,19 +61,8 @@ CREATE TABLE user_school_connector (
                    FOREIGN KEY (school_id) REFERENCES schools(school_id) ON DELETE CASCADE
 );
 
-CREATE TABLE user_classroom_connector (
-                username VARCHAR(31) NOT NULL,
-                classroom_id INT NOT NULL,
-                joined_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-                PRIMARY KEY (username, classroom_id),
-                CONSTRAINT fk_user_classroom_user
-                    FOREIGN KEY (username) REFERENCES users(username) ON DELETE CASCADE,
-                CONSTRAINT fk_user_classroom_classroom
-                    FOREIGN KEY (classroom_id) REFERENCES classrooms(id) ON DELETE CASCADE
-);
-
 CREATE TABLE user_avatars (
-                id INT PRIMARY KEY AUTO_INCREMENT,
+                id BINARY(16) PRIMARY KEY,
                 username VARCHAR(31) NOT NULL UNIQUE,
                 created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
                 updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -63,14 +71,14 @@ CREATE TABLE user_avatars (
 );
 
 CREATE TABLE avatar_asset_types (
-                id INT PRIMARY KEY AUTO_INCREMENT,
+                id BINARY(16) PRIMARY KEY,
                 type_name VARCHAR(50) NOT NULL UNIQUE,
                 created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE avatar_assets (
-                id INT PRIMARY KEY AUTO_INCREMENT,
-                asset_type_id INT NOT NULL,
+                id BINARY(16) PRIMARY KEY,
+                asset_type_id BINARY(16) NOT NULL,
                 asset_key VARCHAR(100) NOT NULL UNIQUE,
                 asset_name VARCHAR(100),
                 asset_url VARCHAR(255),
@@ -84,9 +92,9 @@ CREATE TABLE avatar_assets (
 );
 
 CREATE TABLE user_avatar_asset_selection (
-                 avatar_id INT NOT NULL,
-                 asset_type_id INT NOT NULL,
-                 asset_id INT NOT NULL,
+                 avatar_id BINARY(16) NOT NULL,
+                 asset_type_id BINARY(16) NOT NULL,
+                 asset_id BINARY(16) NOT NULL,
                  selected_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
                  PRIMARY KEY (avatar_id, asset_type_id),
                  CONSTRAINT fk_avatar_selection_avatar
@@ -100,7 +108,7 @@ CREATE TABLE user_avatar_asset_selection (
 );
 
 CREATE TABLE path_stops (
-                id INT PRIMARY KEY AUTO_INCREMENT,
+                id BINARY(16) PRIMARY KEY,
                 title VARCHAR(60) NOT NULL,
                 description_text VARCHAR(255),
                 sort_order INT NOT NULL DEFAULT 0,
@@ -110,8 +118,8 @@ CREATE TABLE path_stops (
 );
 
 CREATE TABLE levels (
-                id INT PRIMARY KEY AUTO_INCREMENT,
-                stop_id INT NOT NULL,
+                id BINARY(16) PRIMARY KEY,
+                stop_id BINARY(16) NOT NULL,
                 title VARCHAR(60) NOT NULL,
                 description_text VARCHAR(255),
                 sort_order INT NOT NULL DEFAULT 0,
@@ -123,8 +131,8 @@ CREATE TABLE levels (
 );
 
 CREATE TABLE official_notes (
-                id INT PRIMARY KEY AUTO_INCREMENT,
-                level_id INT NOT NULL,
+                id BINARY(16) PRIMARY KEY,
+                level_id BINARY(16) NOT NULL,
                 title VARCHAR(50) NOT NULL,
                 content TEXT NOT NULL,
                 sort_order INT NOT NULL DEFAULT 0,
@@ -136,7 +144,7 @@ CREATE TABLE official_notes (
 
 CREATE TABLE unlocked_notes (
                 username VARCHAR(31) NOT NULL,
-                note_id INT NOT NULL,
+                note_id BINARY(16) NOT NULL,
                 unlocked_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
                 PRIMARY KEY (username, note_id),
                 CONSTRAINT fk_unlocked_notes_user
@@ -146,9 +154,9 @@ CREATE TABLE unlocked_notes (
 );
 
 CREATE TABLE private_notes (
-                id INT PRIMARY KEY AUTO_INCREMENT,
+                id BINARY(16) PRIMARY KEY,
                 username VARCHAR(31) NOT NULL,
-                stop_id INT NOT NULL,
+                stop_id BINARY(16) NOT NULL,
                 title VARCHAR(50) NOT NULL,
                 content TEXT,
                 created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -161,7 +169,7 @@ CREATE TABLE private_notes (
 
 CREATE TABLE completed_stops (
                 username VARCHAR(31) NOT NULL,
-                stop_id INT NOT NULL,
+                stop_id BINARY(16) NOT NULL,
                 completed_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
                 PRIMARY KEY (username, stop_id),
                 CONSTRAINT fk_completed_stops_user
@@ -172,7 +180,7 @@ CREATE TABLE completed_stops (
 
 CREATE TABLE completed_levels (
                 username VARCHAR(31) NOT NULL,
-                level_id INT NOT NULL,
+                level_id BINARY(16) NOT NULL,
                 completed_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
                 PRIMARY KEY (username, level_id),
                 CONSTRAINT fk_completed_levels_user
@@ -193,26 +201,20 @@ CREATE TABLE stop_point_progress (
                 point_progress_name VARCHAR(50) NOT NULL,
                 unlocked BOOLEAN NOT NULL DEFAULT FALSE,
                 completed BOOLEAN NOT NULL DEFAULT FALSE
-                -- CONSTRAINT FOREIGN KEY (stop_point_progress_id) REFERENCES () ON DELETE CASCADE
 );
 
 CREATE TABLE censored_words (
-                id INT PRIMARY KEY AUTO_INCREMENT,
+                id BINARY(16) PRIMARY KEY,
                 word VARCHAR(31) NOT NULL
 );
 
--- Creates indexes for faster lookup. Only for convenience.
-CREATE INDEX idx_classrooms_school_id ON classrooms(school_id);
-
+CREATE INDEX idx_classroom_teachers_username ON classroom_teachers(username);
+CREATE INDEX idx_classroom_students_username ON classroom_students(username);
 CREATE INDEX idx_user_school_school_id ON user_school_connector(school_id);
-CREATE INDEX idx_user_classroom_classroom_id ON user_classroom_connector(classroom_id);
-
 CREATE INDEX idx_avatar_assets_type_sort ON avatar_assets(asset_type_id, sort_order);
-
 CREATE INDEX idx_levels_stop_sort ON levels(stop_id, sort_order);
 CREATE INDEX idx_official_notes_level_sort ON official_notes(level_id, sort_order);
 CREATE INDEX idx_path_stops_sort ON path_stops(sort_order);
-
 CREATE INDEX idx_private_notes_user_stop ON private_notes(username, stop_id);
 CREATE INDEX idx_completed_levels_level_id ON completed_levels(level_id);
 CREATE INDEX idx_completed_stops_stop_id ON completed_stops(stop_id);

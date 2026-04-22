@@ -4,7 +4,7 @@ INSERT INTO schools (
     created_at,
     updated_at
 ) VALUES (
-             '123e4567-e89b-12d3-a456-426614174000',
+             X'123E4567E89B12D3A456426614174000',
              'St. Olav videregående skole',
              CURRENT_TIMESTAMP,
              CURRENT_TIMESTAMP
@@ -28,7 +28,7 @@ INSERT INTO users (
              'Oscar',
              'Martin',
              'TEACHER',
-             '123e4567-e89b-12d3-a456-426614174000',
+             X'123E4567E89B12D3A456426614174000',
              0,
              0,
              CURRENT_TIMESTAMP,
@@ -38,14 +38,14 @@ INSERT INTO users (
 
 INSERT INTO refresh_tokens (
     id,
-    user_id,
+    username,
     token_hash,
     expires_at,
     created_at,
     revoked,
     revoked_at
 ) VALUES (
-             RANDOM_UUID(),
+             X'223E4567E89B12D3A456426614174000',
              'okmartin',
              'some-hash',
              DATEADD('HOUR', 1, CURRENT_TIMESTAMP),

@@ -3,6 +3,7 @@ package edu.ntnu.idi.idatt.idatt2106_2026_09.controller.classroom;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -53,6 +54,9 @@ import edu.ntnu.idi.idatt.idatt2106_2026_09.service.classroom.ClassroomService;
 @Import(GlobalExceptionHandler.class)
 class ClassroomControllerTest {
 
+    private static final UUID CLASSROOM_ID = UUID.fromString("123e4567-e89b-12d3-a456-426614174000");
+    private static final UUID UNKNOWN_CLASSROOM_ID = UUID.fromString("123e4567-e89b-12d3-a456-426614174099");
+
     @Autowired private MockMvc mockMvc;
     @Autowired private ObjectMapper objectMapper;
 
@@ -73,7 +77,7 @@ class ClassroomControllerTest {
         teacher.setRole(SystemRole.TEACHER);
 
         sampleResponse = new ClassroomResponse(
-                1L, "Klasse 3b", "Beskrivelse",
+                CLASSROOM_ID, "Klasse 3b", "Beskrivelse",
                 Set.of("teacher1"), Set.of(),
                 LocalDateTime.now(), LocalDateTime.now());
 
@@ -110,35 +114,35 @@ class ClassroomControllerTest {
 
         mockMvc.perform(get("/classrooms"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].id").value(1));
+                .andExpect(jsonPath("$[0].id").value(CLASSROOM_ID.toString()));
     }
 
     // -- GET /classrooms/{id} --------------------------------------------------
 
     @Test
     void getClassroom_shouldReturn200() throws Exception {
-        when(classroomService.getClassroom(eq(1L), any())).thenReturn(sampleResponse);
+        when(classroomService.getClassroom(eq(CLASSROOM_ID), any())).thenReturn(sampleResponse);
 
-        mockMvc.perform(get("/classrooms/1"))
+        mockMvc.perform(get("/classrooms/" + CLASSROOM_ID))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.title").value("Klasse 3b"));
     }
 
     @Test
     void getClassroom_notFound_shouldReturn404() throws Exception {
-        when(classroomService.getClassroom(eq(99L), any()))
-                .thenThrow(new ClassroomNotFoundException(99L));
+        when(classroomService.getClassroom(eq(UNKNOWN_CLASSROOM_ID), any()))
+                .thenThrow(new ClassroomNotFoundException(UNKNOWN_CLASSROOM_ID));
 
-        mockMvc.perform(get("/classrooms/99"))
+        mockMvc.perform(get("/classrooms/" + UNKNOWN_CLASSROOM_ID))
                 .andExpect(status().isNotFound());
     }
 
     @Test
     void getClassroom_notTeacher_shouldReturn403() throws Exception {
-        when(classroomService.getClassroom(eq(1L), any()))
-                .thenThrow(new NotAClassroomTeacherException("teacher1", 1L));
+        when(classroomService.getClassroom(eq(CLASSROOM_ID), any()))
+                .thenThrow(new NotAClassroomTeacherException("teacher1", CLASSROOM_ID));
 
-        mockMvc.perform(get("/classrooms/1"))
+        mockMvc.perform(get("/classrooms/" + CLASSROOM_ID))
                 .andExpect(status().isForbidden());
     }
 
@@ -147,12 +151,12 @@ class ClassroomControllerTest {
     @Test
     void updateClassroom_shouldReturn200() throws Exception {
         ClassroomResponse updated = new ClassroomResponse(
-                1L, "Ny tittel", "Ny beskrivelse",
+                CLASSROOM_ID, "Ny tittel", "Ny beskrivelse",
                 Set.of("teacher1"), Set.of(),
                 LocalDateTime.now(), LocalDateTime.now());
-        when(classroomService.updateClassroom(eq(1L), any(), any())).thenReturn(updated);
+        when(classroomService.updateClassroom(eq(CLASSROOM_ID), any(), any())).thenReturn(updated);
 
-        mockMvc.perform(put("/classrooms/1")
+        mockMvc.perform(put("/classrooms/" + CLASSROOM_ID)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(
                                 new UpdateClassroomRequest("Ny tittel", "Ny beskrivelse"))))
@@ -162,7 +166,7 @@ class ClassroomControllerTest {
 
     @Test
     void updateClassroom_withBlankTitle_shouldReturn400() throws Exception {
-        mockMvc.perform(put("/classrooms/1")
+        mockMvc.perform(put("/classrooms/" + CLASSROOM_ID)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"title\":\"\"}"))
                 .andExpect(status().isBadRequest());
@@ -173,12 +177,12 @@ class ClassroomControllerTest {
     @Test
     void addStudent_shouldReturn200() throws Exception {
         ClassroomResponse withStudent = new ClassroomResponse(
-                1L, "Klasse 3b", null,
+                CLASSROOM_ID, "Klasse 3b", null,
                 Set.of("teacher1"), Set.of("student1"),
                 LocalDateTime.now(), LocalDateTime.now());
-        when(classroomService.addStudent(eq(1L), any(), any())).thenReturn(withStudent);
+        when(classroomService.addStudent(eq(CLASSROOM_ID), any(), any())).thenReturn(withStudent);
 
-        mockMvc.perform(post("/classrooms/1/students")
+        mockMvc.perform(post("/classrooms/" + CLASSROOM_ID + "/students")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(new AddUserRequest("student1"))))
                 .andExpect(status().isOk())
@@ -187,10 +191,10 @@ class ClassroomControllerTest {
 
     @Test
     void addStudent_userNotFound_shouldReturn404() throws Exception {
-        when(classroomService.addStudent(eq(1L), any(), any()))
+        when(classroomService.addStudent(eq(CLASSROOM_ID), any(), any()))
                 .thenThrow(new UserNotFoundException("ghost"));
 
-        mockMvc.perform(post("/classrooms/1/students")
+        mockMvc.perform(post("/classrooms/" + CLASSROOM_ID + "/students")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(new AddUserRequest("ghost"))))
                 .andExpect(status().isNotFound());
@@ -198,10 +202,10 @@ class ClassroomControllerTest {
 
     @Test
     void addStudent_alreadyEnrolled_shouldReturn409() throws Exception {
-        when(classroomService.addStudent(eq(1L), any(), any()))
-                .thenThrow(new UserAlreadyInClassroomException("student1", 1L));
+        when(classroomService.addStudent(eq(CLASSROOM_ID), any(), any()))
+                .thenThrow(new UserAlreadyInClassroomException("student1", CLASSROOM_ID));
 
-        mockMvc.perform(post("/classrooms/1/students")
+        mockMvc.perform(post("/classrooms/" + CLASSROOM_ID + "/students")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(new AddUserRequest("student1"))))
                 .andExpect(status().isConflict());
@@ -211,9 +215,9 @@ class ClassroomControllerTest {
 
     @Test
     void removeStudent_shouldReturn200() throws Exception {
-        when(classroomService.removeStudent(eq(1L), eq("student1"), any())).thenReturn(sampleResponse);
+        when(classroomService.removeStudent(eq(CLASSROOM_ID), eq("student1"), any())).thenReturn(sampleResponse);
 
-        mockMvc.perform(delete("/classrooms/1/students/student1"))
+        mockMvc.perform(delete("/classrooms/" + CLASSROOM_ID + "/students/student1"))
                 .andExpect(status().isOk());
     }
 
@@ -222,12 +226,12 @@ class ClassroomControllerTest {
     @Test
     void addTeacher_shouldReturn200() throws Exception {
         ClassroomResponse withCoTeacher = new ClassroomResponse(
-                1L, "Klasse 3b", null,
+                CLASSROOM_ID, "Klasse 3b", null,
                 Set.of("teacher1", "teacher2"), Set.of(),
                 LocalDateTime.now(), LocalDateTime.now());
-        when(classroomService.addTeacher(eq(1L), any(), any())).thenReturn(withCoTeacher);
+        when(classroomService.addTeacher(eq(CLASSROOM_ID), any(), any())).thenReturn(withCoTeacher);
 
-        mockMvc.perform(post("/classrooms/1/teachers")
+        mockMvc.perform(post("/classrooms/" + CLASSROOM_ID + "/teachers")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(new AddUserRequest("teacher2"))))
                 .andExpect(status().isOk())
@@ -236,10 +240,10 @@ class ClassroomControllerTest {
 
     @Test
     void addTeacher_notTeacherRole_shouldReturn400() throws Exception {
-        when(classroomService.addTeacher(eq(1L), any(), any()))
+        when(classroomService.addTeacher(eq(CLASSROOM_ID), any(), any()))
                 .thenThrow(new IllegalArgumentException("does not have TEACHER role"));
 
-        mockMvc.perform(post("/classrooms/1/teachers")
+        mockMvc.perform(post("/classrooms/" + CLASSROOM_ID + "/teachers")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(new AddUserRequest("student1"))))
                 .andExpect(status().isBadRequest());
@@ -247,10 +251,10 @@ class ClassroomControllerTest {
 
     @Test
     void addTeacher_alreadyInClassroom_shouldReturn409() throws Exception {
-        when(classroomService.addTeacher(eq(1L), any(), any()))
-                .thenThrow(new UserAlreadyInClassroomException("teacher2", 1L));
+        when(classroomService.addTeacher(eq(CLASSROOM_ID), any(), any()))
+                .thenThrow(new UserAlreadyInClassroomException("teacher2", CLASSROOM_ID));
 
-        mockMvc.perform(post("/classrooms/1/teachers")
+        mockMvc.perform(post("/classrooms/" + CLASSROOM_ID + "/teachers")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(new AddUserRequest("teacher2"))))
                 .andExpect(status().isConflict());
@@ -260,18 +264,18 @@ class ClassroomControllerTest {
 
     @Test
     void leaveClassroom_shouldReturn204() throws Exception {
-        doNothing().when(classroomService).leaveClassroom(eq(1L), any());
+        doNothing().when(classroomService).leaveClassroom(eq(CLASSROOM_ID), any());
 
-        mockMvc.perform(delete("/classrooms/1/leave"))
+        mockMvc.perform(delete("/classrooms/" + CLASSROOM_ID + "/leave"))
                 .andExpect(status().isNoContent());
     }
 
     @Test
     void leaveClassroom_lastTeacher_shouldReturn409() throws Exception {
-        doThrow(new LastTeacherException(1L))
-                .when(classroomService).leaveClassroom(eq(1L), any());
+        doThrow(new LastTeacherException(CLASSROOM_ID))
+                .when(classroomService).leaveClassroom(eq(CLASSROOM_ID), any());
 
-        mockMvc.perform(delete("/classrooms/1/leave"))
+        mockMvc.perform(delete("/classrooms/" + CLASSROOM_ID + "/leave"))
                 .andExpect(status().isConflict());
     }
 
@@ -279,18 +283,18 @@ class ClassroomControllerTest {
 
     @Test
     void deleteClassroom_shouldReturn204() throws Exception {
-        doNothing().when(classroomService).deleteClassroom(eq(1L), any());
+        doNothing().when(classroomService).deleteClassroom(eq(CLASSROOM_ID), any());
 
-        mockMvc.perform(delete("/classrooms/1"))
+        mockMvc.perform(delete("/classrooms/" + CLASSROOM_ID))
                 .andExpect(status().isNoContent());
     }
 
     @Test
     void deleteClassroom_notFound_shouldReturn404() throws Exception {
-        doThrow(new ClassroomNotFoundException(99L))
-                .when(classroomService).deleteClassroom(eq(99L), any());
+        doThrow(new ClassroomNotFoundException(UNKNOWN_CLASSROOM_ID))
+                .when(classroomService).deleteClassroom(eq(UNKNOWN_CLASSROOM_ID), any());
 
-        mockMvc.perform(delete("/classrooms/99"))
+        mockMvc.perform(delete("/classrooms/" + UNKNOWN_CLASSROOM_ID))
                 .andExpect(status().isNotFound());
     }
 }

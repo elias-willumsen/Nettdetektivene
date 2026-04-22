@@ -5,6 +5,8 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import java.util.UUID;
 
@@ -21,7 +23,8 @@ public class TaskProgress {
     /** The unique identifier of a task progress. */
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
-    @Column(name = "task_progress_id", nullable = false, updatable = false)
+    @JdbcTypeCode(SqlTypes.BINARY)
+    @Column(name = "task_progress_id", nullable = false, updatable = false, columnDefinition = "BINARY(16)")
     private UUID id;
 
     /** The task number (1-based index). */
