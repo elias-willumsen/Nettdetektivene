@@ -16,11 +16,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
 
@@ -42,6 +38,7 @@ public class GameController {
 
     private final GameEngine gameEngine;
     private final GameSessionStore sessionStore;
+    private GameSession session;
 
     /**
      * Creates a new game session for the student and starts it immediately.
@@ -60,8 +57,16 @@ public class GameController {
     })
     @PostMapping("/sessions")
     public ResponseEntity<UUID> startSession() {
-        GameSession session = sessionStore.createSession();
         gameEngine.startGame(session);
+        return ResponseEntity.status(HttpStatus.CREATED).body(session.getId());
+    }
+
+    /**
+     * Returns the sessionId of the ongoing session
+     * @return session id
+     */
+    @GetMapping("/session")
+    public ResponseEntity<UUID> getSession() {
         return ResponseEntity.status(HttpStatus.CREATED).body(session.getId());
     }
 
