@@ -107,7 +107,7 @@ public class User {
             this.createdAt = now;
         }
         this.updatedAt = now;
-
+    }
 
     /** Refreshes the update timestamp before the entity is modified. */
     @PreUpdate

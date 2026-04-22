@@ -20,39 +20,39 @@ INSERT INTO users (
     active
 )
 VALUES
-    ('feidafe', 'hash123', 'Feide André', 'Feidesen', 'USER', RANDOM_UUID(), 120, 2, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, true),
-    ('eliafe', 'hash456', 'Elias', 'Feide', 'USER', RANDOM_UUID(), 200, 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, true),
-    ('admin1', 'hash789', 'Admin', 'Bruker', 'ADMIN', RANDOM_UUID(), 999, 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, true);
+    ('feidafe', 'hash123', 'Feide André', 'Feidesen', 'USER', 0x0123456789abcdef0123456789abcdef, 120, 2, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, true),
+    ('eliafe', 'hash456', 'Elias', 'Feide', 'USER', 0x0123456789abcdef0123456789abcdef, 200, 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, true),
+    ('admin1', 'hash789', 'Admin', 'Bruker', 'ADMIN', 0x1123456789abcdef0123456789abcdef, 999, 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, true);
 
 -- SCHOOLS
 INSERT INTO schools (school_id, school_name)
 VALUES
-    (RANDOM_UUID(), 'Oslo Trondheimskole'),
-    (RANDOM_UUID(), 'EnSkole Trondheim');
+    (0x0123456789abcdef0123456789abcdef, 'Oslo Trondheimskole'),
+    (0x1123456789abcdef0123456789abcdef, 'EnSkole Trondheim');
 
 -- CLASSROOMS
 INSERT INTO classrooms (id, school_id, classroom_name, total_score)
 VALUES
-    (1, 1, '3A', 120),
-    (2, 2, '4C', 200),
-    (3, 2, '5B', 999);
+    (1, 0x0123456789abcdef0123456789abcdef, '3A', 120),
+    (2, 0x1123456789abcdef0123456789abcdef, '4C', 200),
+    (3, 0x1123456789abcdef0123456789abcdef, '5B', 999);
 
 -- USER <-> SCHOOL
-INSERT INTO user_school_connector (user_id, school_id)
+INSERT INTO user_school_connector (username, school_id)
 VALUES
-    ('feidafe', 1),
-    ('eliafe', 2),
-    ('admin1', 2);
+    ('feidafe', 0x0123456789abcdef0123456789abcdef),
+    ('eliafe', 0x1123456789abcdef0123456789abcdef),
+    ('admin1', 0x1123456789abcdef0123456789abcdef);
 
 -- USER <-> CLASSROOM
-INSERT INTO user_classroom_connector (user_id, classroom_id)
+INSERT INTO user_classroom_connector (username, classroom_id)
 VALUES
     ('feidafe', 1),
     ('eliafe', 2),
     ('admin1', 3);
 
 -- USER AVATARS
-INSERT INTO user_avatars (id, user_id)
+INSERT INTO user_avatars (id, username)
 VALUES
     (1, 'feidafe'),
     (2, 'eliafe'),
@@ -130,7 +130,7 @@ VALUES
     (9, 9, 'Phishing-e-post 3', 'Rapporter phishing i stedet for å svare, klikke eller videresende ukritisk.', 1);
 
 -- PRIVATE NOTES
-INSERT INTO private_notes (id, user_id, stop_id, title, content)
+INSERT INTO private_notes (id, username, stop_id, title, content)
 VALUES
     (1, 'feidafe', 1, 'Risikotrusler', 'Må huske å stoppe opp når noe virker uvanlig eller haster for mye.'),
     (2, 'feidafe', 2, 'Nettsider', 'Sjekk alltid domenet før jeg skriver inn passord.'),
@@ -138,7 +138,7 @@ VALUES
     (4, 'eliafe', 3, 'Phishing', 'Vedlegg fra ukjente avsendere skal ikke åpnes.');
 
 -- COMPLETED LEVELS
-INSERT INTO completed_levels (user_id, level_id)
+INSERT INTO completed_levels (username, level_id)
 VALUES
     ('feidafe', 1),
     ('feidafe', 2),
@@ -150,13 +150,13 @@ VALUES
     ('eliafe', 5);
 
 -- COMPLETED STOPS
-INSERT INTO completed_stops (user_id, stop_id)
+INSERT INTO completed_stops (username, stop_id)
 VALUES
     ('feidafe', 1),
     ('eliafe', 1);
 
 -- UNLOCKED NOTES
-INSERT INTO unlocked_notes (user_id, note_id)
+INSERT INTO unlocked_notes (username, note_id)
 VALUES
     ('feidafe', 1),
     ('feidafe', 2),
