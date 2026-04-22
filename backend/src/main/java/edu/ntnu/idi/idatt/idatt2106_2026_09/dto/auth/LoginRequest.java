@@ -7,10 +7,10 @@ import jakarta.validation.constraints.Size;
 /**
  * Request payload representing authentication credentials submitted during login.
  *
- * @param username user login identifier within the organization
+ * @param username user login identifier within the school
  * @param password raw password submitted by the client
  */
-@Schema(description = "Request payload containing organization-specific user login credentials.")
+@Schema(description = "Request payload containing school-specific user login credentials.")
 public record LoginRequest(
 
         @Schema(description = "Username of the user logging in.", example = "Knut Knudsen")

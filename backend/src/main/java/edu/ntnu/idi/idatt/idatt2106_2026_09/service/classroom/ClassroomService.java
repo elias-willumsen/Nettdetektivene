@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 /**
@@ -74,7 +75,7 @@ public class ClassroomService {
      * @throws NotAClassroomTeacherException if the teacher is not in this classroom
      */
     @Transactional(readOnly = true)
-    public ClassroomResponse getClassroom(Long classroomId, User teacher) {
+    public ClassroomResponse getClassroom(UUID classroomId, User teacher) {
         Classroom classroom = requireClassroom(classroomId);
         requireTeacher(classroom, teacher);
         return toResponse(classroom);
@@ -93,7 +94,7 @@ public class ClassroomService {
      * @throws NotAClassroomTeacherException if the teacher is not in this classroom
      */
     @Transactional
-    public ClassroomResponse updateClassroom(Long classroomId, UpdateClassroomRequest request, User teacher) {
+    public ClassroomResponse updateClassroom(UUID classroomId, UpdateClassroomRequest request, User teacher) {
         Classroom classroom = requireClassroom(classroomId);
         requireTeacher(classroom, teacher);
         classroom.setTitle(request.title());
@@ -117,7 +118,7 @@ public class ClassroomService {
      * @throws UserAlreadyInClassroomException  if the student is already enrolled
      */
     @Transactional
-    public ClassroomResponse addStudent(Long classroomId, AddUserRequest request, User teacher) {
+    public ClassroomResponse addStudent(UUID classroomId, AddUserRequest request, User teacher) {
         Classroom classroom = requireClassroom(classroomId);
         requireTeacher(classroom, teacher);
 
@@ -141,7 +142,7 @@ public class ClassroomService {
      * @throws NotAClassroomTeacherException if the actor is not a teacher in this classroom
      */
     @Transactional
-    public ClassroomResponse removeStudent(Long classroomId, String username, User teacher) {
+    public ClassroomResponse removeStudent(UUID classroomId, String username, User teacher) {
         Classroom classroom = requireClassroom(classroomId);
         requireTeacher(classroom, teacher);
         classroom.getStudents().removeIf(s -> s.getUsername().equals(username));
@@ -164,7 +165,7 @@ public class ClassroomService {
      * @throws UserAlreadyInClassroomException  if the co-teacher is already in the classroom
      */
     @Transactional
-    public ClassroomResponse addTeacher(Long classroomId, AddUserRequest request, User teacher) {
+    public ClassroomResponse addTeacher(UUID classroomId, AddUserRequest request, User teacher) {
         Classroom classroom = requireClassroom(classroomId);
         requireTeacher(classroom, teacher);
 
@@ -194,7 +195,7 @@ public class ClassroomService {
      * @throws LastTeacherException          if the actor is the only remaining teacher
      */
     @Transactional
-    public void leaveClassroom(Long classroomId, User teacher) {
+    public void leaveClassroom(UUID classroomId, User teacher) {
         Classroom classroom = requireClassroom(classroomId);
         requireTeacher(classroom, teacher);
 
@@ -214,7 +215,7 @@ public class ClassroomService {
      * @throws NotAClassroomTeacherException if the actor is not a teacher in this classroom
      */
     @Transactional
-    public void deleteClassroom(Long classroomId, User teacher) {
+    public void deleteClassroom(UUID classroomId, User teacher) {
         Classroom classroom = requireClassroom(classroomId);
         requireTeacher(classroom, teacher);
         classroomRepository.delete(classroom);
@@ -225,7 +226,7 @@ public class ClassroomService {
     /**
      * Loads a classroom by ID or throws {@link ClassroomNotFoundException}.
      */
-    private Classroom requireClassroom(Long classroomId) {
+    private Classroom requireClassroom(UUID classroomId) {
         return classroomRepository.findById(classroomId)
                 .orElseThrow(() -> new ClassroomNotFoundException(classroomId));
     }

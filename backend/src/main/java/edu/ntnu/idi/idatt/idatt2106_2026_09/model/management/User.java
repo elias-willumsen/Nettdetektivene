@@ -4,6 +4,7 @@ import edu.ntnu.idi.idatt.idatt2106_2026_09.model.enums.SystemRole;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.model.game.GameSession;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -53,6 +54,12 @@ public class User {
     @Column(name = "user_role", nullable = false, length = 20)
     private SystemRole role;
 
+    /** Immutable owning school for the user account. */
+    @NotNull
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "school_id", nullable = false, updatable = false)
+    private School school;
+
     /** Current score. */
     @Column(name = "score", nullable = false)
     private int score = 0;
@@ -66,7 +73,8 @@ public class User {
     private LocalDateTime createdAt;
 
     /** Timestamp for the most recent update to the user record. */
-    @Column(name = "updated_at")
+
+    @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
 
     /** Flag indicating whether the user account is enabled. */
@@ -81,7 +89,7 @@ public class User {
     @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private GameSession activeGameSession;
 
-    /** Initializes creation and update timestamps before the entity is first persisted. */
+
     /** Schools the user belongs to. */
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
@@ -94,9 +102,14 @@ public class User {
     /** Initializes creation timestamp before first persist. */
     @PrePersist
     private void prePersist() {
+        LocalDateTime now = LocalDateTime.now();
         if (this.createdAt == null) {
-            this.createdAt = LocalDateTime.now();
+            this.createdAt = now;
         }
+        if (this.lastLoginAt == null) {
+            this.lastLoginAt = now;
+        }
+        this.updatedAt = now;
     }
 
     /** Refreshes the update timestamp before the entity is modified. */

@@ -1,0 +1,15 @@
+package edu.ntnu.idi.idatt.idatt2106_2026_09;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
+
+@SpringBootTest
+@ActiveProfiles("test")
+class NettdetektiveneApplicationTests {
+
+	@Test
+	void contextLoads() {
+	}
+
+}
