@@ -34,3 +34,29 @@ button:hover {
     width: 180px;
     color: white;
 }
+
+.surface-card {
+    background: var(--color-paper-surface);
+    border: 1px solid var(--color-paper-border);
+    box-shadow: var(--shadow-paper);
+}
+
+.surface-frame {
+    background: var(--color-paper-frame);
+    border: 2px solid var(--color-paper-frame-border);
+}
+
+.ui-tape {
+    background: var(--color-tape);
+}
+
+.progress-track {
+    background: var(--color-progress-track);
+    border-radius: var(--pill-radius);
+    box-shadow: var(--shadow-progress-inset);
+}
+
+.progress-fill {
+    background: var(--color-accent-primary-strong);
+    border-radius: var(--pill-radius);
+}

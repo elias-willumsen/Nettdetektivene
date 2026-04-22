@@ -1,75 +1,84 @@
+CREATE TABLE schools (
+                school_id BINARY(16) PRIMARY KEY,
+                school_name VARCHAR(100) NOT NULL UNIQUE,
+                created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
 CREATE TABLE users (
                username VARCHAR(31) PRIMARY KEY,
                password_hash VARCHAR(255) NOT NULL,
                first_name VARCHAR(130) NOT NULL,
                last_name VARCHAR(130) NOT NULL,
                user_role VARCHAR(20) NOT NULL,
-               school_id UUID NOT NULL,
+               school_id BINARY(16) NOT NULL,
                score INT NOT NULL DEFAULT 0,
                question_repeats INT NOT NULL DEFAULT 0,
                created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
                updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-               active BOOLEAN NOT NULL DEFAULT 1
+               last_login_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+               active BOOLEAN NOT NULL DEFAULT 1,
+               CONSTRAINT fk_users_school
+                   FOREIGN KEY (school_id) REFERENCES schools(school_id) ON DELETE CASCADE
 );
 
-CREATE TABLE schools (
-                school_id UUID PRIMARY KEY AUTO_INCREMENT,
-                school_name VARCHAR(100) NOT NULL UNIQUE,
+CREATE TABLE classrooms (
+                classroom_id BINARY(16) PRIMARY KEY,
+                title VARCHAR(100) NOT NULL,
+                description VARCHAR(500),
                 created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
                 updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE TABLE classrooms (
-                id INT PRIMARY KEY AUTO_INCREMENT,
-                school_id INT NOT NULL,
-                classroom_name VARCHAR(100) NOT NULL,
-                total_score INT NOT NULL DEFAULT 0,
-                created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-                CONSTRAINT uq_classroom_per_school UNIQUE (school_id, classroom_name),
-                CONSTRAINT fk_classrooms_school
-                    FOREIGN KEY (school_id) REFERENCES schools(id) ON DELETE CASCADE
+CREATE TABLE classroom_teachers (
+                classroom_id BINARY(16) NOT NULL,
+                username VARCHAR(31) NOT NULL,
+                PRIMARY KEY (classroom_id, username),
+                CONSTRAINT fk_classroom_teachers_classroom
+                    FOREIGN KEY (classroom_id) REFERENCES classrooms(classroom_id) ON DELETE CASCADE,
+                CONSTRAINT fk_classroom_teachers_user
+                    FOREIGN KEY (username) REFERENCES users(username) ON DELETE CASCADE
+);
+
+CREATE TABLE classroom_students (
+                classroom_id BINARY(16) NOT NULL,
+                username VARCHAR(31) NOT NULL,
+                PRIMARY KEY (classroom_id, username),
+                CONSTRAINT fk_classroom_students_classroom
+                    FOREIGN KEY (classroom_id) REFERENCES classrooms(classroom_id) ON DELETE CASCADE,
+                CONSTRAINT fk_classroom_students_user
+                    FOREIGN KEY (username) REFERENCES users(username) ON DELETE CASCADE
 );
 
 CREATE TABLE user_school_connector (
-                user_id VARCHAR(31) NOT NULL,
-                school_id INT NOT NULL,
+                username VARCHAR(31) NOT NULL,
+                school_id BINARY(16) NOT NULL,
                 joined_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-                PRIMARY KEY (user_id, school_id),
+                PRIMARY KEY (username, school_id),
                 CONSTRAINT fk_user_school_user
-                   FOREIGN KEY (user_id) REFERENCES users(username) ON DELETE CASCADE,
+                   FOREIGN KEY (username) REFERENCES users(username) ON DELETE CASCADE,
                 CONSTRAINT fk_user_school_school
-                   FOREIGN KEY (school_id) REFERENCES schools(id) ON DELETE CASCADE
-);
-
-CREATE TABLE user_classroom_connector (
-                user_id VARCHAR(31) NOT NULL,
-                classroom_id INT NOT NULL,
-                joined_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-                PRIMARY KEY (user_id, classroom_id),
-                CONSTRAINT fk_user_classroom_user
-                    FOREIGN KEY (user_id) REFERENCES users(username) ON DELETE CASCADE,
-                CONSTRAINT fk_user_classroom_classroom
-                    FOREIGN KEY (classroom_id) REFERENCES classrooms(id) ON DELETE CASCADE
+                   FOREIGN KEY (school_id) REFERENCES schools(school_id) ON DELETE CASCADE
 );
 
 CREATE TABLE user_avatars (
-                id INT PRIMARY KEY AUTO_INCREMENT,
-                user_id VARCHAR(31) NOT NULL UNIQUE,
+                id BINARY(16) PRIMARY KEY,
+                username VARCHAR(31) NOT NULL UNIQUE,
                 created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
                 updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
                 CONSTRAINT fk_user_avatars_user
-                  FOREIGN KEY (user_id) REFERENCES users(username) ON DELETE CASCADE
+                  FOREIGN KEY (username) REFERENCES users(username) ON DELETE CASCADE
 );
 
 CREATE TABLE avatar_asset_types (
-                id INT PRIMARY KEY AUTO_INCREMENT,
+                id BINARY(16) PRIMARY KEY,
                 type_name VARCHAR(50) NOT NULL UNIQUE,
                 created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE avatar_assets (
-                id INT PRIMARY KEY AUTO_INCREMENT,
-                asset_type_id INT NOT NULL,
+                id BINARY(16) PRIMARY KEY,
+                asset_type_id BINARY(16) NOT NULL,
                 asset_key VARCHAR(100) NOT NULL UNIQUE,
                 asset_name VARCHAR(100),
                 asset_url VARCHAR(255),
@@ -83,9 +92,9 @@ CREATE TABLE avatar_assets (
 );
 
 CREATE TABLE user_avatar_asset_selection (
-                 avatar_id INT NOT NULL,
-                 asset_type_id INT NOT NULL,
-                 asset_id INT NOT NULL,
+                 avatar_id BINARY(16) NOT NULL,
+                 asset_type_id BINARY(16) NOT NULL,
+                 asset_id BINARY(16) NOT NULL,
                  selected_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
                  PRIMARY KEY (avatar_id, asset_type_id),
                  CONSTRAINT fk_avatar_selection_avatar
@@ -99,7 +108,7 @@ CREATE TABLE user_avatar_asset_selection (
 );
 
 CREATE TABLE path_stops (
-                id INT PRIMARY KEY AUTO_INCREMENT,
+                id BINARY(16) PRIMARY KEY,
                 title VARCHAR(60) NOT NULL,
                 description_text VARCHAR(255),
                 sort_order INT NOT NULL DEFAULT 0,
@@ -109,8 +118,8 @@ CREATE TABLE path_stops (
 );
 
 CREATE TABLE levels (
-                id INT PRIMARY KEY AUTO_INCREMENT,
-                stop_id INT NOT NULL,
+                id BINARY(16) PRIMARY KEY,
+                stop_id BINARY(16) NOT NULL,
                 title VARCHAR(60) NOT NULL,
                 description_text VARCHAR(255),
                 sort_order INT NOT NULL DEFAULT 0,
@@ -122,8 +131,8 @@ CREATE TABLE levels (
 );
 
 CREATE TABLE official_notes (
-                id INT PRIMARY KEY AUTO_INCREMENT,
-                level_id INT NOT NULL,
+                id BINARY(16) PRIMARY KEY,
+                level_id BINARY(16) NOT NULL,
                 title VARCHAR(50) NOT NULL,
                 content TEXT NOT NULL,
                 sort_order INT NOT NULL DEFAULT 0,
@@ -134,97 +143,79 @@ CREATE TABLE official_notes (
 );
 
 CREATE TABLE unlocked_notes (
-                user_id VARCHAR(31) NOT NULL,
-                note_id INT NOT NULL,
+                username VARCHAR(31) NOT NULL,
+                note_id BINARY(16) NOT NULL,
                 unlocked_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-                PRIMARY KEY (user_id, note_id),
+                PRIMARY KEY (username, note_id),
                 CONSTRAINT fk_unlocked_notes_user
-                    FOREIGN KEY (user_id) REFERENCES users(username) ON DELETE CASCADE,
+                    FOREIGN KEY (username) REFERENCES users(username) ON DELETE CASCADE,
                 CONSTRAINT fk_unlocked_notes_note
                     FOREIGN KEY (note_id) REFERENCES official_notes(id) ON DELETE CASCADE
 );
 
 CREATE TABLE private_notes (
-                id INT PRIMARY KEY AUTO_INCREMENT,
-                user_id VARCHAR(31) NOT NULL,
-                stop_id INT NOT NULL,
+                id BINARY(16) PRIMARY KEY,
+                username VARCHAR(31) NOT NULL,
+                stop_id BINARY(16) NOT NULL,
                 title VARCHAR(50) NOT NULL,
                 content TEXT,
                 created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
                 updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
                 CONSTRAINT fk_private_notes_user
-                    FOREIGN KEY (user_id) REFERENCES users(username) ON DELETE CASCADE,
+                    FOREIGN KEY (username) REFERENCES users(username) ON DELETE CASCADE,
                 CONSTRAINT fk_private_notes_stop
                     FOREIGN KEY (stop_id) REFERENCES path_stops(id) ON DELETE CASCADE
 );
 
 CREATE TABLE completed_stops (
-                user_id VARCHAR(31) NOT NULL,
-                stop_id INT NOT NULL,
+                username VARCHAR(31) NOT NULL,
+                stop_id BINARY(16) NOT NULL,
                 completed_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-                PRIMARY KEY (user_id, stop_id),
+                PRIMARY KEY (username, stop_id),
                 CONSTRAINT fk_completed_stops_user
-                    FOREIGN KEY (user_id) REFERENCES users(username) ON DELETE CASCADE,
+                    FOREIGN KEY (username) REFERENCES users(username) ON DELETE CASCADE,
                 CONSTRAINT fk_completed_stops_stop
                     FOREIGN KEY (stop_id) REFERENCES path_stops(id) ON DELETE CASCADE
 );
 
 CREATE TABLE completed_levels (
-                user_id VARCHAR(31) NOT NULL,
-                level_id INT NOT NULL,
+                username VARCHAR(31) NOT NULL,
+                level_id BINARY(16) NOT NULL,
                 completed_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-                PRIMARY KEY (user_id, level_id),
+                PRIMARY KEY (username, level_id),
                 CONSTRAINT fk_completed_levels_user
-                    FOREIGN KEY (user_id) REFERENCES users(username) ON DELETE CASCADE,
+                    FOREIGN KEY (username) REFERENCES users(username) ON DELETE CASCADE,
                 CONSTRAINT fk_completed_levels_level
                     FOREIGN KEY (level_id) REFERENCES levels(id) ON DELETE CASCADE
 );
 
-CREATE TABLE refresh_tokens (
-                id BINARY(16) PRIMARY KEY,
-                token_hash VARCHAR(255) NOT NULL,
-                expires_at DATETIME NOT NULL,
-                revoked BOOLEAN NOT NULL DEFAULT FALSE,
-                revoked_at DATETIME NULL,
-                created_at DATETIME NOT NULL
-);
-
 CREATE TABLE game_session (
-                game_session_id BINARY(16) NOT NULL,
+                game_session_id BINARY(16) PRIMARY KEY,
                 status INT NOT NULL,
                 created_at DATETIME NOT NULL,
                 updated_at DATETIME NOT NULL
 );
 
 CREATE TABLE stop_point_progress (
-                stop_point_progress_id BINARY(16) NOT NULL,
+                stop_point_progress_id BINARY(16) NOT NULL PRIMARY KEY,
                 point_progress_name VARCHAR(50) NOT NULL,
                 unlocked BOOLEAN NOT NULL DEFAULT FALSE,
                 completed BOOLEAN NOT NULL DEFAULT FALSE
-                -- CONSTRAINT FOREIGN KEY (stop_point_progress_id) REFERENCES () ON DELETE CASCADE
 );
 
 CREATE TABLE censored_words (
-                id INT PRIMARY KEY AUTO_INCREMENT,
+                id BINARY(16) PRIMARY KEY,
                 word VARCHAR(31) NOT NULL
 );
 
--- Creates indexes for faster lookup. Only for convenience.
-CREATE INDEX idx_classrooms_school_id ON classrooms(school_id);
-
+CREATE INDEX idx_classroom_teachers_username ON classroom_teachers(username);
+CREATE INDEX idx_classroom_students_username ON classroom_students(username);
 CREATE INDEX idx_user_school_school_id ON user_school_connector(school_id);
-CREATE INDEX idx_user_classroom_classroom_id ON user_classroom_connector(classroom_id);
-
 CREATE INDEX idx_avatar_assets_type_sort ON avatar_assets(asset_type_id, sort_order);
-
 CREATE INDEX idx_levels_stop_sort ON levels(stop_id, sort_order);
 CREATE INDEX idx_official_notes_level_sort ON official_notes(level_id, sort_order);
 CREATE INDEX idx_path_stops_sort ON path_stops(sort_order);
-
-CREATE INDEX idx_private_notes_user_stop ON private_notes(user_id, stop_id);
+CREATE INDEX idx_private_notes_user_stop ON private_notes(username, stop_id);
 CREATE INDEX idx_completed_levels_level_id ON completed_levels(level_id);
 CREATE INDEX idx_completed_stops_stop_id ON completed_stops(stop_id);
 CREATE INDEX idx_unlocked_notes_note_id ON unlocked_notes(note_id);
-CREATE INDEX idx_refresh_tokens_expires_at ON refresh_tokens (expires_at);
-
-CREATE INDEX idx_refresh_tokens_revoked ON refresh_tokens (revoked);

@@ -106,8 +106,11 @@ public class User {
         if (this.createdAt == null) {
             this.createdAt = now;
         }
+        if (this.lastLoginAt == null) {
+            this.lastLoginAt = now;
+        }
         this.updatedAt = now;
-
+    }
 
     /** Refreshes the update timestamp before the entity is modified. */
     @PreUpdate
