@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import MainLayout from '@/view/layouts/MainLayout.vue'
 import TaskResultPopup from '@/components/game/TaskResultPopup.vue'
 import { gameApi } from '@/api/services.ts'
+import GameHeader from "@/components/game/GameHeader.vue";
 
 const router = useRouter()
 
@@ -299,13 +300,14 @@ function handlePrimaryAction() {
 <template>
   <MainLayout>
     <div class="post-office-view">
-      <div class="header-section">
-        <p class="step-label">Steg {{ task.taskNumber }} av {{ tasks.length }}</p>
-        <h1>Postkontoret</h1>
-        <p class="intro-text">
-          Les e-posten nøye og velg hva du ville gjort.
-        </p>
-      </div>
+      <GameHeader
+          title="Postkontoret"
+          :level= task.taskNumber
+          :total-levels= tasks.length
+          desc="Les e-posten nøye og velg hva du ville gjort."
+          color="#FFE550"
+      />
+
 
       <p v-if="errorMessage" class="error-text">
         {{ errorMessage }}
@@ -382,30 +384,6 @@ function handlePrimaryAction() {
   padding: 8px 0 12px;
   box-sizing: border-box;
   position: relative;
-}
-
-.header-section {
-  text-align: center;
-}
-
-.step-label {
-  margin: 0 0 2px;
-  font-size: 0.9rem;
-  font-weight: 700;
-  color: #8b6f00;
-}
-
-h1 {
-  margin: 0;
-  font-size: 1.8rem;
-  line-height: 1.1;
-  color: #7a5c00;
-}
-
-.intro-text {
-  margin: 4px 0 0;
-  font-size: 0.95rem;
-  color: #5f5f5f;
 }
 
 .error-text {
