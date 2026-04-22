@@ -56,31 +56,55 @@
 
 <style scoped>
 .page-container {
-  display: grid;
-  grid-template-rows: auto 1fr auto;
+  position: relative;
   height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 20;
+  padding: 1rem 0 0 1rem;
+  pointer-events: none;
 }
 
 .content {
-  overflow-y: hidden;
-  padding: 20px;
+  height: 100%;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 0;
   border-bottom-left-radius: 0;
   border-bottom-right-radius: 0;
 }
 
+.btn-return {
+  pointer-events: auto;
+}
+
 .bottom-bar {
-  background-color: rgba(101, 101, 101, 0.4);
-  width: 100%;
-  height: 100px;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  box-sizing: border-box;
+  height: 130px;
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
   padding-bottom: 30px;
   padding-left: 20px;
   padding-right: 20px;
+  background-color: var(--color-footer-overlay);
   -webkit-mask-image: radial-gradient(60% 60px at 50% 0%, transparent 95%, black 100%);
   mask-image: radial-gradient(60% 50px at 50% 0%, transparent 95%, black 100%);
 }
+
 .left-controls, .right-controls {
   display: flex;
   align-items: flex-end;
@@ -116,5 +140,44 @@
 }
 .help-img{
   width: 30px;
+}
+
+@media (max-width: 700px) {
+  .header {
+    padding: 0.75rem 0 0 0.75rem;
+  }
+
+  .bottom-bar {
+    height: 108px;
+    padding-bottom: 20px;
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .left-controls,
+  .right-controls {
+    gap: 12px;
+    padding-right: 0;
+  }
+
+  .avatar-img {
+    width: 68px;
+  }
+
+  .speaker-icon {
+    height: 40px;
+  }
+
+  .music-icon {
+    height: 26px;
+  }
+
+  .notebook-img {
+    width: 42px;
+  }
+
+  .help-img {
+    width: 26px;
+  }
 }
 </style>

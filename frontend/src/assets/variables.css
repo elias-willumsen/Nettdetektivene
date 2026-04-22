@@ -7,10 +7,26 @@
     --color-border-fail: #cf6500;
     --color-btn-win: #958DFF;
     --color-btn-fail: #ffab56;
+    --color-ink-strong: #17130f;
+    --color-ink-soft: #25201b;
+    --color-paper-surface: rgba(255, 246, 227, 0.95);
+    --color-paper-border: rgba(156, 125, 77, 0.18);
+    --color-paper-frame: rgba(255, 255, 255, 0.44);
+    --color-paper-frame-border: rgba(125, 132, 144, 0.45);
+    --color-tape: rgba(199, 180, 101, 0.95);
+    --color-accent-primary: #456cff;
+    --color-accent-primary-strong: #4d75ff;
+    --color-progress-track: #f0f2f7;
+    --color-footer-overlay: rgba(101, 101, 101, 0.4);
+
+    /* Shadows */
+    --shadow-paper: 0 3px 10px rgba(111, 85, 42, 0.16);
+    --shadow-progress-inset: inset 0 2px 4px rgba(0, 0, 0, 0.08);
 
     /* Spacing & Radius */
     --btn-radius: 0.8rem;
     --div-radius: 1.5rem;
+    --pill-radius: 999px;
 
     /* Animations */
     --transformation-scale: 1.02;
