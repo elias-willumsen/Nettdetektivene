@@ -1,6 +1,7 @@
 package edu.ntnu.idi.idatt.idatt2106_2026_09.model.management;
 
 import edu.ntnu.idi.idatt.idatt2106_2026_09.model.enums.SystemRole;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.model.game.GameSession;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -23,14 +24,14 @@ import java.util.Set;
 @NoArgsConstructor
 public class User {
 
-    /** Unique username used for login. */
+    /** Unique username used for login and primary key. */
     @Id
     @NotBlank
-    @Size(max = 31)
-    @Column(name = "username", nullable = false, unique = true, length = 31)
+    @Size(max = 50)
+    @Column(name = "username", nullable = false, unique = true, length = 50)
     private String username;
 
-    /** User's hashed password. */
+    /** User's hashed password */
     @NotBlank
     @Size(max = 255)
     @Column(name = "password_hash", nullable = false, length = 255)
@@ -72,6 +73,7 @@ public class User {
     private LocalDateTime createdAt;
 
     /** Timestamp for the most recent update to the user record. */
+
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
 
@@ -83,11 +85,16 @@ public class User {
     @Column(name = "last_login_at")
     private LocalDateTime lastLoginAt;
 
+    /** The user's active game session, if any. */
+    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    private GameSession activeGameSession;
+
+
     /** Schools the user belongs to. */
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
             name = "user_school_connector",
-            joinColumns = @JoinColumn(name = "user_id"),
+            joinColumns = @JoinColumn(name = "username"),
             inverseJoinColumns = @JoinColumn(name = "school_id")
     )
     private Set<School> schools = new LinkedHashSet<>();
@@ -100,11 +107,32 @@ public class User {
             this.createdAt = now;
         }
         this.updatedAt = now;
-    }
 
-    /** Initialises update timestamp before first persist*/
+
+    /** Refreshes the update timestamp before the entity is modified. */
     @PreUpdate
     private void preUpdate() {
         this.updatedAt = LocalDateTime.now();
+    }
+
+    /**
+     * Assigns the fixed backend role directly.
+     *
+     * @param role fixed system role
+     */
+    public void setRole(SystemRole role) {
+        this.role = role;
+    }
+
+    /**
+     * Sets the active game session and keeps the bidirectional relation in sync.
+     *
+     * @param activeGameSession the active session
+     */
+    public void setActiveGameSession(GameSession activeGameSession) {
+        this.activeGameSession = activeGameSession;
+        if (activeGameSession != null && activeGameSession.getUser() != this) {
+            activeGameSession.setUser(this);
+        }
     }
 }

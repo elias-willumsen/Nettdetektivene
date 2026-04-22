@@ -16,7 +16,7 @@ import java.util.Optional;
  * and tenant-isolated user management workflows.
  */
 @Repository
-public interface UserRepository extends JpaRepository<User, Integer> {
+public interface UserRepository extends JpaRepository<User, String> {
 
     /**
      * Find a user by username

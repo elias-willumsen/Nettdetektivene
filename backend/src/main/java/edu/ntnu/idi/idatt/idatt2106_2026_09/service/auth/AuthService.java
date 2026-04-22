@@ -145,7 +145,7 @@ public class AuthService {
      * @param user user to validate
      */
     private void validateUser(User user) {
-        if (user == null || user.getUsername() == null) {
+        if (user == null || user.getUsername() == null || user.getUsername().isBlank()) {
             throw new AuthenticationRequestException("user must be a persisted user");
         }
     }
