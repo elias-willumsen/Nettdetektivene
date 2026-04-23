@@ -76,7 +76,7 @@ class RegistrationServiceTest {
         assertThat(savedUser.getPasswordHash()).isEqualTo("encoded-password");
         assertThat(savedUser.getSchool()).isSameAs(ntnu);
         assertThat(savedUser.getSchools()).containsExactly(ntnu, hioa);
-        assertThat(savedUser.getLastLoginAt()).isNotNull();
+        assertThat(savedUser.getLastLoginAt()).isNull();
     }
 
     /**
@@ -108,6 +108,6 @@ class RegistrationServiceTest {
 
         assertThat(savedUser.getSchool()).isSameAs(createdSchool);
         assertThat(savedUser.getSchools()).isEqualTo(Set.of(createdSchool));
-        assertThat(savedUser.getLastLoginAt()).isNotNull();
+        assertThat(savedUser.getLastLoginAt()).isNull();
     }
 }
