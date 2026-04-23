@@ -34,97 +34,97 @@ function filledStars(total: number) {
 </script>
 
 <template>
-    <section class="profile-page">
-      <div
-        class="profile-background"
-        :style="{ backgroundImage: `url(${profileBackground})` }"
-        aria-hidden="true"
-      ></div>
+  <section class="profile-page">
+    <div
+      class="profile-background"
+      :style="{ backgroundImage: `url(${profileBackground})` }"
+      aria-hidden="true"
+    ></div>
 
-      <div class="profile-content">
-        <div class="profile-grid">
-          <div class="left-column">
-            <article class="surface-card portrait-card">
-              <div class="ui-tape tape tape-left"></div>
-              <div class="ui-tape tape tape-right"></div>
+    <div class="profile-content">
+      <div class="profile-grid">
+        <div class="left-column">
+          <article class="surface-card portrait-card">
+            <div class="ui-tape tape tape-left"></div>
+            <div class="ui-tape tape tape-right"></div>
 
-              <div class="surface-frame portrait-frame">
-                <img :src="avatarIcon" alt="Avatar" class="portrait-image" />
-              </div>
-
-              <p class="detective-name">{{ detectiveName }}</p>
-            </article>
-
-            <router-link to="/pupilAvatar" class="surface-card wardrobe-card">
-              <span class="wardrobe-title">Garderobe</span>
-              <img :src="wardrobeIcon" alt="Garderobe" class="wardrobe-image" />
-            </router-link>
-          </div>
-
-          <div class="right-column">
-            <article class="surface-card progress-panel">
-              <h2>Fremgang</h2>
-
-              <div class="progress-list">
-                <div
-                  v-for="stop in progressStops"
-                  :key="stop.title"
-                  class="progress-stop"
-                  :class="{ locked: stop.locked }"
-                >
-                  <div class="stop-image-wrap">
-                    <img :src="stop.image" :alt="stop.title" class="stop-image" />
-                    <img v-if="stop.locked" :src="lockIcon" alt="Låst" class="stop-lock" />
-                  </div>
-
-                  <div class="stars-row">
-                    <img
-                      v-for="starIndex in filledStars(stop.totalStars)"
-                      :key="starIndex"
-                      :src="starIndex < stop.stars ? filledStar : emptyStar"
-                      alt="Stjerne"
-                      class="star-icon"
-                    />
-                  </div>
-                </div>
-              </div>
-            </article>
-
-            <div class="stats-row">
-              <article class="surface-card stat-card medals-card">
-                <h3>{{ collectedMedals }} av {{ totalMedals }}</h3>
-                <img :src="medalIcon" alt="Medalje" class="medal-image" />
-                <p>samlet</p>
-              </article>
-
-              <article class="surface-card stat-card reward-card">
-                <h3>Neste premie</h3>
-                <img :src="hatIcon" alt="Detektivhatt" class="reward-image" />
-                <p>Låses opp i nivå 4</p>
-              </article>
+            <div class="surface-frame portrait-frame">
+              <img :src="avatarIcon" alt="Avatar" class="portrait-image" />
             </div>
 
-            <article class="surface-card level-card">
-              <div class="level-badge">
-                <span class="level-label">Nivå</span>
-                <div class="trophy-wrap">
-                  <img :src="trophyIcon" alt="Pokal" class="trophy-image" />
-                  <span class="level-number">{{ currentLevel }}</span>
-                </div>
-              </div>
+            <p class="detective-name">{{ detectiveName }}</p>
+          </article>
 
-              <div class="xp-section">
-                <p class="xp-total">{{ currentXp }}xp</p>
-                <div class="progress-track xp-bar">
-                  <div class="progress-fill xp-fill" :style="{ width: `${xpProgress}%` }"></div>
+          <router-link to="/pupilAvatar" class="surface-card wardrobe-card">
+            <span class="wardrobe-title">Garderobe</span>
+            <img :src="wardrobeIcon" alt="Garderobe" class="wardrobe-image" />
+          </router-link>
+        </div>
+
+        <div class="right-column">
+          <article class="surface-card progress-panel">
+            <h2>Fremgang</h2>
+
+            <div class="progress-list">
+              <div
+                v-for="stop in progressStops"
+                :key="stop.title"
+                class="progress-stop"
+                :class="{ locked: stop.locked }"
+              >
+                <div class="stop-image-wrap">
+                  <img :src="stop.image" :alt="stop.title" class="stop-image" />
+                  <img v-if="stop.locked" :src="lockIcon" alt="Låst" class="stop-lock" />
                 </div>
-                <p class="xp-next">{{ xpToNextLevel }}xp til nivå 4</p>
+
+                <div class="stars-row">
+                  <img
+                    v-for="starIndex in filledStars(stop.totalStars)"
+                    :key="starIndex"
+                    :src="starIndex < stop.stars ? filledStar : emptyStar"
+                    alt="Stjerne"
+                    class="star-icon"
+                  />
+                </div>
               </div>
+            </div>
+          </article>
+
+          <div class="stats-row">
+            <article class="surface-card stat-card medals-card">
+              <h3>{{ collectedMedals }} av {{ totalMedals }}</h3>
+              <img :src="medalIcon" alt="Medalje" class="medal-image" />
+              <p>samlet</p>
+            </article>
+
+            <article class="surface-card stat-card reward-card">
+              <h3>Neste premie</h3>
+              <img :src="hatIcon" alt="Detektivhatt" class="reward-image" />
+              <p>Låses opp i nivå 4</p>
             </article>
           </div>
+
+          <article class="surface-card level-card">
+            <div class="level-badge">
+              <span class="level-label">Nivå</span>
+              <div class="trophy-wrap">
+                <img :src="trophyIcon" alt="Pokal" class="trophy-image" />
+                <span class="level-number">{{ currentLevel }}</span>
+              </div>
+            </div>
+
+            <div class="xp-section">
+              <p class="xp-total">{{ currentXp }}xp</p>
+              <div class="progress-track xp-bar">
+                <div class="progress-fill xp-fill" :style="{ width: `${xpProgress}%` }"></div>
+              </div>
+              <p class="xp-next">{{ xpToNextLevel }}xp til nivå 4</p>
+            </div>
+          </article>
         </div>
       </div>
-    </section>
+    </div>
+  </section>
 </template>
 
 <style scoped>

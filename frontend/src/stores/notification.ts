@@ -2,7 +2,7 @@ import { defineStore } from 'pinia'
 import { computed, ref, type Ref } from 'vue'
 
 export const useNotificationStore = defineStore('notification', () => {
-  let notifications: Ref<{ id: number, message: String }[]> = ref([])
+  let notifications: Ref<{ id: number; message: String }[]> = ref([])
   let nextId = 0
   const notificationList = computed(() => notifications.value)
 
@@ -13,12 +13,11 @@ export const useNotificationStore = defineStore('notification', () => {
 
     setTimeout(() => {
       deleteNotification(id)
-    }, duration
-    )
+    }, duration)
   }
 
   function deleteNotification(id: number) {
-    notifications.value = notifications.value.filter(n => n.id !== id);
+    notifications.value = notifications.value.filter((n) => n.id !== id)
   }
 
   return { notificationList, showNotification }
