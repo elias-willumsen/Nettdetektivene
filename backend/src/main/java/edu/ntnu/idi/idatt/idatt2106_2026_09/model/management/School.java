@@ -1,5 +1,6 @@
 package edu.ntnu.idi.idatt.idatt2106_2026_09.model.management;
 
+import edu.ntnu.idi.idatt.idatt2106_2026_09.validation.ValidationConstants;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -33,7 +34,7 @@ public class School {
 
     /** The name of the school */
     @NotBlank
-    @Size(max = 100)
+    @Size(max = ValidationConstants.GEN_NAME_MAX)
     @Column(name = "school_name", nullable = false, unique = true, length = 100)
     private String schoolName;
 
