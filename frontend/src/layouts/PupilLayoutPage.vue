@@ -13,8 +13,8 @@
     <footer class="bottom-bar">
       <div class="left-controls">
         <button class="icon-btn">
-          <router-link to="/pupilProfile">
-            <img src="../../assets/images/avatar_icon.png" alt="User Avatar" class="avatar-img" />
+          <router-link to="/pupil/profile">
+            <img src="@/assets/images/avatar_icon.png" alt="User Avatar" class="avatar-img" />
           </router-link>
         </button>
         <button class="icon-btn">
@@ -26,10 +26,10 @@
       </div>
 
       <div class="right-controls">
-        <router-link to="/pupilHelp" class="icon-btn">
+        <router-link to="/pupil/help" class="icon-btn">
           <img src="@/assets/images/question_icon.png" alt="Help" class="help-img" />
         </router-link>
-        <router-link to="/pupilNote" class="icon-btn notebook-btn">
+        <router-link to="/pupil/note" class="icon-btn notebook-btn">
           <img src="@/assets/images/notebook_icon.png" alt="Notebook" class="notebook-img" />
         </router-link>
       </div>

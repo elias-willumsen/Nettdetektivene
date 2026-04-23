@@ -2,22 +2,22 @@ import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 
 export const useModalStore = defineStore('modal', () => {
-  const openModals = ref(new Set())
+  const openModals = ref(new Set<string>())
   const openModalList = computed(() => openModals.value)
 
-  const open = (modalId: String) => {
+  const open = (modalId: string) => {
     openModals.value.add(modalId)
   }
 
-  const close = (modalId: String) => {
+  const close = (modalId: string) => {
     openModals.value.delete(modalId)
   }
 
-  const toggle = (modalId: String) => {
+  const toggle = (modalId: string) => {
     openModals.value.has(modalId) ? close(modalId) : open(modalId)
   }
 
-  const isOpen = (modalId: String) => {
+  const isOpen = (modalId: string) => {
     return openModals.value.has(modalId)
   }
 

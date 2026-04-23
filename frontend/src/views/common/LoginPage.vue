@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { reactive, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import { authApi } from '@/api/services'
 import feideIcon from '@/assets/images/feide_icon.svg'
 
+const router = useRouter()
 const showAuthBox = ref(false)
 const mode = ref<'login' | 'register'>('login')
 const isSubmitting = ref(false)
@@ -32,13 +34,37 @@ function setMode(nextMode: 'login' | 'register') {
 async function handleContinue() {
     errorMessage.value = ''
 
-    if (mode.value !== 'register') {
+    if (!form.username.trim() || !form.password) {
+        errorMessage.value = 'Skriv inn brukernavn og passord.'
+        successMessage.value = ''
+        return
+    }
+
+    if (mode.value === 'login') {
+        isSubmitting.value = true
+
+        try {
+            const response = await authApi.login(form.username.trim(), form.password)
+            const { accessToken, refreshToken, role, username } = response.data
+
+            localStorage.setItem('token', accessToken)
+            localStorage.setItem('refreshToken', refreshToken)
+            localStorage.setItem('role', role)
+            localStorage.setItem('username', username)
+
+            successMessage.value = ''
+            await router.push(role === 'TEACHER' ? '/teacher/dashboard' : '/pupil/menu')
+        } catch (error) {
+            errorMessage.value = (error as { message?: string }).message || 'Innlogging feilet.'
+            successMessage.value = ''
+        } finally {
+            isSubmitting.value = false
+        }
+
         return
     }
 
     if (
-        !form.username.trim() ||
-        !form.password ||
         !form.firstName.trim() ||
         !form.lastName.trim() ||
         !form.role ||
