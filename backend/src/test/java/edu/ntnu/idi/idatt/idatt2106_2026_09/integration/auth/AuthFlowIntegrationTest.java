@@ -48,12 +48,12 @@ class AuthFlowIntegrationTest extends IntegrationTestSupport {
     @Test
     void bootstrapLoginAndProtectedReadsShouldWorkEndToEnd() throws Exception {
         String schoolName = uniqueValue("no");
-        String teacherUsername = uniqueValue("teacher") + "@example.no";
+        String teacherUsername = uniqueValue("teacher");
 
         JsonNode bootstrapResponse = bootstrapSchool(schoolName, teacherUsername);
         UUID schoolId = UUID.fromString(bootstrapResponse.get("schoolId").asText());
 
-        JsonNode loginResponse = login(teacherUsername, TEACHER_PASSWORD);
+        JsonNode loginResponse = login(schoolName, teacherUsername, TEACHER_PASSWORD);
         String accessToken = loginResponse.get("accessToken").asText();
 
         mockMvc.perform(get("/schools/me")
@@ -73,10 +73,10 @@ class AuthFlowIntegrationTest extends IntegrationTestSupport {
     @Test
     void refreshShouldRotateTokenAndRejectReuseOfOldToken() throws Exception {
         String schoolName = uniqueValue("no");
-        String teacherUsername = uniqueValue("teacher") + "@example.no";
+        String teacherUsername = uniqueValue("teacher");
         bootstrapSchool(schoolName, teacherUsername);
 
-        JsonNode loginResponse = login(teacherUsername, TEACHER_PASSWORD);
+        JsonNode loginResponse = login(schoolName, teacherUsername, TEACHER_PASSWORD);
         String originalRefreshToken = loginResponse.get("refreshToken").asText();
 
         String refreshPayload = """
@@ -113,10 +113,10 @@ class AuthFlowIntegrationTest extends IntegrationTestSupport {
     @Test
     void logoutShouldRevokeRefreshTokenWithoutAccessToken() throws Exception {
         String schoolName = uniqueValue("no");
-        String teacherUsername = uniqueValue("teacher") + "@example.no";
+        String teacherUsername = uniqueValue("teacher");
         bootstrapSchool(schoolName, teacherUsername);
 
-        JsonNode loginResponse = login(teacherUsername, TEACHER_PASSWORD);
+        JsonNode loginResponse = login(schoolName, teacherUsername, TEACHER_PASSWORD);
         String refreshToken = loginResponse.get("refreshToken").asText();
 
         String payload = """
@@ -145,7 +145,7 @@ class AuthFlowIntegrationTest extends IntegrationTestSupport {
     @Test
     void loginShouldRejectWrongPassword() throws Exception {
         String schoolName = uniqueValue("no");
-        String teacherUsername = uniqueValue("teacher") + "@example.com";
+        String teacherUsername = uniqueValue("teacher");
         bootstrapSchool(schoolName, teacherUsername);
 
         String payload = """
