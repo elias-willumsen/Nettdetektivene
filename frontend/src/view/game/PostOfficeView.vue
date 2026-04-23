@@ -3,8 +3,8 @@ import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import MainLayout from '@/view/layouts/MainLayout.vue'
 import TaskResultPopup from '@/components/game/TaskResultPopup.vue'
-import { gameApi } from '@/api/services.ts'
-import GameHeader from "@/components/game/GameHeader.vue";
+import GameHeader from '@/components/game/GameHeader.vue'
+import { gameApi } from '@/api/services'
 
 const router = useRouter()
 
@@ -128,14 +128,13 @@ const stopPointCompleted = ref(false)
 const errorMessage = ref('')
 
 const task = computed(() => tasks[currentTaskIndex.value])
+const isLastTask = computed(() => currentTaskIndex.value === tasks.length - 1)
 
 const selectedOption = computed(() =>
   selectedOptionIndex.value !== null
     ? task.value.options[selectedOptionIndex.value]
     : null
 )
-
-const isLastTask = computed(() => currentTaskIndex.value === tasks.length - 1)
 
 const popupTitle = computed(() => {
   if (!hasSubmitted.value) return ''
@@ -149,7 +148,6 @@ const fallbackFeedbackText = computed(() => {
     if (task.value.taskNumber === 2) {
       return 'Bra jobbet! Ikke alle e-poster er falske. Denne ser vanlig og trygg ut, og ber ikke om passord eller hemmelig informasjon.'
     }
-
     return 'Bra jobbet! Det tryggeste er å stoppe opp og sjekke med en voksen eller kontakte personen på en annen måte først.'
   }
 
@@ -171,9 +169,7 @@ const fallbackFeedbackText = computed(() => {
   }
 })
 
-const popupText = computed(() => {
-  return backendExplanation.value || fallbackFeedbackText.value
-})
+const popupText = computed(() => backendExplanation.value || fallbackFeedbackText.value)
 
 const popupSubText = computed(() => {
   if (!hasSubmitted.value) return ''
@@ -191,7 +187,6 @@ const popupPrimaryButtonText = computed(() => {
   if (backendSuccess.value) {
     return isLastTask.value ? 'Tilbake til kartet' : 'Neste oppdrag →'
   }
-
   return 'Prøv på nytt'
 })
 
@@ -275,7 +270,6 @@ function closeWrongPopupAndRetry() {
 
 function goToNextTask() {
   if (!backendSuccess.value || isLastTask.value) return
-
   currentTaskIndex.value += 1
   resetPopupState()
 }
@@ -298,32 +292,48 @@ function handlePrimaryAction() {
 </script>
 
 <template>
-  <MainLayout>
+  <MainLayout variant="post-office">
     <div class="post-office-view">
       <GameHeader
-          title="Postkontoret"
-          :level= task.taskNumber
-          :total-levels= tasks.length
-          desc="Les e-posten nøye og velg hva du ville gjort."
-          color="#FFE550"
+        title="Postkontoret"
+        :level="task.taskNumber"
+        :total-levels="tasks.length"
+        desc="Les e-posten nøye og velg hva du ville gjort."
+        color="var(--color-background-option)"
+        variant="post-office"
       />
-
 
       <p v-if="errorMessage" class="error-text">
         {{ errorMessage }}
       </p>
 
-      <section class="game-frame">
-        <section class="email-card">
-          <div class="email-meta">
-            <p><span>Fra:</span> {{ task.sender }}</p>
-            <p><span>Emne:</span> {{ task.subject }}</p>
-          </div>
+      <section class="content-grid">
+        <section class="phone-wrapper">
+          <div class="phone-frame">
+            <div class="phone-speaker left"></div>
+            <div class="phone-speaker right"></div>
+            <div class="phone-camera"></div>
+            <div class="phone-notch"></div>
+            <div class="phone-home-indicator"></div>
 
-          <div class="email-body">
-            <p v-for="(line, index) in task.body" :key="index">
-              {{ line }}
-            </p>
+            <div class="phone-screen">
+              <div class="email-card">
+                <div class="email-meta">
+                  <p><span>Fra:</span> {{ task.sender }}</p>
+                  <p><span>Emne:</span> {{ task.subject }}</p>
+                </div>
+
+                <div class="email-body">
+                  <p
+                    v-for="(line, index) in task.body"
+                    :key="index"
+                    :class="{ 'link-line': line.startsWith('http') || line.startsWith('www') }"
+                  >
+                    {{ line }}
+                  </p>
+                </div>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -342,7 +352,7 @@ function handlePrimaryAction() {
               :disabled="hasSubmitted || isSubmitting || stopPointCompleted"
               @click="selectOption(index)"
             >
-              {{ option.text }}
+              <span>{{ option.text }}</span>
             </button>
           </div>
 
@@ -375,63 +385,105 @@ function handlePrimaryAction() {
 
 <style scoped>
 .post-office-view {
-  height: 100%;
-  display: grid;
-  grid-template-rows: auto auto 1fr;
-  gap: 12px;
-  max-width: 1100px;
+  max-width: 1120px;
   margin: 0 auto;
-  padding: 8px 0 12px;
-  box-sizing: border-box;
-  position: relative;
-}
-
-.error-text {
-  margin: 0;
-  padding: 10px 14px;
-  border-radius: 12px;
-  background: #fde8e8;
-  color: #9b1c1c;
-  font-weight: 600;
-}
-
-.game-frame {
-  min-height: 0;
+  padding: 4px 0 8px;
   display: grid;
-  grid-template-columns: 1.1fr 0.9fr;
-  gap: 14px;
-  align-items: stretch;
+  gap: 12px;
+  box-sizing: border-box;
+  font-family: var(--font-family);
+}
+
+:deep(.content) {
+  background: var(--color-page-bg);
+}
+
+.content-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(300px, 0.85fr);
+  gap: var(--space-lg, 1rem);
+  align-items: center;
+}
+
+.phone-wrapper {
+  display: flex;
+  justify-content: center;
+}
+
+.phone-frame {
+  position: relative;
+  width: min(680px, 100%);
+  background: linear-gradient(
+    180deg,
+    var(--color-phone-body-start) 0%,
+    var(--color-phone-body-end) 100%
+  );
+  box-shadow: var(--shadow-phone);
+  border-radius: 48px;
+  padding: clamp(18px, 2.2vh, 24px) 46px;
+}
+
+.phone-speaker {
+  position: absolute;
+  top: 50%;
+  width: 10px;
+  height: clamp(90px, 10vh, 120px);
+  transform: translateY(-50%);
+  background: var(--color-phone-detail);
+  border-radius: var(--radius-pill);
+  box-shadow: inset 0 0 0 3px var(--color-phone-detail-dark);
+}
+
+.phone-speaker.left {
+  left: 20px;
+}
+
+.phone-speaker.right {
+  right: 20px;
+}
+
+.phone-camera {
+  position: absolute;
+  right: 20px;
+  bottom: clamp(78px, 9vh, 104px);
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--color-phone-camera);
+  box-shadow: inset 0 0 0 2px var(--color-phone-detail-dark);
+}
+
+.phone-screen {
+  background: var(--color-background-page);
+  border-radius: 24px;
+  overflow: hidden;
+  min-height: clamp(300px, 36vh, 420px);
 }
 
 .email-card {
-  background: #ffffff;
-  border: 3px solid #e2d7a8;
-  border-radius: 18px;
-  overflow: hidden;
-  display: grid;
-  grid-template-rows: auto 1fr;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+  background: var(--color-background-surface);
+  min-height: 100%;
 }
 
 .email-meta {
-  background: #f6f1d8;
-  padding: 12px 16px;
-  border-bottom: 2px solid #e8dfba;
+  background: var(--color-background-surface-muted);
+  padding: 12px 18px;
+  border-bottom: var(--border-width-thin) solid var(--color-panel-border);
 }
 
 .email-meta p {
-  margin: 4px 0;
-  font-size: 0.95rem;
+  margin: 2px 0;
+  font-size: 0.9rem;
+  color: var(--color-text);
   word-break: break-word;
 }
 
 .email-meta span {
   font-weight: 700;
-  color: #7a5c00;
 }
 
 .email-body {
-  padding: 16px;
+  padding: 16px 18px 18px;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -439,27 +491,30 @@ function handlePrimaryAction() {
 
 .email-body p {
   margin: 0;
-  font-size: 1rem;
-  line-height: 1.4;
-  color: #333333;
+  font-size: 0.94rem;
+  line-height: 1.35;
+  color: var(--color-text);
   word-break: break-word;
 }
 
+.link-line {
+  color: var(--color-link);
+  text-decoration: underline;
+}
+
 .question-section {
-  background: #fffaf0;
-  border: 2px solid #eadfb7;
-  border-radius: 18px;
-  padding: 16px;
-  display: grid;
-  grid-template-rows: auto 1fr auto;
-  gap: 14px;
+  width: 100%;
+  background: var(--color-background-panel);
+  border: var(--border-width-normal) solid var(--color-panel-border);
+  border-radius: var(--radius-lg);
+  padding: 16px 16px 18px;
+  box-sizing: border-box;
 }
 
 .question-section h2 {
-  margin: 0;
-  font-size: 1.15rem;
-  line-height: 1.2;
-  color: #7a5c00;
+  margin: 0 0 14px;
+  font-size: 1.2rem;
+  color: var(--color-text-heading);
 }
 
 .options {
@@ -470,25 +525,28 @@ function handlePrimaryAction() {
 
 .option-button {
   width: 100%;
-  padding: 12px 14px;
-  border: 2px solid #d8c98f;
-  border-radius: 14px;
-  background: white;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  background: var(--color-background-option);
+  border: var(--border-width-normal) solid var(--color-option-border);
+  color: var(--color-text-heading);
+  transition: var(--transition-fast);
+  border-radius: var(--radius-md);
   text-align: left;
-  font-size: 0.98rem;
-  line-height: 1.25;
+  font-size: 0.95rem;
   cursor: pointer;
-  transition: 0.15s ease;
 }
 
 .option-button:hover:not(:disabled) {
-  border-color: #caa400;
-  background: #fff8dc;
+  background: var(--color-background-option-hover);
+  border-color: var(--color-option-border-hover);
 }
 
 .option-button.selected {
-  border-color: #3b82f6;
-  background: #eaf2ff;
+  border-color: var(--color-option-border-selected);
+  background: var(--color-background-option-selected);
 }
 
 .option-button.disabled {
@@ -496,25 +554,176 @@ function handlePrimaryAction() {
 }
 
 .submit-button {
-  padding: 12px 18px;
+  margin-top: 14px;
+  padding: 11px 20px;
   border: none;
-  border-radius: 999px;
-  font-size: 1rem;
+  font-size: 0.95rem;
   font-weight: 700;
   cursor: pointer;
-  background: #4caf50;
-  color: white;
-  justify-self: start;
+  background: var(--color-submit);
+  color: var(--color-white);
+  border-radius: var(--radius-pill);
+  transition: var(--transition-fast);
 }
 
 .submit-button:disabled {
-  opacity: 0.5;
+  opacity: 0.55;
   cursor: not-allowed;
 }
 
-@media (max-width: 900px) {
-  .game-frame {
+.error-text {
+  max-width: 840px;
+  margin: 0 auto;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background: var(--color-background-error);
+  color: var(--color-text-danger);
+  font-weight: 600;
+}
+
+.phone-notch,
+.phone-home-indicator {
+  display: none;
+}
+
+/* Tablet: stacked, but still landscape */
+@media (max-width: 1100px) and (min-width: 881px) {
+  .content-grid {
     grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .phone-frame {
+    width: min(620px, 95%);
+    aspect-ratio: 16 / 9;
+    padding: 20px 40px;
+    border-radius: 40px;
+  }
+
+  .phone-screen {
+    height: 100%;
+    min-height: 0;
+    font-size: clamp(1rem, 1.2vw, 1.1rem);
+  }
+
+  .question-section {
+    max-width: 700px;
+    margin: 0 auto;
+  }
+}
+
+/* Mobile: stacked + portrait */
+@media (max-width: 880px) {
+  .content-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .phone-wrapper {
+    justify-content: center;
+  }
+
+  .phone-frame {
+    width: min(340px, 100%);
+    aspect-ratio: 9 / 18.5;
+    padding: 16px 12px 18px;
+    border-radius: 38px;
+    background: linear-gradient(
+      180deg,
+      var(--color-phone-body-mobile-start) 0%,
+      var(--color-phone-body-mobile-end) 100%
+    );
+    box-shadow: var(--shadow-phone-mobile);
+    display: flex;
+    align-items: stretch;
+  }
+
+  .phone-screen {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    border-radius: 30px;
+    overflow: hidden;
+    font-size: clamp(1.05rem, 1.8vh, 1.25rem);
+  }
+
+  .phone-speaker,
+  .phone-camera {
+    display: none;
+  }
+
+  .phone-notch {
+    display: block;
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 110px;
+    height: 18px;
+    background: var(--color-phone-notch);
+    border-bottom-left-radius: 14px;
+    border-bottom-right-radius: 14px;
+    z-index: 2;
+  }
+
+  .phone-home-indicator {
+    display: block;
+    position: absolute;
+    bottom: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 110px;
+    height: 5px;
+    border-radius: var(--radius-pill);
+    background: var(--color-phone-home-indicator);
+  }
+
+  .email-meta {
+    padding: 12px 16px;
+  }
+
+  .email-meta p {
+    margin-top: 14px;
+    font-size: 0.95em;
+  }
+
+  .email-body {
+    padding: clamp(14px, 2vh, 22px);
+    gap: clamp(8px, 1.2vh, 14px);
+  }
+
+  .email-body p {
+    font-size: 1.05em;
+    line-height: 1.5;
+  }
+
+  .question-section {
+    max-width: 520px;
+    margin: 0 auto;
+  }
+}
+
+@media (max-width: 600px) {
+  .phone-frame {
+    width: min(300px, 100%);
+    aspect-ratio: 9 / 18.5;
+    padding: 14px 10px 16px;
+    border-radius: 30px;
+  }
+
+  .phone-screen {
+    height: 100%;
+    min-height: 0;
+    border-radius: 24px;
+  }
+
+  .question-section {
+    padding: 14px;
+  }
+
+  .option-button {
+    padding: 14px 14px;
+    font-size: 0.95rem;
   }
 }
 </style>

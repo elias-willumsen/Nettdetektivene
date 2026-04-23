@@ -5,12 +5,13 @@ defineProps<{
   totalLevels: number;
   desc: string;
   color: string;
+  variant?: 'default' | 'post-office';
   textColor?: string;
 }>();
 </script>
 
 <template>
-  <header class="game-header">
+  <header class="game-header" :class="variant">
     <div class="title-section">
       <h1>Oppdrag: {{ title }}</h1>
       <div class="progress-container">
@@ -25,7 +26,7 @@ defineProps<{
       </div>
     </div>
   </header>
-    <div class="mission-alert">
+    <div class="mission-alert" :class="variant">
       <div class="alert-icon">🚨</div>
       <p :style="{ color: $props.textColor ?? '#1f1f1f' }">
         <strong :style="{ color: $props.textColor ?? '#1f1f1f' }">Ditt oppdrag:</strong>
@@ -40,23 +41,25 @@ defineProps<{
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  margin-bottom: 8px;
+  margin-bottom: 15px;
+  width: 100%;
 }
 .title-section {
   text-align: center;
-  flex-grow: 1;
+  width: 100%;
 }
 .progress-container {
   width: 58%;
   margin: 0 auto;
 }
 .progress-bar {
-  background: #c5d9b5;
-  height: 10px;
+  background: var(--color-progress-inactive);
+  height: 12px;
   border-radius: 10px;
-  border: 1px solid #999;
+  border: 1px solid var(--color-progress-inactive);
 }
 .progress-fill {
+  background: var(--color-progress-green);
   height: 100%;
   border-radius: 10px;
 }
@@ -84,5 +87,29 @@ defineProps<{
   font-size: 2rem;
   margin-right: 16px;
   flex-shrink: 0;
+}
+
+.game-header.post-office h1 {
+  color: var(--color-text-heading);
+  font-size: 3rem;
+}
+
+.game-header.post-office .step-text {
+  color: var(--color-text-heading);
+  font-weight: 700;
+}
+
+.game-header.post-office .progress-bar {
+  border: none;
+  margin-bottom: 10px;
+}
+
+.mission-alert.post-office {
+  background: var(--color-option-hover);
+  border: 2px solid var(--color-text-heading);
+}
+
+.mission-alert.post-office p {
+  color: var(--color-text-heading);
 }
 </style>
