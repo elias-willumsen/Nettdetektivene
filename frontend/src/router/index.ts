@@ -14,6 +14,7 @@ import GameMapView from '@/view/pupil/GameMapView.vue'
 import MakeAvatarView from '@/view/pupil/MakeAvatarView.vue'
 import PostOfficeView from '@/view/game/PostOfficeView.vue'
 import NewsQuarterView from "@/view/game/NewsQuarterView.vue";
+import PhotographerView from '@/view/game/PhotographerView.vue';
 
 const routes = [
   {
@@ -94,6 +95,11 @@ const routes = [
   {  path: '/gameNewsQuarter',
     name: 'newsQuarter',
     component: NewsQuarterView,
+  },
+  {
+  path: '/gamePhotographer',
+  name: 'gamePhotographer',
+  component: PhotographerView
   },
 ]
 

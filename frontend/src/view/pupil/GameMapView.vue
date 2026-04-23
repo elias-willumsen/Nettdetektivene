@@ -21,6 +21,12 @@ import MainLayout from '@/view/layouts/MainLayout.vue'
         >
           Gå til Nyhetskvartalet
         </button>
+        <button
+            class="stop-point-button"
+            @click="$router.push('/gamePhotographer')"
+        >
+          Gå til Fotografen
+        </button>
       </div>
     </div>
   </MainLayout>

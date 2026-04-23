@@ -17,7 +17,7 @@ defineProps<{
         <div class="progress-bar">
           <div
               class="progress-fill"
-              :style="{ width: (level / totalLevels) * 100 + '%' }"
+              :style="{ width: (level / totalLevels) * 100 + '%', background: color }"
           ></div>
         </div>
       </div>
