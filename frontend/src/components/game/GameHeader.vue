@@ -5,6 +5,7 @@ defineProps<{
   totalLevels: number;
   desc: string;
   color: string;
+  textColor?: string;
 }>();
 </script>
 
@@ -17,7 +18,8 @@ defineProps<{
         <div class="progress-bar">
           <div
               class="progress-fill"
-              :style="{ width: (level / totalLevels) * 100 + '%', background: color }"
+              :style="{ width: (level / totalLevels) * 100 + '%',
+               background: color }"
           ></div>
         </div>
       </div>
@@ -25,8 +27,9 @@ defineProps<{
   </header>
     <div class="mission-alert">
       <div class="alert-icon">🚨</div>
-      <p>
-        <strong>Ditt oppdrag:</strong> {{desc}}
+      <p :style="{ color: $props.textColor ?? '#1f1f1f' }">
+        <strong :style="{ color: $props.textColor ?? '#1f1f1f' }">Ditt oppdrag:</strong>
+        {{ desc }}
       </p>
     </div>
 
@@ -37,24 +40,23 @@ defineProps<{
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  margin-bottom: 15px;
+  margin-bottom: 8px;
 }
 .title-section {
   text-align: center;
   flex-grow: 1;
 }
 .progress-container {
-  width: 60%;
+  width: 58%;
   margin: 0 auto;
 }
 .progress-bar {
   background: #c5d9b5;
-  height: 12px;
+  height: 10px;
   border-radius: 10px;
   border: 1px solid #999;
 }
 .progress-fill {
-  background: #64dd17;
   height: 100%;
   border-radius: 10px;
 }
@@ -64,12 +66,23 @@ defineProps<{
   border-radius: var(--btn-radius);
   display: flex;
   align-items: center;
-  padding: 10px 10px;
-  margin: 0 auto 30px;
-  max-width: 800px;
+  padding: 10px 14px;
+  margin: 0 auto 18px;
+  max-width: 720px;
+  color: white;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.12);
+}
+.mission-alert p {
+  color: white;
+  margin: 0;
+  line-height: 1.5;
+}
+.mission-alert strong {
+  color: white;
 }
 .alert-icon {
-  font-size: 2.2rem;
-  margin-right: 20px;
+  font-size: 2rem;
+  margin-right: 16px;
+  flex-shrink: 0;
 }
 </style>

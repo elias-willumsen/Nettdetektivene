@@ -7,6 +7,14 @@
     --color-border-fail: #cf6500;
     --color-btn-win: #958DFF;
     --color-btn-fail: #ffab56;
+    
+    --color-primary-blue: #4F86C6;
+    --color-primary-blue-dark: #3E7CB1;
+    --color-primary-blue-hover: #4A7DB8;
+    --color-surface-light: #EEF1F7;
+    --color-option-selected: #5C92D1;
+    --color-card-border-blue: #5C92D1;
+    --color-card-background: #F4F6FB;
 
     /* Spacing & Radius */
     --btn-radius: 0.8rem;
