@@ -1,5 +1,6 @@
 package edu.ntnu.idi.idatt.idatt2106_2026_09.model.game;
 
+import edu.ntnu.idi.idatt.idatt2106_2026_09.validation.ValidationConstants;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -33,7 +34,7 @@ public class StopPointProgress {
     private int sequenceNumber;
 
     /** The stop point name. */
-    @Column(name = "point_progress_name", nullable = false, length = 50)
+    @Column(name = "point_progress_name", nullable = false, length = ValidationConstants.POINT_PROGRESS_NAME_MAX)
     private String name;
 
     /** Whether the stop point is unlocked. */
