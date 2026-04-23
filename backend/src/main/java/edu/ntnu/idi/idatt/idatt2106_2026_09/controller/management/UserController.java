@@ -17,7 +17,6 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.util.List;
-import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -292,9 +291,9 @@ public class UserController {
      */
     private UserResponse toUserResponse(User user) {
         return new UserResponse(
-                user.getUsername(),
                 user.getFirstName(),
                 user.getLastName(),
+                user.getUsername(),
                 user.isActive(),
                 user.getSchool().getSchoolId(),
                 user.getRole(),
