@@ -1,6 +1,7 @@
 package edu.ntnu.idi.idatt.idatt2106_2026_09.model.auth;
 
 import edu.ntnu.idi.idatt.idatt2106_2026_09.model.enums.AuthAuditEventType;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.validation.ValidationConstants;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -38,7 +39,7 @@ public class AuthAuditEvent {
     private AuthAuditEventType eventType;
 
     /** The details of the event */
-    @Column(name = "details", length = 500)
+    @Column(name = "details", length = ValidationConstants.DESCRIPTION_MAX)
     private String details;
 
     /** The timestamp authentication audit occurred */

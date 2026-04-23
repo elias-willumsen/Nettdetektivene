@@ -1,13 +1,11 @@
 <template>
   <div class="page-container">
     <header class="header">
-      <button @click="$router.back()" class="btn-return">
-        Tilbake
-      </button>
+      <button @click="$router.back()" class="btn-return">Tilbake</button>
     </header>
 
     <main class="content">
-      <slot></slot>
+      <router-view />
     </main>
 
     <footer class="bottom-bar">
@@ -37,21 +35,19 @@
   </div>
 </template>
 <script setup lang="ts">
-  import {computed} from 'vue';
+import { computed } from 'vue'
 
-  const props = defineProps
-  <
-  {
+const props = defineProps<{
   bgImage?: string
-  }>();
+}>()
 
-  const layoutStyle = computed(() => {
-  if (!props.bgImage) return {};
+const layoutStyle = computed(() => {
+  if (!props.bgImage) return {}
 
   return {
-  '--page-bg': `url(${props.bgImage})`
-};
-});
+    '--page-bg': `url(${props.bgImage})`,
+  }
+})
 </script>
 
 <style scoped>
@@ -105,7 +101,8 @@
   mask-image: radial-gradient(60% 50px at 50% 0%, transparent 95%, black 100%);
 }
 
-.left-controls, .right-controls {
+.left-controls,
+.right-controls {
   display: flex;
   align-items: flex-end;
   gap: 25px;
@@ -122,13 +119,13 @@
   align-items: center;
   justify-content: center;
 }
-.help-img{
+.help-img {
   height: 30px;
 }
-.speaker-icon{
+.speaker-icon {
   height: 50px;
 }
-.music-icon{
+.music-icon {
   height: 30px;
 }
 .avatar-img {
@@ -138,7 +135,7 @@
 .notebook-img {
   width: 60px;
 }
-.help-img{
+.help-img {
   width: 30px;
 }
 

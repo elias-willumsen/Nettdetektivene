@@ -23,7 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.security.NoSuchAlgorithmException;
 
 /**
- * REST controller exposing authentication endpoints for login,
+ * REST controller exposing authentication endpoints for login, register
  * token refresh, and logout operations.
  */
 @Tag(name = "Authentication", description = "Endpoints for login, token refresh, and logout")

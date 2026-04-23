@@ -36,7 +36,6 @@ public record CreateSchoolRequest(
 
         @Schema(description = "Username of the initial teacher.", example = "annahsn")
         @NotBlank
-        @Email
         @Size(max = 254)
         String teacherUsername,
 
