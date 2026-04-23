@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import MainLayout from '@/layouts/PupilLayoutPage.vue'
 import avatarIcon from '@/assets/images/avatar_icon.png'
 import wardrobeIcon from '@/assets/images/wardrobe.svg'
 import newsquarterImage from '@/assets/images/newsquarter.png'
@@ -35,7 +34,6 @@ function filledStars(total: number) {
 </script>
 
 <template>
-  <MainLayout>
     <section class="profile-page">
       <div
         class="profile-background"
@@ -127,7 +125,6 @@ function filledStars(total: number) {
         </div>
       </div>
     </section>
-  </MainLayout>
 </template>
 
 <style scoped>
