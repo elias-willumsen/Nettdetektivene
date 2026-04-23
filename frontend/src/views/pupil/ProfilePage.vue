@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import MainLayout from '@/view/layouts/MainLayout.vue'
+import MainLayout from '@/layouts/PupilLayoutPage.vue'
 import avatarIcon from '@/assets/images/avatar_icon.png'
 import wardrobeIcon from '@/assets/images/wardrobe.svg'
 import newsquarterImage from '@/assets/images/newsquarter.png'
