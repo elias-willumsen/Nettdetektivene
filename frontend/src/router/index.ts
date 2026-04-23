@@ -2,6 +2,7 @@ import { createRouter, createWebHistory, RouterView } from 'vue-router'
 
 import PageNotFoundPage from '@/views/common/PageNotFoundPage.vue'
 import LoginPage from '@/views/common/LoginPage.vue'
+import PupilLayoutPage from '@/layouts/PupilLayoutPage.vue'
 import MainMenuPage from '@/views/pupil/MainMenuPage.vue'
 import ProfilePage from '@/views/pupil/ProfilePage.vue'
 import MedalPage from '@/views/pupil/MedalPage.vue'
@@ -27,7 +28,7 @@ const routes = [
   },
   {
     path: '/pupil',
-    component: RouterView,
+    component: PupilLayoutPage,
     meta: {
       allowedRoles: ['PUPIL', 'TEACHER'],
     },

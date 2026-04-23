@@ -14,7 +14,7 @@
       <div class="left-controls">
         <button class="icon-btn">
           <router-link to="/pupil/profile">
-            <img src="../../assets/images/avatar_icon.png" alt="User Avatar" class="avatar-img" />
+            <img src="@/assets/images/avatar_icon.png" alt="User Avatar" class="avatar-img" />
           </router-link>
         </button>
         <button class="icon-btn">
