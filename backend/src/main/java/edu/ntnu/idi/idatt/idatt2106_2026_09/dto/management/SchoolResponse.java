@@ -9,7 +9,7 @@ import java.util.UUID;
  *
  * @param schoolId identifier of the school
  * @param schoolName name of the school
- * @param teacherUserName identifier of the bootstrap administrator user
+ * @param teacherUsername identifier of the bootstrap administrator user
  */
 @Schema(description = "Response payload representing school data.")
 public record SchoolResponse(
@@ -20,6 +20,6 @@ public record SchoolResponse(
         String schoolName,
 
         @Schema(description = "Identifier of the bootstrap teacher user.", example = "okmartin")
-        String teacherUserName
+        String teacherUsername
 ) {
 }

@@ -79,7 +79,7 @@ class SchoolControllerTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.schoolId").value(response.schoolId().toString()))
                 .andExpect(jsonPath("$.schoolName").value("St. Olavs"))
-                .andExpect(jsonPath("$.teacherUserName").value(response.teacherUserName()));
+                .andExpect(jsonPath("$.teacherUsername").value(response.teacherUsername()));
     }
 
     /**
