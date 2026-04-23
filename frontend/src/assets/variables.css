@@ -18,6 +18,8 @@
     --color-accent-primary-strong: #4d75ff;
     --color-progress-track: #f0f2f7;
     --color-footer-overlay: rgba(101, 101, 101, 0.4);
+    --color-modal-backdrop: rgba(12, 18, 32, 0.35);
+    --blur-modal-backdrop: 12px;
 
     /* Shadows */
     --shadow-paper: 0 3px 10px rgba(111, 85, 42, 0.16);
