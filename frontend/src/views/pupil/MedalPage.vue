@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import MainLayout from "@/view/layouts/MainLayout.vue";
+import MainLayout from "@/view/layouts/MainLayoutPage.vue";
 
 </script>
 <template>
