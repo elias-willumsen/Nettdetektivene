@@ -28,7 +28,7 @@ import java.security.NoSuchAlgorithmException;
  */
 @Tag(name = "Authentication", description = "Endpoints for login, token refresh, and logout")
 @RestController
-@RequestMapping({"/auth", "/api/auth"})
+@RequestMapping({"/auth"})
 @RequiredArgsConstructor
 public class AuthController {
 
