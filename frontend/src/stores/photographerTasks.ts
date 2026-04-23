@@ -98,7 +98,7 @@ export const photographerTasks: PhotographerTask[] = [
     successMainText: 'Nå kan du lettere kjenne igjen ulike typer bilder.',
     errorTitle: 'Ikke helt...',
     errorSubtitle: 'Prøv igjen og bruk detaljene i bildet.',
-    errorTipText: 'Sjekk lys, ansikter, fingre og bakgrunn.',
+    errorTipText: 'Sjekk lys, bakgrunn og andre detaljene.',
     noteText: 'Ny kunnskap er lagt til i notatblokken!',
     cards: [
       {
@@ -106,7 +106,7 @@ export const photographerTasks: PhotographerTask[] = [
         imageUrl: 'src/assets/images/photographer/step3-ai.png',
         options: [
           'KI-generert fordi detaljene ser unaturlige ut',
-          'Ekte fordi ansiktet ser glad ut',
+          'Ekte fordi bildet er skarpt',
           'Manipulert fordi bare bakgrunnen er endret'
         ],
         correctOption: 'KI-generert fordi detaljene ser unaturlige ut'
