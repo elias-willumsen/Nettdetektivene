@@ -29,7 +29,7 @@ describe('Notification Store', () => {
       const store = useNotificationStore()
       store.showNotification('Message 1', 3000)
       store.showNotification('Message 2', 3000)
-      const ids = store.notificationList.map(n => n.id)
+      const ids = store.notificationList.map((n) => n.id)
       expect(ids[0]).not.toBe(ids[1])
     })
 
@@ -45,9 +45,9 @@ describe('Notification Store', () => {
       const store = useNotificationStore()
       store.showNotification('Temporary message', 3000)
       expect(store.notificationList.length).toBe(1)
-      
+
       vi.advanceTimersByTime(3000)
-      
+
       expect(store.notificationList.length).toBe(0)
     })
 
@@ -55,11 +55,11 @@ describe('Notification Store', () => {
       const store = useNotificationStore()
       store.showNotification('Message 1', 2000)
       store.showNotification('Message 2', 5000)
-      
+
       vi.advanceTimersByTime(2000)
       expect(store.notificationList.length).toBe(1)
       expect(store.notificationList[0]?.message).toBe('Message 2')
-      
+
       vi.advanceTimersByTime(3000)
       expect(store.notificationList.length).toBe(0)
     })
@@ -68,12 +68,12 @@ describe('Notification Store', () => {
   describe('Integration scenarios', () => {
     it('should handle rapid notification creation and removal', () => {
       const store = useNotificationStore()
-      
+
       for (let i = 0; i < 5; i++) {
         store.showNotification(`Message ${i}`, 1000)
       }
       expect(store.notificationList.length).toBe(5)
-      
+
       vi.advanceTimersByTime(1000)
       expect(store.notificationList.length).toBe(0)
     })
@@ -83,8 +83,8 @@ describe('Notification Store', () => {
       store.showNotification('First', 5000)
       store.showNotification('Second', 5000)
       store.showNotification('Third', 5000)
-      
-      const messages = store.notificationList.map(n => n.message)
+
+      const messages = store.notificationList.map((n) => n.message)
       expect(messages).toEqual(['First', 'Second', 'Third'])
     })
   })
