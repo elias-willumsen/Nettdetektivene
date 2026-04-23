@@ -2,6 +2,7 @@ package edu.ntnu.idi.idatt.idatt2106_2026_09.dto.management;
 
 import edu.ntnu.idi.idatt.idatt2106_2026_09.model.enums.SystemRole;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.validation.PasswordPolicy;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.validation.ValidationConstants;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.*;
 
@@ -19,18 +20,17 @@ import jakarta.validation.constraints.*;
 public record CreateUserRequest(
         @Schema(description = "User's first name.", example = "Maria")
         @NotBlank
-        @Size(max = 100)
+        @Size(max = ValidationConstants.GEN_NAME_MAX)
         String firstName,
 
         @Schema(description = "User's last name.", example = "Olsen")
         @NotBlank
-        @Size(max = 100)
+        @Size(max = ValidationConstants.GEN_NAME_MAX)
         String lastName,
 
         @Schema(description = "User's username.", example = "okmartin")
         @NotBlank
-        @Email
-        @Size(max = 254)
+        @Size(max = ValidationConstants.USERNAME_MAX)
         String username,
 
         @Schema(description = "Raw password for the new user.", example = "Sup3rSecret!")

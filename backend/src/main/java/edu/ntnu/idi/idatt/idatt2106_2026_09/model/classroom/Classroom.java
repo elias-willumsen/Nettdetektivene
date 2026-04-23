@@ -1,6 +1,7 @@
 package edu.ntnu.idi.idatt.idatt2106_2026_09.model.classroom;
 
 import edu.ntnu.idi.idatt.idatt2106_2026_09.model.management.User;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.validation.ValidationConstants;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -31,11 +32,11 @@ public class Classroom {
     private UUID id;
 
     @NotBlank
-    @Size(max = 100)
+    @Size(max = ValidationConstants.CLASSROOM_NAME_MAX)
     @Column(name = "title", nullable = false, length = 100)
     private String title;
 
-    @Size(max = 500)
+    @Size(max = ValidationConstants.DESCRIPTION_MAX)
     @Column(name = "description", length = 500)
     private String description;
 

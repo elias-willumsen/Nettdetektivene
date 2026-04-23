@@ -78,30 +78,30 @@ public abstract class IntegrationTestSupport {
      * @return unique value using the prefix
      */
     protected String uniqueValue(String prefix) {
-        return prefix + "-" + UUID.randomUUID();
+        return prefix + UUID.randomUUID().toString().substring(0, 4);
     }
 
     /**
      * Creates a school through the public bootstrap endpoint.
      *
      * @param schoolName unique school name
-     * @param username unique bootstrap username
+     * @param teacherUsername unique bootstrap username
      * @return parsed JSON response from the bootstrap endpoint
      * @throws Exception if the request fails
      */
     protected JsonNode bootstrapSchool(
             String schoolName,
-            String username
+            String teacherUsername
     ) throws Exception {
         String payload = """
                 {
                   "schoolName": "%s",
-                  "userFirstName": "Alice",
-                  "userLastName": "Teacher",
-                  "username": "%s",
+                  "teacherFirstName": "Alice",
+                  "teacherLastName": "Teacher",
+                  "teacherUsername": "%s",
                   "teacherPassword": "%s"
                 }
-                """.formatted(schoolName, username, TEACHER_PASSWORD);
+                """.formatted(schoolName, teacherUsername, TEACHER_PASSWORD);
 
         MvcResult result = mockMvc.perform(post("/schools")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -115,21 +115,24 @@ public abstract class IntegrationTestSupport {
     /**
      * Logs a user in through the public authentication endpoint.
      *
+     * @param schoolName name of school
      * @param username username
      * @param password raw password
      * @return parsed JSON authentication response
      * @throws Exception if the request fails
      */
     protected JsonNode login(
+            String schoolName,
             String username,
             String password
     ) throws Exception {
         String payload = """
                 {
+                  "schoolName": "%s",
                   "username": "%s",
                   "password": "%s"
                 }
-                """.formatted(username, password);
+                """.formatted(schoolName, username, password);
 
         MvcResult result = mockMvc.perform(post("/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)

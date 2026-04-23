@@ -1,5 +1,6 @@
 package edu.ntnu.idi.idatt.idatt2106_2026_09.dto.auth;
 
+import edu.ntnu.idi.idatt.idatt2106_2026_09.validation.ValidationConstants;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -15,7 +16,7 @@ public record LoginRequest(
 
         @Schema(description = "Username of the user logging in.", example = "Knut Knudsen")
         @NotBlank
-        @Size(max = 50)
+        @Size(max = ValidationConstants.USERNAME_MAX)
         String username,
 
         @Schema(description = "Raw password submitted by the client.", example = "Sup3rSecret!")

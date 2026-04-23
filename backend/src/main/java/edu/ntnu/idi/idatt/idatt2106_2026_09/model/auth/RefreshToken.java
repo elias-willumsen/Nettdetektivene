@@ -28,7 +28,7 @@ public class RefreshToken {
     private UUID id;
 
     /** BCrypt-hashed refresh token value. Plaintext tokens are never stored. */
-    @Column(name = "token_hash", nullable = false, length = 255)
+    @Column(name = "token_hash", nullable = false)
     private String tokenHash;
 
     /** User that owns this refresh token. */
