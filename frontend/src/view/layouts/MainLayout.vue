@@ -99,7 +99,7 @@
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
-  padding-bottom: 30px;
+  padding-bottom: 10px;
   padding-left: 20px;
   padding-right: 20px;
   box-sizing: border-box;
@@ -130,12 +130,14 @@
 }
 .speaker-icon{
   height: 50px;
+  padding-bottom:5px;
 }
 .music-icon{
   height: 30px;
+  padding-bottom:10px;
 }
 .avatar-img {
-  width: 90px;
+  width: 80px;
   border-radius: 50%;
 }
 .notebook-img {
@@ -167,7 +169,7 @@
   }
 
   .bottom-bar {
-    height: 110px;
+    height: 120px;
     padding: 0 14px 16px;
   }
 

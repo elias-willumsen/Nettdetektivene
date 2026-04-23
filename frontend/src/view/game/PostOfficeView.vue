@@ -3,6 +3,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import MainLayout from '@/view/layouts/MainLayout.vue'
 import TaskResultPopup from '@/components/game/TaskResultPopup.vue'
+import GameHeader from '@/components/game/GameHeader.vue'
 import { gameApi } from '@/api/services'
 
 const router = useRouter()
@@ -293,18 +294,17 @@ function handlePrimaryAction() {
 <template>
   <MainLayout>
     <div class="post-office-view">
-      <div class="header-section">
-        <p class="step-label">Steg {{ task.taskNumber }} av {{ tasks.length }}</p>
-        <h1>Oppdrag: Postkontoret</h1>
-      </div>
+      <GameHeader
+        title="Postkontoret"
+        :level="task.taskNumber"
+        :total-levels="tasks.length"
+        desc="Les e-posten nøye og velg hva du ville gjort."
+        color="#FFE550"
+      />
 
-      <div class="alert-banner">
-        <span class="alert-icon">🚨</span>
-        <p>
-          Hjelp! Noen har sendt en melding til Postkontoret som ikke ser helt riktig ut.
-          Kan du hjelpe oss med å finne ut hva som er galt?
-        </p>
-      </div>
+      <p v-if="errorMessage" class="error-text">
+        {{ errorMessage }}
+      </p>
 
       <section class="content-grid">
         <section class="phone-wrapper">
@@ -388,52 +388,8 @@ function handlePrimaryAction() {
   margin: 0 auto;
   padding: 4px 0 8px;
   display: grid;
-  grid-template-rows: auto auto 1fr;
-  gap: 8px;
+  gap: 12px;
   box-sizing: border-box;
-}
-
-.header-section {
-  text-align: center;
-}
-
-.step-label {
-  margin: 0 0 2px;
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: #a88b00;
-}
-
-h1 {
-  margin: 0;
-  font-size: 2.4rem;
-  line-height: 1;
-  color: #9c7a00;
-}
-
-.alert-banner {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  max-width: 860px;
-  margin: 0 auto;
-  padding: 9px 12px;
-  background: #ffe15c;
-  border: 2px solid #d6b62d;
-  border-radius: 16px;
-  color: #6f5500;
-}
-
-.alert-icon {
-  font-size: 1.4rem;
-  flex-shrink: 0;
-}
-
-.alert-banner p {
-  margin: 0;
-  font-size: 0.9rem;
-  font-weight: 700;
-  line-height: 1.25;
 }
 
 .content-grid {
@@ -562,7 +518,6 @@ h1 {
 .option-button {
   width: 100%;
   display: flex;
-  justify-content: space-between;
   align-items: center;
   gap: 14px;
   padding: 14px 16px;
@@ -588,11 +543,6 @@ h1 {
 
 .option-button.disabled {
   cursor: default;
-}
-
-.option-arrow {
-  font-size: 1.6rem;
-  flex-shrink: 0;
 }
 
 .submit-button {
@@ -627,7 +577,7 @@ h1 {
   display: none;
 }
 
-/* tabletscreen: stacked, but still landscape */
+/* Tablet: stacked, but still landscape */
 @media (max-width: 1100px) and (min-width: 881px) {
   .content-grid {
     grid-template-columns: 1fr;
@@ -653,7 +603,7 @@ h1 {
   }
 }
 
-/* mobile screen: stacked + portrait */
+/* Mobile: stacked + portrait */
 @media (max-width: 880px) {
   .content-grid {
     grid-template-columns: 1fr;
@@ -743,10 +693,6 @@ h1 {
 }
 
 @media (max-width: 600px) {
-  h1 {
-    font-size: 2rem;
-  }
-
   .phone-frame {
     width: min(300px, 100%);
     aspect-ratio: 9 / 18.5;
