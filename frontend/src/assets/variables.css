@@ -19,6 +19,13 @@
   --color-progress-track: #f0f2f7;
   --color-footer-overlay: rgba(101, 101, 101, 0.4);
   --color-modal-backdrop: rgba(12, 18, 32, 0.35);
+  --color-editor-surface: #d5d5d5;
+  --color-editor-tab: #cccccc;
+  --color-editor-tab-active: #e8e8e8;
+  --color-editor-border: #6f6f6f;
+  --color-cta-warm: #ffa11c;
+  --color-cta-warm-hover: #f19209;
+  --color-white: #ffffff;
   --blur-modal-backdrop: 12px;
 
   /* Shadows */
