@@ -1,13 +1,11 @@
 package edu.ntnu.idi.idatt.idatt2106_2026_09.model.notebook;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.model.game.StopPointProgress;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.model.game.TaskProgress;
+import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -23,12 +21,13 @@ public class OfficialNote {
 
     /** The identifier of the official note */
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID id;
 
     /** The identifier of the game level */
-    @Column(name = "level_id", nullable = false)
-    private Integer levelId;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "task_progress_id", nullable = false)
+    private TaskProgress taskProgress;
 
     /** The title of the note */
     @Column(nullable = false, length = 50)

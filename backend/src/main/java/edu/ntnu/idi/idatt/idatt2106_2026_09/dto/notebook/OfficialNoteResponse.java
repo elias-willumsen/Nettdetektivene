@@ -2,6 +2,8 @@ package edu.ntnu.idi.idatt.idatt2106_2026_09.dto.notebook;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 
+import java.util.UUID;
+
 /**
  * Response DTO for official notes that a student has unlocked.
  */
@@ -9,13 +11,13 @@ import io.swagger.v3.oas.annotations.media.Schema;
 public record OfficialNoteResponse(
 
         @Schema(description = "Identifier of the note.", example = "PSTKNTR123-01")
-        Integer id,
+        UUID id,
 
         @Schema(description = "Identifier of the level.", example = "POST-001")
-        Integer levelId,
+        UUID taskProgress,
 
         @Schema(description = "Identifier of the stopping point.", example = "PSTKNTR")
-        Integer stopId,
+        UUID stopPoint,
 
         @Schema(description = "Title of the stopping point.", example = "Postkontor")
         String stopTitle,

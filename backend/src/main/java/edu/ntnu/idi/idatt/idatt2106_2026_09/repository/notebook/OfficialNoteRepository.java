@@ -1,7 +1,10 @@
 package edu.ntnu.idi.idatt.idatt2106_2026_09.repository.notebook;
 
 import java.util.List;
+import java.util.UUID;
 
+import edu.ntnu.idi.idatt.idatt2106_2026_09.model.game.TaskProgress;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -14,7 +17,7 @@ import edu.ntnu.idi.idatt.idatt2106_2026_09.model.notebook.OfficialNote;
  * It is used to fetch premade notes that have been unlocked for a specific student.
  */
 @Repository
-public interface OfficialNoteRepository extends JpaRepository<OfficialNote, Integer> {
+public interface OfficialNoteRepository extends JpaRepository<OfficialNote, UUID> {
 
     /**
      * Finds all unlocked official notes for a specific user.
@@ -22,24 +25,21 @@ public interface OfficialNoteRepository extends JpaRepository<OfficialNote, Inte
      * Join path:
      * unlocked_notes -> official_notes -> levels -> path_stops
      * 
-     * @param userId the id of the student/user
+     * @param taskProgresses the task progress of the student/user
      * @return a list of unlocked official notes with related level and stop data
      */
-    @Query(value = """
-        SELECT
-            o.id AS id,
-            o.level_id AS levelId,
-            s.id AS stopId,
-            s.title AS stopTitle,
-            o.title AS title,
-            o.content AS content
-        FROM unlocked_notes u
-        JOIN official_notes o ON u.note_id = o.id
-        JOIN levels l ON o.level_id = l.id
-        JOIN path_stops s ON l.stop_id = s.id
-        WHERE u.user_id = :userId
-        ORDER BY s.sort_order, l.sort_order, o.sort_order
-        """, nativeQuery = true)
-    List<OfficialNoteProjection> findUnlockedOfficialNotesByUserId(@Param("userId") String userId);
 
+    @EntityGraph(attributePaths = {
+            "taskProgress",
+            "taskProgress.stopPointProgress"
+    })
+    @Query("""
+    select o
+    from OfficialNote o
+    where o.taskProgress in :taskProgresses
+    order by o.taskProgress.id, o.sortOrder
+""")
+    List<OfficialNote> findByTaskProgresses(
+            @Param("taskProgresses") List<TaskProgress> taskProgresses
+    );
 }
