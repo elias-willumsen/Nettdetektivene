@@ -1,0 +1,152 @@
+{
+  "stopPoints": [
+    {
+      "stopId": 0,
+      "name": "Nyhetskvartalet",
+      "levels": [
+        {
+          "level": 1,
+          "taskType": "ARTICLE_CHOICE",
+          "explanation": "Artikkel A er 'click-bait'. Den bruker store bokstaver og emosjonelle ord som 'sjokk' og 'utrolig' for å lure deg til å klikke.",
+          "content": [
+            {
+              "articleId": 1,
+              "title": "HELT UTROLIG! Forskere har funnet en snakkende katt i Oslo – Du vil ikke tro hva den sa!",
+              "text": "Alle er i sjokk etter dette funnet. Klikk her for å se videoen før den blir slettet! Dette er det skumleste du ser i dag!",
+              "isCorrect": false
+            },
+            {
+              "articleId": 2,
+              "title": "Ny studie: Katter kommuniserer med mange ulike lyder",
+              "text": "Forskere i Sverige har lyttet til 50 ulike katter for å forstå 'språket' deres. De fant ut at katter bruker ulike mjau-lyder avhengig av hva de vil.",
+              "isCorrect": true
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "taskType": "ARTICLE_CHOICE",
+          "explanation": "Hvis noe høres for godt ut til å være sant, er det ofte det. Ekte nyheter ber deg aldri om å oppgi passordet ditt.",
+          "content": [
+            {
+              "articleId": 1,
+              "title": "Skolemenyen skal inneholde mer frukt og grønt",
+              "text": "Kommunen har bestemt å øke budsjettet for skolemåltider. Fra og med neste måned vil alle elever få en gratis frukt hver dag",
+              "isCorrect": true
+            },
+            {
+              "articleId": 2,
+              "title": "GRATIS iPAD TIL ALLE! Staten bestemmer at skolen nå bare skal være gaming!",
+              "text": "Kunnskapsministeren sier at bøker er kjedelige. Fra i morgen får alle elever hver sin iPad og kan spille Roblox hele dagen. Skriv inn passordet ditt her!",
+              "isCorrect": false
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "taskType": "ARTICLE_CHOICE",
+          "explanation": "Falske nyheter bruker ofte frykt for å få deg til å dele saken videre. De skylder ofte på 'hemmelige grupper'.",
+          "content": [
+            {
+              "articleId": 1,
+              "title": "ADVARSEL: Giftige bananer i butikkene! Spre ordet for å redde vennene dine!",
+              "text": "En hemmelig gruppe legger gift i bananer. Tusenvis er allerede syke! Politiet skjuler sannheten. Del denne saken med en gang!",
+              "isCorrect": false
+            },
+            {
+              "articleId": 2,
+              "title": "Matbutikk kaller tilbake et parti bananer etter funn av fruktfluer",
+              "text": "En lokal butikk har fjernet en spesifikk levering med bananer fra hyllene. Selv om det ikke er farlig å spise, var ikke kvaliteten god nok.",
+              "isCorrect": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "stopId": 1,
+      "name": "Postkontoret",
+      "levels": [
+        {
+          "level": 1,
+          "taskType": "EMAIL_DETECTOR",
+          "explanation": "Bra! Hvis en ukjent person sender deg en e-post og sier du har vunnet penger, er det nesten alltid svindel.",
+          "content": {
+            "sender": "vinner@super-penger-lotto.xyz",
+            "title": "Du har vunnet 10 000 kr",
+            "text": "Hei! Du er den heldige vinnere av vår store premie. For å fåå pengene må du klikke på lenken under. Skynd deg!",
+            "link": "http://hent-premie-her.tk/logg-inn"
+          },
+          "suspiciousItems": [
+            { "field": "sender", "reason": ".xyz er rart" },
+            { "field": "text", "reason": "skrivefeil (fåå, vinnere) og tidspress" }
+          ],
+          "options": [
+            { "text": "Trykke på lenken for å få hente gevinsten min", "isCorrect": false },
+            { "text": "Slette eposten uten å klikke på noe", "isCorrect": true }
+          ]
+        },
+        {
+          "level": 2,
+          "taskType": "EMAIL_DETECTOR",
+          "explanation": "Svindlere later ofte som de er kjente spill. Bruk aldri lenker i en e-post hvis du er usikker.",
+          "content": {
+            "sender": "Roblox-Support <noreply@roblox-verifikasjon.net>",
+            "title": "Sikkerhetsvarsel: Noen har logget inn på din konto",
+            "text": "Hei! Vi har sett en ny pålogging på din konto. Hvis dette ikke var deg, må du logge inn her for å sikre kontoen.",
+            "link": "https://roblox.com-sikkerhet.co/login"
+          },
+          "suspiciousItems": [
+            { "field": "sender", "reason": "slutter på .net og roblox-verifikasjon" },
+            { "field": "link", "reason": "hoveddomenet er ikke roblox.com" }
+          ],
+          "options": [
+            { "text": "Trykke på lenken og endre passord raskt", "isCorrect": false },
+            { "text": "Gå inn på roblox.com selv for å sjekke", "isCorrect": true }
+          ]
+        },
+        {
+          "level": 3,
+          "taskType": "EMAIL_DETECTOR",
+          "explanation": "Noen svindlere er veldig flinke til å late som de er voksne du stoler på. Spør alltid en voksen!",
+          "content": {
+            "sender": "Rektor (Skole-Norge) <rektor.hansen@skole-epost.no>",
+            "title": "Viktig undersøkelse for alle elever",
+            "text": "Hei. Vi trenger at alle elever svarer på en undersøkelse. Du må skrive inn fullt navn, adresse og telefonnummer til foreldre.",
+            "link": "https://skjema-undersokelse.no/elev-info"
+          },
+          "suspiciousItems": [
+            { "field": "text", "reason": "Ber om veldig personlig informasjon via e-post" },
+            { "field": "sender", "reason": "E-postadressen pleier å slutte på .kommune.no" }
+          ],
+          "options": [
+            { "text": "Svare på undersøkelsen siden rektor spør", "isCorrect": false },
+            { "text": "Vise eposten til en voksen eller læreren min", "isCorrect": true }
+          ]
+        }
+      ]
+    },
+    {
+      "stopId": 2,
+      "name": "Fotografen",
+      "levels": [
+        {
+          "level": 1,
+          "taskType": "IMAGE_AUTH",
+          "content": [
+            { "img": "hund.jpg", "label": "En vanlig hund", "isAi": false, "reason": "Bildet ser naturlig ut." },
+            { "img": "katt_5ben.jpg", "label": "Katt med 5 ben", "isAi": true, "reason": "Katten har feil antall bein." }
+          ]
+        },
+        {
+          "level": 2,
+          "taskType": "IMAGE_AUTH",
+          "content": [
+            { "img": "fotball_fingre.jpg", "label": "Spiller med pokal", "isAi": true, "reason": "Fingrene ser ut som de smelter sammen." },
+            { "img": "statsminister_enhjorning.jpg", "label": "Statsminister på enhjørning", "isAi": true, "reason": "Ekte elementer satt sammen på en umulig måte." }
+          ]
+        }
+      ]
+    }
+  ]
+}
