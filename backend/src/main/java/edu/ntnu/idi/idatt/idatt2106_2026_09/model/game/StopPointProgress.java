@@ -1,9 +1,12 @@
 package edu.ntnu.idi.idatt.idatt2106_2026_09.model.game;
 
+import edu.ntnu.idi.idatt.idatt2106_2026_09.validation.ValidationConstants;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -22,7 +25,8 @@ public class StopPointProgress {
     /** The unique identifier of a stop point progress. */
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
-    @Column(name = "stop_point_progress_id", nullable = false, updatable = false)
+    @JdbcTypeCode(SqlTypes.BINARY)
+    @Column(name = "stop_point_progress_id", nullable = false, updatable = false, columnDefinition = "BINARY(16)")
     private UUID id;
 
     /** Order of the stop point within the game session. */
@@ -30,7 +34,7 @@ public class StopPointProgress {
     private int sequenceNumber;
 
     /** The stop point name. */
-    @Column(name = "point_progress_name", nullable = false, length = 50)
+    @Column(name = "point_progress_name", nullable = false, length = ValidationConstants.POINT_PROGRESS_NAME_MAX)
     private String name;
 
     /** Whether the stop point is unlocked. */
@@ -45,6 +49,7 @@ public class StopPointProgress {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "game_session_id", nullable = false)
     private GameSession gameSession;
+
 
     /** Tasks belonging to this stop point. */
     @OneToMany(mappedBy = "stopPointProgress", cascade = CascadeType.ALL, orphanRemoval = true)

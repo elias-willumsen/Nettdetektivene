@@ -1,6 +1,7 @@
 package edu.ntnu.idi.idatt.idatt2106_2026_09.controller.classroom;
 
 import java.util.List;
+import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -111,7 +112,7 @@ public class ClassroomController {
     })
     @GetMapping("/{classroomId}")
     public ResponseEntity<ClassroomResponse> getClassroom(
-            @PathVariable Long classroomId,
+            @PathVariable UUID classroomId,
             Authentication authentication
     ) {
         User teacher = userResolver.resolve(authentication);
@@ -133,7 +134,7 @@ public class ClassroomController {
     })
     @PutMapping("/{classroomId}")
     public ResponseEntity<ClassroomResponse> updateClassroom(
-            @PathVariable Long classroomId,
+            @PathVariable UUID classroomId,
             @Valid @RequestBody UpdateClassroomRequest request,
             Authentication authentication
     ) {
@@ -159,7 +160,7 @@ public class ClassroomController {
     })
     @PostMapping("/{classroomId}/students")
     public ResponseEntity<ClassroomResponse> addStudent(
-            @PathVariable Long classroomId,
+            @PathVariable UUID classroomId,
             @Valid @RequestBody AddUserRequest request,
             Authentication authentication
     ) {
@@ -178,7 +179,7 @@ public class ClassroomController {
     })
     @DeleteMapping("/{classroomId}/students/{username}")
     public ResponseEntity<ClassroomResponse> removeStudent(
-            @PathVariable Long classroomId,
+            @PathVariable UUID classroomId,
             @PathVariable String username,
             Authentication authentication
     ) {
@@ -204,7 +205,7 @@ public class ClassroomController {
     })
     @PostMapping("/{classroomId}/teachers")
     public ResponseEntity<ClassroomResponse> addTeacher(
-            @PathVariable Long classroomId,
+            @PathVariable UUID classroomId,
             @Valid @RequestBody AddUserRequest request,
             Authentication authentication
     ) {
@@ -228,7 +229,7 @@ public class ClassroomController {
     })
     @DeleteMapping("/{classroomId}/leave")
     public ResponseEntity<Void> leaveClassroom(
-            @PathVariable Long classroomId,
+            @PathVariable UUID classroomId,
             Authentication authentication
     ) {
         User teacher = userResolver.resolve(authentication);
@@ -247,7 +248,7 @@ public class ClassroomController {
     })
     @DeleteMapping("/{classroomId}")
     public ResponseEntity<Void> deleteClassroom(
-            @PathVariable Long classroomId,
+            @PathVariable UUID classroomId,
             Authentication authentication
     ) {
         User teacher = userResolver.resolve(authentication);
