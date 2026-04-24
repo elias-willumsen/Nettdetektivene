@@ -1,11 +1,12 @@
 import api from './index'
+import type { SystemRole } from '@/types/systemRole'
 
 export interface CreateUserPayload {
   username: string
   password: string
   firstName: string
   lastName: string
-  role: 'PUPIL' | 'TEACHER'
+  role: SystemRole
 }
 
 export interface UpdateUserPayload {
@@ -18,7 +19,7 @@ export interface User {
   username: string
   firstName: string
   lastName: string
-  role: 'PUPIL' | 'TEACHER'
+  role: SystemRole
   enabled: boolean
   createdAt: string
 }

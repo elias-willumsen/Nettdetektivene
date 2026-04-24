@@ -14,8 +14,8 @@ import LeaderboardPage from '@/views/pupil/LeaderboardPage.vue'
 import GameMapPage from '@/views/pupil/GameMapPage.vue'
 import MakeAvatarPage from '@/views/pupil/MakeAvatarPage.vue'
 import DashboardPage from '@/views/teacher/DashboardPage.vue'
-
-type SystemRole = 'PUPIL' | 'TEACHER'
+import { useAuthStore } from '@/stores/auth'
+import { SystemRole } from '@/types/systemRole'
 
 const routes = [
   {
@@ -30,7 +30,7 @@ const routes = [
     path: '/pupil',
     component: PupilLayoutPage,
     meta: {
-      allowedRoles: ['PUPIL', 'TEACHER'],
+      allowedRoles: [SystemRole.PUPIL, SystemRole.TEACHER],
     },
     children: [
       { path: '', redirect: { name: 'menu' } },
@@ -50,7 +50,7 @@ const routes = [
     path: '/teacher',
     component: RouterView,
     meta: {
-      allowedRoles: ['TEACHER'],
+      allowedRoles: [SystemRole.TEACHER],
     },
     children: [
       { path: '', redirect: { name: 'dashboard' } },
@@ -76,17 +76,18 @@ router.beforeEach((to) => {
     return true
   }
 
-  const loginToken = !!localStorage.getItem('token')
-  if (!loginToken) {
+  const authStore = useAuthStore()
+
+  if (!authStore.isAuthenticated) {
     return { path: '/login' }
   }
 
-  const role = localStorage.getItem('role') as SystemRole | null
+  const role = authStore.role as SystemRole | null
   if (role && allowedRoles.includes(role)) {
     return true
   }
 
-  if (role === 'TEACHER') {
+  if (role === SystemRole.TEACHER) {
     return { path: '/teacher/dashboard' }
   }
 
