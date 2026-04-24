@@ -87,6 +87,7 @@
     --color-background-error: #fde8e8;
 
     /* Game specific */
+    --color-bg-news: #ECFDD1;
     --color-banner-bg: #ffe15c;
     --color-banner-border: #d6b62d;
     --color-panel-border: #dec85b;
@@ -94,7 +95,14 @@
     --color-option-border-hover: #c7a814;
     --color-option-border-selected: #4a7dff;
     --color-submit: #6cb256;
-
+    --color-news-quarter: #4aae45;
+    --color-news-hover: #5b8e4b;
+    --color-bg-photographer: #D8F3FA;
+    --color-photo-option: #eef9fd;
+    --color-photo-option-hover: #cde7f0;
+    --color-photo-buttons: #205c84;
+    --color-article-cards: #99abc0;
+    
     /* Phone */
     --color-phone-body-start: #191919;
     --color-phone-body-end: #050505;

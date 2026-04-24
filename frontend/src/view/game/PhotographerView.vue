@@ -69,7 +69,7 @@ const goToMap = () => {
 </script>
 
 <template>
-  <section class="profile-page">
+  <section class="profile-page photographer-view">
     <div class="game-page">
       <div class="content-wrapper">
         <template v-if="currentTask">
@@ -80,6 +80,7 @@ const goToMap = () => {
             :color="currentTask.color"
             :desc="currentTask.description"
             :textColor="'white'"
+            stepColor="#205C84"
           />
 
           <div
@@ -144,43 +145,48 @@ const goToMap = () => {
 </template>
 
 <style scoped>
+.profile-page.photographer-view {
+  min-height: 100%;
+  background: var(--color-bg-photographer);
+}
+
 .game-page {
-  min-height: 100vh;
+  min-height: 100%;
   padding: 8px 16px 150px;
   box-sizing: border-box;
   position: relative;
 }
 
 .content-wrapper {
-  max-width: 1050px;
+  max-width: 1100px;
   margin: 0 auto;
 }
 
 .cards-grid {
   display: grid;
   justify-content: center;
-  gap: 28px;
+  gap: 12px;
   padding: 0px 12px 12px;
-  align-items: start;
 }
 
 .cards-grid.two-cards {
-  grid-template-columns: repeat(2, 260px);
+  grid-template-columns: repeat(2, minmax(240px, 280px));
 }
 
 .cards-grid.three-cards {
-  grid-template-columns: repeat(3, 220px);
+  grid-template-columns: repeat(3, minmax(200px, 240px));
 }
 
 .photo-card {
   display: flex;
   flex-direction: column;
   align-items: center;
+  width: 100%;
 }
 
 .photo-image {
   width: 100%;
-  max-width: 210px;
+  max-width: 260px;
   aspect-ratio: 1 / 1;
   object-fit: cover;
   border: 3px solid var(--color-card-border-blue);
@@ -198,9 +204,12 @@ const goToMap = () => {
 }
 
 .option-button {
+  width: 100%;
   border: none;
-  background: var(--color-surface-light);
-  border-radius: 999px;
+  background: var(--color-photo-option);
+  border: 2px solid var(--color-photo-option-hover);
+  color: var(--color-photo-buttons);
+  border-radius: 14px;
   padding: 10px 14px;
   text-align: center;
   font-size: 15px;
@@ -209,12 +218,14 @@ const goToMap = () => {
 }
 
 .option-button:hover {
-  background: var(--color-surface-light);
+  background: #dff4fb;
+  border-color: #9fd4e8;
 }
 
 .option-button.selected {
-  background: var(--color-option-selected);
-  color: white;
+  background: var(--color-photo-buttons);
+  color: var(--color-submit-text);
+  border-color: var(--color-photo-buttons);
   font-weight: 600;
   transform: scale(1.02);
 }
@@ -228,7 +239,7 @@ const goToMap = () => {
 .check-button {
   background-color: var(--color-primary-blue);
   border: 2px solid var(--color-primary-blue-dark);
-  color: white;
+  color: var(--color-submit-text);
   border-radius: 14px;
   padding: 10px 28px;
   font-weight: 600;
@@ -247,6 +258,12 @@ const goToMap = () => {
 }
 
 @media (max-width: 1100px) {
+  .cards-grid.three-cards {
+    grid-template-columns: repeat(2, minmax(220px, 280px));
+  }
+}
+
+@media (max-width: 850px) {
   .cards-grid.two-cards,
   .cards-grid.three-cards {
     grid-template-columns: 1fr;
@@ -255,6 +272,35 @@ const goToMap = () => {
   .photo-card {
     max-width: 360px;
     margin: 0 auto;
+  }
+}
+
+@media (max-width: 600px) {
+  .game-page {
+    padding: 8px 12px 130px;
+  }
+
+  .cards-grid {
+    gap: 20px;
+    padding: 0 0 12px;
+  }
+
+  .photo-card {
+    max-width: 300px;
+  }
+
+  .photo-image {
+    max-width: 180px;
+  }
+
+  .option-button {
+    font-size: 14px;
+    padding: 10px 12px;
+  }
+
+  .check-button {
+    width: 100%;
+    max-width: 260px;
   }
 }
 </style>

@@ -1,3 +1,11 @@
+import step1Ai from '@/assets/images/photographer/step1-ai.png'
+import step1Real from '@/assets/images/photographer/step1-real.png'
+import step2Manipulated from '@/assets/images/photographer/step2-manipulated.png'
+import step2Real from '@/assets/images/photographer/step2-real.png'
+import step3Ai from '@/assets/images/photographer/step3-ai.png'
+import step3Manipulated from '@/assets/images/photographer/step3-manipulated.png'
+import step3Real from '@/assets/images/photographer/step3-real.png'
+
 export type PhotographerCard = {
     id: string
     imageUrl: string
@@ -34,7 +42,7 @@ export const photographerTasks: PhotographerTask[] = [
     cards: [
       {
         id: 'left',
-        imageUrl: 'src/assets/images/photographer/step1-ai.png',
+        imageUrl: step1Ai,
         options: [
           'KI fordi ansiktet ser unaturlig ut',
           'Ekte fordi noe i bakgrunnen ser normal ut',
@@ -44,7 +52,7 @@ export const photographerTasks: PhotographerTask[] = [
       },
       {
         id: 'right',
-        imageUrl: 'src/assets/images/photographer/step1-real.png',
+        imageUrl: step1Real,
         options: [
           'Ekte fordi ansiktet ser naturlig ut',
           'Ekte fordi lys og bakgrunn ser naturlige ut',
@@ -69,7 +77,7 @@ export const photographerTasks: PhotographerTask[] = [
     cards: [
       {
         id: 'left',
-        imageUrl: 'src/assets/images/photographer/step2-manipulated.png',
+        imageUrl: step2Manipulated,
         options: [
           'Manipulert fordi noe i bildet virker lagt til',
           'Ekte fordi alt ser vanlig ut',
@@ -79,7 +87,7 @@ export const photographerTasks: PhotographerTask[] = [
       },
       {
         id: 'right',
-        imageUrl: 'src/assets/images/photographer/step2-real.png',
+        imageUrl: step2Real,
         options: [
           'Ekte fordi bildet ser naturlig ut',
           'Manipulert fordi bakgrunnen er lys',
@@ -103,7 +111,7 @@ export const photographerTasks: PhotographerTask[] = [
     cards: [
       {
         id: 'left',
-        imageUrl: 'src/assets/images/photographer/step3-ai.png',
+        imageUrl: step3Ai,
         options: [
           'KI-generert fordi detaljene ser unaturlige ut',
           'Ekte fordi bildet er skarpt',
@@ -113,7 +121,7 @@ export const photographerTasks: PhotographerTask[] = [
       },
       {
         id: 'middle',
-        imageUrl: 'src/assets/images/photographer/step3-manipulated.png',
+        imageUrl: step3Manipulated,
         options: [
           'Ekte fordi bildet er skarpt',
           'Manipulert fordi noe virker endret i bildet',
@@ -123,7 +131,7 @@ export const photographerTasks: PhotographerTask[] = [
       },
       {
         id: 'right',
-        imageUrl: 'src/assets/images/photographer/step3-real.png',
+        imageUrl: step3Real,
         options: [
           'KI-generert fordi bildet er pent',
           'Manipulert fordi lyset er sterkt',

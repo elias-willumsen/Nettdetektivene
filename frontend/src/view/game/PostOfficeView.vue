@@ -267,7 +267,7 @@ function handlePrimaryAction() {
 </script>
 
 <template>
-  <section class="profile-page">
+  <section class="profile-page postoffice-view">
     <div class="post-office-view" v-if="task">
       <GameHeader
           title="Postkontoret"
@@ -369,7 +369,8 @@ function handlePrimaryAction() {
   font-family: var(--font-family);
 }
 
-:deep(.content) {
+.profile-page.postoffice-view {
+  min-height: 100%;
   background: var(--color-page-bg);
 }
 

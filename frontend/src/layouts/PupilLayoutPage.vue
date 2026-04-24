@@ -1,10 +1,16 @@
 <template>
-  <div class="page-container">
-    <header class="header">
-      <button @click="$router.back()" class="btn-return">Tilbake</button>
+  <div class="page-container" :class="layoutVariant">
+    <header class="header" :class="layoutVariant">
+      <button
+        @click="$router.back()"
+        class="btn-return"
+        :class="layoutVariant"
+      >
+        Tilbake
+      </button>
     </header>
 
-    <main class="content">
+    <main class="content" :class="layoutVariant">
       <router-view />
     </main>
 
@@ -36,6 +42,22 @@
 </template>
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useRoute } from 'vue-router'
+
+const route = useRoute()
+
+const layoutVariant = computed(() => {
+  switch (route.name) {
+    case 'gamePhotographer':
+      return 'photographer'
+    case 'gamePostOffice':
+      return 'post-office'
+    case 'newsQuarter':
+      return 'news-quarter'
+    default:
+      return 'default'
+  }
+})
 
 const props = defineProps<{
   bgImage?: string
@@ -51,6 +73,38 @@ const layoutStyle = computed(() => {
 </script>
 
 <style scoped>
+.btn-return {
+  pointer-events: auto;
+  padding: 10px 18px;
+  border: none;
+  border-radius: 14px;
+  background: rgba(220, 220, 220, 0.95);
+  color: var(--color-submit-text);
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-return.photographer {
+  background: var(--color-primary-blue);
+  border: 2px solid var(--color-primary-blue-dark);
+  color: #d8f3fa;
+  font-size: 1.5rem;
+}
+
+.btn-return.post-office {
+  background: var(--color-text-heading);
+  color: var(--color-page-bg);
+  font-size: 1.5rem;
+}
+
+.btn-return.news-quarter {
+  background: var(--color-news-quarter);
+  border: 2px solid var(--color-news-hover);
+  color: var(--color-bg-news);
+  font-size: 1.5rem;
+}
+
 .page-container {
   position: relative;
   height: 100vh;
