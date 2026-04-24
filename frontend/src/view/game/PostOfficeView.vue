@@ -127,7 +127,9 @@ const backendSuccess = ref<boolean | null>(null)
 const stopPointCompleted = ref(false)
 const errorMessage = ref('')
 
-const task = computed(() => tasks[currentTaskIndex.value])
+const task = computed<EmailTask>(() =>
+  tasks[currentTaskIndex.value] ?? tasks[0]!
+)
 const isLastTask = computed(() => currentTaskIndex.value === tasks.length - 1)
 
 const selectedOption = computed(() =>

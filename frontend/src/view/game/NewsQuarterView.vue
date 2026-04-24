@@ -182,8 +182,9 @@ const chosenArticle = computed(() =>
   font-weight: 600;
 }
 .check-button {
-  background-color: #8BEB75;
-  border: 2px solid #5b8e4b;
+  background-color: var(--color-news-quarter);
+  border: 2px solid var(--color-news-hover);
+  color: var(--color-bg-news);
   border-radius: var(--radius-md, 14px);
   padding: 10px 40px;
   font-weight: 600;
