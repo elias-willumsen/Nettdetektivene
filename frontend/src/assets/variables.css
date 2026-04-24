@@ -1,4 +1,29 @@
 :root {
+  /* Colors */
+  --color-text: #292929;
+  --color-background-win: #d5d2ff;
+  --color-background-fail: #ffd8c2;
+  --color-border-win: #5d55d2;
+  --color-border-fail: #cf6500;
+  --color-btn-win: #958dff;
+  --color-btn-fail: #ffab56;
+  --color-ink-strong: #17130f;
+  --color-ink-soft: #25201b;
+  --color-paper-surface: rgba(255, 246, 227, 0.95);
+  --color-paper-border: rgba(156, 125, 77, 0.18);
+  --color-paper-frame: rgba(255, 255, 255, 0.44);
+  --color-paper-frame-border: rgba(125, 132, 144, 0.45);
+  --color-tape: rgba(199, 180, 101, 0.95);
+  --color-accent-primary: #456cff;
+  --color-accent-primary-strong: #4d75ff;
+  --color-progress-track: #f0f2f7;
+  --color-footer-overlay: rgba(101, 101, 101, 0.4);
+  --color-modal-backdrop: rgba(12, 18, 32, 0.35);
+  --blur-modal-backdrop: 12px;
+
+  /* Shadows */
+  --shadow-paper: 0 3px 10px rgba(111, 85, 42, 0.16);
+  --shadow-progress-inset: inset 0 2px 4px rgba(0, 0, 0, 0.08);
     /* Base */
     --color-page-bg: #FFFFEF;
     --color-text-main: #9b7a00;
@@ -18,27 +43,17 @@
     /* Options */
     --color-option-bg: #f6ea8a;
     --color-option-hover: #f9ef9f;
-    --color-option-selected: #e4edff;
     --color-option-selected-border: #4a7dff;   
 
     /* Button */
     --color-submit-bg: #69b34c;
-    --color-submit-text: #ffffff;   
+    --color-submit-text: #ffffff;
 
     /* Email */
     --color-email-bg: #f3f3f3;
     --color-email-header-bg: #dddddd;
-    --color-email-border: #d5d5d5;  
+    --color-email-border: #d5d5d5;
 
-    /* Colors */
-    --color-text: #292929;
-    --color-background-win: #D5D2FF;
-    --color-background-fail: #FFD8C2;
-    --color-border-win: #5D55D2;
-    --color-border-fail: #cf6500;
-    --color-btn-win: #958DFF;
-    --color-btn-fail: #ffab56;
-    
     --color-primary-blue: #4F86C6;
     --color-primary-blue-dark: #3E7CB1;
     --color-primary-blue-hover: #4A7DB8;
@@ -47,6 +62,10 @@
     --color-card-border-blue: #5C92D1;
     --color-card-background: #F4F6FB;
 
+  /* Spacing & Radius */
+  --btn-radius: 0.8rem;
+  --div-radius: 1.5rem;
+  --pill-radius: 999px;
 
     /* Font */
     --font-family: 'Open Sans', sans-serif;
@@ -66,7 +85,7 @@
     --color-background-option-hover: #fbeea9;
     --color-background-option-selected: #e7efff;
     --color-background-error: #fde8e8;
-    
+
     /* Game specific */
     --color-bg-news: #ECFDD1;
     --color-banner-bg: #ffe15c;
@@ -92,8 +111,8 @@
     --color-phone-detail: #cfcfcf;
     --color-phone-detail-dark: #444;
     --color-phone-camera: #f5f5f5;
-    --color-phone-notch: #0d0d0d;   
-    --color-phone-home-indicator: rgba(255, 255, 255, 0.7); 
+    --color-phone-notch: #0d0d0d;
+    --color-phone-home-indicator: rgba(255, 255, 255, 0.7);
 
     /* Borders */
     --border-width-thin: 1px;
@@ -101,13 +120,11 @@
     --border-width-strong: 3px;
 
     /* Radius */
-    --btn-radius: 0.8rem;
-    --div-radius: 1.5rem;
     --radius-sm: 0.75rem;
     --radius-md: 0.875rem;
     --radius-lg: 1.25rem;
     --radius-xl: 1.5rem;
-    --radius-pill: 999px;   
+    --radius-pill: 999px;
     /* Spacing */
     --space-xs: 0.25rem;
     --space-sm: 0.5rem;
@@ -116,14 +133,16 @@
     --space-xl: 1.25rem;
     --space-2xl: 1.5rem;
 
+  /* Animations */
+  --transformation-scale: 1.02;
+
     /* Shadows */
     --shadow-phone:
       inset 0 0 0 3px #2a2a2a,
       0 10px 24px rgba(0, 0, 0, 0.18);
     --shadow-phone-mobile:
       inset 0 0 0 3px #2a2a2a,
-      0 10px 24px rgba(0, 0, 0, 0.22);  
+      0 10px 24px rgba(0, 0, 0, 0.22);
     /* Motion */
-    --transformation-scale: 1.02;
     --transition-fast: 0.15s ease;
 }

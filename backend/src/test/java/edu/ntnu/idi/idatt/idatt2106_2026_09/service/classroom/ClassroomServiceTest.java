@@ -34,12 +34,18 @@ import edu.ntnu.idi.idatt.idatt2106_2026_09.model.management.User;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.repository.classroom.ClassroomRepository;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.repository.managment.UserRepository;
 
+import java.util.UUID;
+
 /**
  * Unit tests for {@link ClassroomService}.
  * All AC from issue #7 are covered.
  */
 @ExtendWith(MockitoExtension.class)
 class ClassroomServiceTest {
+
+    private static final UUID CLASSROOM_ID = UUID.fromString("123e4567-e89b-12d3-a456-426614174000");
+    private static final UUID OTHER_CLASSROOM_ID = UUID.fromString("123e4567-e89b-12d3-a456-426614174001");
+    private static final UUID UNKNOWN_CLASSROOM_ID = UUID.fromString("123e4567-e89b-12d3-a456-426614174099");
 
     @Mock private ClassroomRepository classroomRepository;
     @Mock private UserRepository userRepository;
@@ -57,7 +63,7 @@ class ClassroomServiceTest {
         student   = makeUser("student1",   SystemRole.PUPIL);
 
         classroom = new Classroom();
-        setId(classroom, 1L);
+        setId(classroom, CLASSROOM_ID);
         classroom.setTitle("Klasse 3b");
         classroom.setDescription("Testrom");
         classroom.getTeachers().add(teacher);
@@ -69,7 +75,7 @@ class ClassroomServiceTest {
     void createClassroom_shouldSaveAndReturnResponse() {
         when(classroomRepository.save(any())).thenAnswer(inv -> {
             Classroom c = inv.getArgument(0);
-            setId(c, 1L);
+            setId(c, CLASSROOM_ID);
             return c;
         });
 
@@ -85,7 +91,7 @@ class ClassroomServiceTest {
     void createClassroom_shouldAddCreatorAsTeacher() {
         when(classroomRepository.save(any())).thenAnswer(inv -> {
             Classroom c = inv.getArgument(0);
-            setId(c, 2L);
+            setId(c, OTHER_CLASSROOM_ID);
             return c;
         });
 
@@ -112,38 +118,38 @@ class ClassroomServiceTest {
 
     @Test
     void getClassroom_byTeacher_shouldReturnResponse() {
-        when(classroomRepository.findById(1L)).thenReturn(Optional.of(classroom));
+        when(classroomRepository.findById(CLASSROOM_ID)).thenReturn(Optional.of(classroom));
 
-        ClassroomResponse response = classroomService.getClassroom(1L, teacher);
+        ClassroomResponse response = classroomService.getClassroom(CLASSROOM_ID, teacher);
 
-        assertEquals(1L, response.id());
+        assertEquals(CLASSROOM_ID, response.id());
     }
 
     @Test
     void getClassroom_byNonTeacher_shouldThrowNotAClassroomTeacherException() {
-        when(classroomRepository.findById(1L)).thenReturn(Optional.of(classroom));
+        when(classroomRepository.findById(CLASSROOM_ID)).thenReturn(Optional.of(classroom));
 
         assertThrows(NotAClassroomTeacherException.class,
-                () -> classroomService.getClassroom(1L, coTeacher));
+                () -> classroomService.getClassroom(CLASSROOM_ID, coTeacher));
     }
 
     @Test
     void getClassroom_withUnknownId_shouldThrowClassroomNotFoundException() {
-        when(classroomRepository.findById(99L)).thenReturn(Optional.empty());
+        when(classroomRepository.findById(UNKNOWN_CLASSROOM_ID)).thenReturn(Optional.empty());
 
         assertThrows(ClassroomNotFoundException.class,
-                () -> classroomService.getClassroom(99L, teacher));
+                () -> classroomService.getClassroom(UNKNOWN_CLASSROOM_ID, teacher));
     }
 
     // -- updateClassroom -------------------------------------------------------
 
     @Test
     void updateClassroom_shouldUpdateTitleAndDescription() {
-        when(classroomRepository.findById(1L)).thenReturn(Optional.of(classroom));
+        when(classroomRepository.findById(CLASSROOM_ID)).thenReturn(Optional.of(classroom));
         when(classroomRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
         ClassroomResponse response = classroomService.updateClassroom(
-                1L, new UpdateClassroomRequest("Ny tittel", "Ny beskrivelse"), teacher);
+                CLASSROOM_ID, new UpdateClassroomRequest("Ny tittel", "Ny beskrivelse"), teacher);
 
         assertEquals("Ny tittel",       response.title());
         assertEquals("Ny beskrivelse",  response.description());
@@ -151,52 +157,52 @@ class ClassroomServiceTest {
 
     @Test
     void updateClassroom_byNonTeacher_shouldThrowNotAClassroomTeacherException() {
-        when(classroomRepository.findById(1L)).thenReturn(Optional.of(classroom));
+        when(classroomRepository.findById(CLASSROOM_ID)).thenReturn(Optional.of(classroom));
 
         assertThrows(NotAClassroomTeacherException.class,
                 () -> classroomService.updateClassroom(
-                        1L, new UpdateClassroomRequest("X", null), coTeacher));
+                        CLASSROOM_ID, new UpdateClassroomRequest("X", null), coTeacher));
     }
 
     // -- addStudent ------------------------------------------------------------
 
     @Test
     void addStudent_shouldAddStudentToClassroom() {
-        when(classroomRepository.findById(1L)).thenReturn(Optional.of(classroom));
+        when(classroomRepository.findById(CLASSROOM_ID)).thenReturn(Optional.of(classroom));
         when(userRepository.findByUsername("student1")).thenReturn(Optional.of(student));
         when(classroomRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
         ClassroomResponse response = classroomService.addStudent(
-                1L, new AddUserRequest("student1"), teacher);
+                CLASSROOM_ID, new AddUserRequest("student1"), teacher);
 
         assertTrue(response.studentUsernames().contains("student1"));
     }
 
     @Test
     void addStudent_withUnknownUsername_shouldThrowUserNotFoundException() {
-        when(classroomRepository.findById(1L)).thenReturn(Optional.of(classroom));
+        when(classroomRepository.findById(CLASSROOM_ID)).thenReturn(Optional.of(classroom));
         when(userRepository.findByUsername("ghost")).thenReturn(Optional.empty());
 
         assertThrows(UserNotFoundException.class,
-                () -> classroomService.addStudent(1L, new AddUserRequest("ghost"), teacher));
+                () -> classroomService.addStudent(CLASSROOM_ID, new AddUserRequest("ghost"), teacher));
     }
 
     @Test
     void addStudent_alreadyEnrolled_shouldThrowUserAlreadyInClassroomException() {
         classroom.getStudents().add(student);
-        when(classroomRepository.findById(1L)).thenReturn(Optional.of(classroom));
+        when(classroomRepository.findById(CLASSROOM_ID)).thenReturn(Optional.of(classroom));
         when(userRepository.findByUsername("student1")).thenReturn(Optional.of(student));
 
         assertThrows(UserAlreadyInClassroomException.class,
-                () -> classroomService.addStudent(1L, new AddUserRequest("student1"), teacher));
+                () -> classroomService.addStudent(CLASSROOM_ID, new AddUserRequest("student1"), teacher));
     }
 
     @Test
     void addStudent_byNonTeacher_shouldThrowNotAClassroomTeacherException() {
-        when(classroomRepository.findById(1L)).thenReturn(Optional.of(classroom));
+        when(classroomRepository.findById(CLASSROOM_ID)).thenReturn(Optional.of(classroom));
 
         assertThrows(NotAClassroomTeacherException.class,
-                () -> classroomService.addStudent(1L, new AddUserRequest("student1"), coTeacher));
+                () -> classroomService.addStudent(CLASSROOM_ID, new AddUserRequest("student1"), coTeacher));
     }
 
     // -- removeStudent ---------------------------------------------------------
@@ -204,62 +210,62 @@ class ClassroomServiceTest {
     @Test
     void removeStudent_shouldRemoveStudentFromClassroom() {
         classroom.getStudents().add(student);
-        when(classroomRepository.findById(1L)).thenReturn(Optional.of(classroom));
+        when(classroomRepository.findById(CLASSROOM_ID)).thenReturn(Optional.of(classroom));
         when(classroomRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
-        ClassroomResponse response = classroomService.removeStudent(1L, "student1", teacher);
+        ClassroomResponse response = classroomService.removeStudent(CLASSROOM_ID, "student1", teacher);
 
         assertFalse(response.studentUsernames().contains("student1"));
     }
 
     @Test
     void removeStudent_byNonTeacher_shouldThrowNotAClassroomTeacherException() {
-        when(classroomRepository.findById(1L)).thenReturn(Optional.of(classroom));
+        when(classroomRepository.findById(CLASSROOM_ID)).thenReturn(Optional.of(classroom));
 
         assertThrows(NotAClassroomTeacherException.class,
-                () -> classroomService.removeStudent(1L, "student1", coTeacher));
+                () -> classroomService.removeStudent(CLASSROOM_ID, "student1", coTeacher));
     }
 
     // -- addTeacher ------------------------------------------------------------
 
     @Test
     void addTeacher_shouldAddCoTeacher() {
-        when(classroomRepository.findById(1L)).thenReturn(Optional.of(classroom));
+        when(classroomRepository.findById(CLASSROOM_ID)).thenReturn(Optional.of(classroom));
         when(userRepository.findByUsername("teacher2")).thenReturn(Optional.of(coTeacher));
         when(classroomRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
         ClassroomResponse response = classroomService.addTeacher(
-                1L, new AddUserRequest("teacher2"), teacher);
+                CLASSROOM_ID, new AddUserRequest("teacher2"), teacher);
 
         assertTrue(response.teacherUsernames().contains("teacher2"));
     }
 
     @Test
     void addTeacher_withNonTeacherUser_shouldThrowIllegalArgumentException() {
-        when(classroomRepository.findById(1L)).thenReturn(Optional.of(classroom));
+        when(classroomRepository.findById(CLASSROOM_ID)).thenReturn(Optional.of(classroom));
         when(userRepository.findByUsername("student1")).thenReturn(Optional.of(student));
 
         assertThrows(IllegalArgumentException.class,
-                () -> classroomService.addTeacher(1L, new AddUserRequest("student1"), teacher));
+                () -> classroomService.addTeacher(CLASSROOM_ID, new AddUserRequest("student1"), teacher));
     }
 
     @Test
     void addTeacher_alreadyInClassroom_shouldThrowUserAlreadyInClassroomException() {
         classroom.getTeachers().add(coTeacher);
-        when(classroomRepository.findById(1L)).thenReturn(Optional.of(classroom));
+        when(classroomRepository.findById(CLASSROOM_ID)).thenReturn(Optional.of(classroom));
         when(userRepository.findByUsername("teacher2")).thenReturn(Optional.of(coTeacher));
 
         assertThrows(UserAlreadyInClassroomException.class,
-                () -> classroomService.addTeacher(1L, new AddUserRequest("teacher2"), teacher));
+                () -> classroomService.addTeacher(CLASSROOM_ID, new AddUserRequest("teacher2"), teacher));
     }
 
     @Test
     void addTeacher_withUnknownUsername_shouldThrowUserNotFoundException() {
-        when(classroomRepository.findById(1L)).thenReturn(Optional.of(classroom));
+        when(classroomRepository.findById(CLASSROOM_ID)).thenReturn(Optional.of(classroom));
         when(userRepository.findByUsername("ghost")).thenReturn(Optional.empty());
 
         assertThrows(UserNotFoundException.class,
-                () -> classroomService.addTeacher(1L, new AddUserRequest("ghost"), teacher));
+                () -> classroomService.addTeacher(CLASSROOM_ID, new AddUserRequest("ghost"), teacher));
     }
 
     // -- leaveClassroom --------------------------------------------------------
@@ -267,10 +273,10 @@ class ClassroomServiceTest {
     @Test
     void leaveClassroom_withMultipleTeachers_shouldRemoveTeacher() {
         classroom.getTeachers().add(coTeacher);
-        when(classroomRepository.findById(1L)).thenReturn(Optional.of(classroom));
+        when(classroomRepository.findById(CLASSROOM_ID)).thenReturn(Optional.of(classroom));
         when(classroomRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
-        classroomService.leaveClassroom(1L, teacher);
+        classroomService.leaveClassroom(CLASSROOM_ID, teacher);
 
         assertFalse(classroom.getTeachers().stream()
                 .anyMatch(t -> t.getUsername().equals("teacher1")));
@@ -278,45 +284,45 @@ class ClassroomServiceTest {
 
     @Test
     void leaveClassroom_asLastTeacher_shouldThrowLastTeacherException() {
-        when(classroomRepository.findById(1L)).thenReturn(Optional.of(classroom));
+        when(classroomRepository.findById(CLASSROOM_ID)).thenReturn(Optional.of(classroom));
 
         assertThrows(LastTeacherException.class,
-                () -> classroomService.leaveClassroom(1L, teacher));
+                () -> classroomService.leaveClassroom(CLASSROOM_ID, teacher));
     }
 
     @Test
     void leaveClassroom_byNonTeacher_shouldThrowNotAClassroomTeacherException() {
-        when(classroomRepository.findById(1L)).thenReturn(Optional.of(classroom));
+        when(classroomRepository.findById(CLASSROOM_ID)).thenReturn(Optional.of(classroom));
 
         assertThrows(NotAClassroomTeacherException.class,
-                () -> classroomService.leaveClassroom(1L, coTeacher));
+                () -> classroomService.leaveClassroom(CLASSROOM_ID, coTeacher));
     }
 
     // -- deleteClassroom -------------------------------------------------------
 
     @Test
     void deleteClassroom_shouldCallRepositoryDelete() {
-        when(classroomRepository.findById(1L)).thenReturn(Optional.of(classroom));
+        when(classroomRepository.findById(CLASSROOM_ID)).thenReturn(Optional.of(classroom));
 
-        classroomService.deleteClassroom(1L, teacher);
+        classroomService.deleteClassroom(CLASSROOM_ID, teacher);
 
         verify(classroomRepository, times(1)).delete(classroom);
     }
 
     @Test
     void deleteClassroom_byNonTeacher_shouldThrowNotAClassroomTeacherException() {
-        when(classroomRepository.findById(1L)).thenReturn(Optional.of(classroom));
+        when(classroomRepository.findById(CLASSROOM_ID)).thenReturn(Optional.of(classroom));
 
         assertThrows(NotAClassroomTeacherException.class,
-                () -> classroomService.deleteClassroom(1L, coTeacher));
+                () -> classroomService.deleteClassroom(CLASSROOM_ID, coTeacher));
     }
 
     @Test
     void deleteClassroom_withUnknownId_shouldThrowClassroomNotFoundException() {
-        when(classroomRepository.findById(99L)).thenReturn(Optional.empty());
+        when(classroomRepository.findById(UNKNOWN_CLASSROOM_ID)).thenReturn(Optional.empty());
 
         assertThrows(ClassroomNotFoundException.class,
-                () -> classroomService.deleteClassroom(99L, teacher));
+                () -> classroomService.deleteClassroom(UNKNOWN_CLASSROOM_ID, teacher));
     }
 
     // -- Helpers ---------------------------------------------------------------
@@ -334,7 +340,7 @@ class ClassroomServiceTest {
         return u;
     }
 
-    private void setId(Classroom c, Long id) {
+    private void setId(Classroom c, UUID id) {
         try {
             var f = Classroom.class.getDeclaredField("id");
             f.setAccessible(true);

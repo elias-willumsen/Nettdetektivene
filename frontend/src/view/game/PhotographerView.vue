@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed } from "vue";
 import { useRouter } from "vue-router";
-import MainLayout from "@/view/layouts/MainLayout.vue";
+import MainLayout from '@/layouts/PupilLayoutPage.vue'
 import GameHeader from "@/components/game/GameHeader.vue";
 import TaskResultPopup from "@/components/game/TaskResultPopup.vue";
 import { photographerTasks} from '@/stores/photographerTasks'
@@ -55,7 +55,7 @@ const handlePrimaryAction = () => {
       showPopup.value = false
       selectedAnswers.value = {}
     } else {
-      router.push('/pupilGameMap')
+      router.push('/pupil/temp-game-map');
     }
   } else {
     showPopup.value = false
@@ -63,13 +63,13 @@ const handlePrimaryAction = () => {
 }
 
 const goToMap = () => {
-  router.push('/pupilGameMap')
+  router.push('/pupil/temp-game-map');
 }
 
 </script>
 
 <template>
-  <MainLayout variant="photographer">
+  <section class="profile-page photographer-view">
     <div class="game-page">
       <div class="content-wrapper">
         <template v-if="currentTask">
@@ -141,16 +141,17 @@ const goToMap = () => {
         @secondary="goToMap"
       />
     </div>
-  </MainLayout>
+  </section>
 </template>
 
 <style scoped>
-:deep(.content) {
+.profile-page.photographer-view {
+  min-height: 100%;
   background: var(--color-bg-photographer);
 }
 
 .game-page {
-  min-height: 100vh;
+  min-height: 100%;
   padding: 8px 16px 150px;
   box-sizing: border-box;
   position: relative;

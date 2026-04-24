@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import MainLayout from '@/view/layouts/MainLayout.vue'
+import MainLayout from '@/layouts/PupilLayoutPage.vue'
 import TaskResultPopup from '@/components/game/TaskResultPopup.vue'
 import GameHeader from '@/components/game/GameHeader.vue'
 import { gameApi } from '@/api/services'
@@ -41,20 +41,9 @@ const tasks: EmailTask[] = [
     ],
     question: 'Hva er det tryggeste valget?',
     options: [
-      {
-        text: 'Trykke på lenken for å hente premien',
-        correct: false,
-        feedbackKey: 'CLICKED_SUSPICIOUS_LINK'
-      },
-      {
-        text: 'Vise e-posten til en voksen før jeg gjør noe',
-        correct: true
-      },
-      {
-        text: 'Sende navn og adresse for å få premien',
-        correct: false,
-        feedbackKey: 'SHARED_PERSONAL_INFORMATION'
-      }
+      { text: 'Trykke på lenken for å hente premien', correct: false, feedbackKey: 'CLICKED_SUSPICIOUS_LINK' },
+      { text: 'Vise e-posten til en voksen før jeg gjør noe', correct: true },
+      { text: 'Sende navn og adresse for å få premien', correct: false, feedbackKey: 'SHARED_PERSONAL_INFORMATION' }
     ]
   },
   {
@@ -70,20 +59,9 @@ const tasks: EmailTask[] = [
     ],
     question: 'Hvordan virker denne e-posten?',
     options: [
-      {
-        text: 'Denne virker trygg og vanlig',
-        correct: true
-      },
-      {
-        text: 'Denne er farlig fordi alle e-poster er mistenkelige',
-        correct: false,
-        feedbackKey: 'TRUSTED_REAL_EMAIL_IS_FAKE'
-      },
-      {
-        text: 'Jeg burde sende passordet mitt tilbake',
-        correct: false,
-        feedbackKey: 'REPLIED_WITH_PASSWORD'
-      }
+      { text: 'Denne virker trygg og vanlig', correct: true },
+      { text: 'Denne er farlig fordi alle e-poster er mistenkelige', correct: false, feedbackKey: 'TRUSTED_REAL_EMAIL_IS_FAKE' },
+      { text: 'Jeg burde sende passordet mitt tilbake', correct: false, feedbackKey: 'REPLIED_WITH_PASSWORD' }
     ]
   },
   {
@@ -99,20 +77,9 @@ const tasks: EmailTask[] = [
     ],
     question: 'Hva bør du gjøre nå?',
     options: [
-      {
-        text: 'Svare med en gang, siden det er bestemor',
-        correct: false,
-        feedbackKey: 'TRUSTED_FAKE_SENDER'
-      },
-      {
-        text: 'Ringe bestemor eller spørre en voksen først',
-        correct: true
-      },
-      {
-        text: 'Sende koden hvis hun spør om den',
-        correct: false,
-        feedbackKey: 'SHARED_SECURITY_CODE'
-      }
+      { text: 'Svare med en gang, siden det er bestemor', correct: false, feedbackKey: 'TRUSTED_FAKE_SENDER' },
+      { text: 'Ringe bestemor eller spørre en voksen først', correct: true },
+      { text: 'Sende koden hvis hun spør om den', correct: false, feedbackKey: 'SHARED_SECURITY_CODE' }
     ]
   }
 ]
@@ -127,16 +94,20 @@ const backendSuccess = ref<boolean | null>(null)
 const stopPointCompleted = ref(false)
 const errorMessage = ref('')
 
-const task = computed<EmailTask>(() =>
-  tasks[currentTaskIndex.value] ?? tasks[0]!
-)
+const task = computed(() => {
+  const t = tasks[currentTaskIndex.value]
+  return t || tasks[0]
+})
+
 const isLastTask = computed(() => currentTaskIndex.value === tasks.length - 1)
 
-const selectedOption = computed(() =>
-  selectedOptionIndex.value !== null
-    ? task.value.options[selectedOptionIndex.value]
-    : null
-)
+const selectedOption = computed(() => {
+  const currentTask = task.value
+  if (selectedOptionIndex.value !== null && currentTask) {
+    return currentTask.options[selectedOptionIndex.value] || null
+  }
+  return null
+})
 
 const popupTitle = computed(() => {
   if (!hasSubmitted.value) return ''
@@ -144,16 +115,18 @@ const popupTitle = computed(() => {
 })
 
 const fallbackFeedbackText = computed(() => {
-  if (!selectedOption.value) return ''
+  const currentTask = task.value
+  const option = selectedOption.value
+  if (!option || !currentTask) return ''
 
-  if (selectedOption.value.correct) {
-    if (task.value.taskNumber === 2) {
+  if (option.correct) {
+    if (currentTask.taskNumber === 2) {
       return 'Bra jobbet! Ikke alle e-poster er falske. Denne ser vanlig og trygg ut, og ber ikke om passord eller hemmelig informasjon.'
     }
     return 'Bra jobbet! Det tryggeste er å stoppe opp og sjekke med en voksen eller kontakte personen på en annen måte først.'
   }
 
-  switch (selectedOption.value.feedbackKey) {
+  switch (option.feedbackKey) {
     case 'CLICKED_SUSPICIOUS_LINK':
       return 'Det er ikke trygt å klikke på mistenkelige lenker. Mange prøver å lure deg med premier eller hastverk.'
     case 'REPLIED_WITH_PASSWORD':
@@ -174,10 +147,11 @@ const fallbackFeedbackText = computed(() => {
 const popupText = computed(() => backendExplanation.value || fallbackFeedbackText.value)
 
 const popupSubText = computed(() => {
-  if (!hasSubmitted.value) return ''
+  const currentTask = task.value
+  if (!hasSubmitted.value || !currentTask) return ''
   return backendSuccess.value
-    ? `Du klarte oppgave ${task.value.taskNumber} av ${tasks.length}`
-    : 'Vi trenger deg tilbake på saken, detektiv'
+      ? `Du klarte oppgave ${currentTask.taskNumber} av ${tasks.length}`
+      : 'Vi trenger deg tilbake på saken, detektiv'
 })
 
 const popupMainText = computed(() => {
@@ -221,14 +195,14 @@ function selectOption(index: number) {
 }
 
 async function submitAnswer() {
-  if (selectedOptionIndex.value === null || !selectedOption.value || !sessionId.value) return
+  const currentTask = task.value
+  const selected = selectedOption.value
+  if (selectedOptionIndex.value === null || !selected || !sessionId.value || !currentTask) return
 
   isSubmitting.value = true
   errorMessage.value = ''
 
   try {
-    const selected = selectedOption.value
-
     if (useMockMode) {
       backendSuccess.value = selected.correct
       backendExplanation.value = fallbackFeedbackText.value
@@ -239,13 +213,12 @@ async function submitAnswer() {
 
     const payload = {
       stopPointIndex: 2,
-      taskNumber: task.value.taskNumber,
+      taskNumber: currentTask.taskNumber,
       correct: selected.correct,
       ...(selected.correct ? {} : { feedbackKey: selected.feedbackKey })
     }
 
     const res = await gameApi.submitTask(sessionId.value, payload)
-
     backendSuccess.value = res.data.success
     backendExplanation.value = res.data.explanation
     stopPointCompleted.value = res.data.stopPointCompleted
@@ -277,7 +250,7 @@ function goToNextTask() {
 }
 
 function goToMap() {
-  router.push('/pupilGameMap')
+  router.push('/pupil/temp-game-map');
 }
 
 function handlePrimaryAction() {
@@ -294,15 +267,15 @@ function handlePrimaryAction() {
 </script>
 
 <template>
-  <MainLayout variant="post-office">
-    <div class="post-office-view">
+  <section class="profile-page postoffice-view">
+    <div class="post-office-view" v-if="task">
       <GameHeader
-        title="Postkontoret"
-        :level="task.taskNumber"
-        :total-levels="tasks.length"
-        desc="Les e-posten nøye og velg hva du ville gjort."
-        color="var(--color-background-option)"
-        variant="post-office"
+          title="Postkontoret"
+          :level="task.taskNumber"
+          :total-levels="tasks.length"
+          desc="Les e-posten nøye og velg hva du ville gjort."
+          color="var(--color-background-option)"
+          variant="post-office"
       />
 
       <p v-if="errorMessage" class="error-text">
@@ -327,9 +300,9 @@ function handlePrimaryAction() {
 
                 <div class="email-body">
                   <p
-                    v-for="(line, index) in task.body"
-                    :key="index"
-                    :class="{ 'link-line': line.startsWith('http') || line.startsWith('www') }"
+                      v-for="(line, index) in task.body"
+                      :key="index"
+                      :class="{ 'link-line': line.startsWith('http') || line.startsWith('www') }"
                   >
                     {{ line }}
                   </p>
@@ -344,24 +317,24 @@ function handlePrimaryAction() {
 
           <div class="options">
             <button
-              v-for="(option, index) in task.options"
-              :key="index"
-              class="option-button"
-              :class="{
+                v-for="(option, index) in task.options"
+                :key="index"
+                class="option-button"
+                :class="{
                 selected: selectedOptionIndex === index,
                 disabled: hasSubmitted || isSubmitting || stopPointCompleted
               }"
-              :disabled="hasSubmitted || isSubmitting || stopPointCompleted"
-              @click="selectOption(index)"
+                :disabled="hasSubmitted || isSubmitting || stopPointCompleted"
+                @click="selectOption(index)"
             >
               <span>{{ option.text }}</span>
             </button>
           </div>
 
           <button
-            class="submit-button"
-            :disabled="selectedOptionIndex === null || hasSubmitted || isSubmitting || stopPointCompleted"
-            @click="submitAnswer"
+              class="submit-button"
+              :disabled="selectedOptionIndex === null || hasSubmitted || isSubmitting || stopPointCompleted"
+              @click="submitAnswer"
           >
             {{ isSubmitting ? 'Sender...' : 'Sjekk svar' }}
           </button>
@@ -369,20 +342,20 @@ function handlePrimaryAction() {
       </section>
 
       <TaskResultPopup
-        :visible="hasSubmitted"
-        :is-correct="backendSuccess === true"
-        :title="popupTitle"
-        :subtitle="popupSubText"
-        :main-text="popupMainText"
-        :tip-text="backendSuccess ? '' : popupText"
-        note-text="Ny kunnskap er lagt til i notatblokken din!"
-        :primary-button-text="popupPrimaryButtonText"
-        :secondary-button-text="backendSuccess && isLastTask ? undefined : 'Tilbake til kartet'"
-        @primary="handlePrimaryAction"
-        @secondary="goToMap"
+          :visible="hasSubmitted"
+          :is-correct="backendSuccess === true"
+          :title="popupTitle"
+          :subtitle="popupSubText"
+          :main-text="popupMainText"
+          :tip-text="backendSuccess ? '' : popupText"
+          note-text="Ny kunnskap er lagt til i notatblokken din!"
+          :primary-button-text="popupPrimaryButtonText"
+          :secondary-button-text="backendSuccess && isLastTask ? undefined : 'Tilbake til kartet'"
+          @primary="handlePrimaryAction"
+          @secondary="goToMap"
       />
     </div>
-  </MainLayout>
+  </section>
 </template>
 
 <style scoped>
@@ -396,7 +369,8 @@ function handlePrimaryAction() {
   font-family: var(--font-family);
 }
 
-:deep(.content) {
+.profile-page.postoffice-view {
+  min-height: 100%;
   background: var(--color-page-bg);
 }
 

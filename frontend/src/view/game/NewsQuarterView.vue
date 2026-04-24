@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from "vue";
 import { useRouter } from "vue-router";
-import MainLayout from "@/view/layouts/MainLayout.vue";
+import MainLayout from '@/layouts/PupilLayoutPage.vue'
 import { useLevelStore } from "@/stores/levelStore.ts";
 import GameHeader from "@/components/game/GameHeader.vue";
 import TaskResultPopup from "@/components/game/TaskResultPopup.vue";
@@ -40,7 +40,7 @@ const handlePrimaryAction = async () => {
 
       await levelStore.fetchTask(currentLevel.value);
     } else {
-      router.push('/pupilGameMap');
+      router.push('/pupil/temp-game-map');
     }
   } else {
     showPopup.value = false;
@@ -49,7 +49,7 @@ const handlePrimaryAction = async () => {
 };
 
 const goToMap = () => {
-  router.push('/pupilGameMap');
+  router.push('/pupil/temp-game-map');
 };
 
 const chosenArticle = computed(() =>
@@ -58,7 +58,7 @@ const chosenArticle = computed(() =>
 </script>
 
 <template>
-  <MainLayout variant="news-quarter">
+  <section class="profile-page newsquarter-view">
     <template v-if="levelStore.currentTask">
       <GameHeader
         title="Nyhetskvartalet"
@@ -117,11 +117,12 @@ const chosenArticle = computed(() =>
         @primary="handlePrimaryAction"
         @secondary="goToMap"
     />
-  </MainLayout>
+  </section>
 </template>
 
 <style scoped>
-:deep(.content) {
+.profile-page.newsquarter-view {
+  min-height: 100%;
   background: var(--color-bg-news);
 }
 

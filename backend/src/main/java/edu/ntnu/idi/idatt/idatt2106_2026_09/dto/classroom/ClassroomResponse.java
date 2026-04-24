@@ -4,6 +4,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.time.LocalDateTime;
 import java.util.Set;
+import java.util.UUID;
 
 /**
  * Response payload representing a classroom.
@@ -19,8 +20,8 @@ import java.util.Set;
 @Schema(description = "Classroom details returned by the API.")
 public record ClassroomResponse(
 
-        @Schema(description = "Classroom identifier.", example = "1")
-        Long id,
+        @Schema(description = "Classroom identifier.", example = "123e4567-e89b-12d3-a456-426614174000")
+        UUID id,
 
         @Schema(description = "Classroom title.", example = "Klasse 3b")
         String title,
