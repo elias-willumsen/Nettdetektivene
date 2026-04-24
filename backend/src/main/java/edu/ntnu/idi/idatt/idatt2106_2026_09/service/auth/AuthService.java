@@ -16,7 +16,7 @@ import org.springframework.stereotype.Service;
 import java.security.NoSuchAlgorithmException;
 
 /**
- * Service responsible for organization-scoped authentication workflows.
+ * Service responsible for school-scoped authentication workflows.
  * Handles login, JWT issuance, refresh token rotation, and logout revocation.
  * Refresh tokens are hashed server-side and plaintext values are never persisted.
  */
@@ -32,9 +32,9 @@ public class AuthService {
     private final AuthAuditService authAuditService;
 
     /**
-     * Authenticates an active user within an organization and issues new access and refresh tokens.
+     * Authenticates an active user within a school and issues new access and refresh tokens.
      *
-     * @param request login request containing organization name, email, and password
+     * @param request login request containing school name, email, and password
      * @return login response containing the issued tokens and user context
      * @throws NoSuchAlgorithmException if algorithm fails
      */
@@ -145,7 +145,7 @@ public class AuthService {
      * @param user user to validate
      */
     private void validateUser(User user) {
-        if (user == null || user.getId() == null) {
+        if (user == null || user.getUsername() == null || user.getUsername().isBlank()) {
             throw new AuthenticationRequestException("user must be a persisted user");
         }
     }

@@ -1,33 +1,33 @@
 package edu.ntnu.idi.idatt.idatt2106_2026_09.model.game;
 
 import edu.ntnu.idi.idatt.idatt2106_2026_09.model.enums.GameStatus;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.model.management.User;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import java.time.LocalDateTime;
-import java.util.UUID;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 /**
- * Represents a single game session for a player.
+ * Represents a single active game session for a user.
  * A GameSession tracks the overall progress of the player,
  * including the current game status and progression through stop points.
  */
 @Entity
-@Table(
-        name = "game_session"
-        //,
-        //uniqueConstraints = @UniqueConstraint(name = "", columnNames = {"", ""})
-)
+@Table(name = "game_session")
 @Getter
 @Setter
 public class GameSession {
+
     /** The unique ID of the session. */
     @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
-    @Column(name = "game_session_id", nullable = false, updatable = false)
+    @JdbcTypeCode(SqlTypes.BINARY)
+    @Column(name = "game_session_id", nullable = false, updatable = false, columnDefinition = "BINARY(16)")
     private UUID id;
 
     /** The current game status. */
@@ -35,33 +35,55 @@ public class GameSession {
     @Column(name = "status", nullable = false, length = 32)
     private GameStatus status;
 
-    /** Returns the list of stop points in the session */
-    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
-    @JoinColumn(name = "game_session_id")
+    /** The user that owns this active session. */
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "username", unique = true)
+    private User user;
+
+    /** The stop points belonging to this game session. */
+    @OneToMany(mappedBy = "gameSession", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("sequenceNumber ASC")
     private List<StopPointProgress> stopPoints = new ArrayList<>();
 
-    /** Timestamp for when the user record was first created. */
+    /** Timestamp for when the session record was first created. */
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
-    /** Timestamp for the most recent update to the user record. */
+    /** Timestamp for the most recent update to the session record. */
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
 
-
     /**
      * Creates a new game session with default stop points.
-     * 
-     * The session starts in NOT_STARTED state, with only the first
-     * stop point unlocked.
      */
     public GameSession() {
         this.id = UUID.randomUUID();
         this.status = GameStatus.NOT_STARTED;
         this.stopPoints = new ArrayList<>();
-        this.stopPoints.add(new StopPointProgress("Nyhetskvartalet", true));
-        this.stopPoints.add(new StopPointProgress("Fotografen", false));
-        this.stopPoints.add(new StopPointProgress("Postkontoret", false));
+
+        addStopPoint(new StopPointProgress(1, "Nyhetskvartalet", true));
+        addStopPoint(new StopPointProgress(2, "Fotografen", false));
+        addStopPoint(new StopPointProgress(3, "Postkontoret", false));
+    }
+
+    /**
+     * Creates a new game session for a user with default stop points.
+     *
+     * @param user owner of the session
+     */
+    public GameSession(User user) {
+        this();
+        this.user = user;
+    }
+
+    /**
+     * Adds a stop point and keeps the bidirectional relation in sync.
+     *
+     * @param stopPoint stop point to add
+     */
+    public void addStopPoint(StopPointProgress stopPoint) {
+        stopPoints.add(stopPoint);
+        stopPoint.setGameSession(this);
     }
 
     /**
@@ -83,11 +105,17 @@ public class GameSession {
     /** Initializes creation and update timestamps before the entity is first persisted. */
     @PrePersist
     private void prePersist() {
-        if (id == null) {
-            id = UUID.randomUUID();
-        }
         LocalDateTime now = LocalDateTime.now();
-        this.createdAt = now;
+
+        if (this.id == null) {
+            this.id = UUID.randomUUID();
+        }
+        if (this.status == null) {
+            this.status = GameStatus.NOT_STARTED;
+        }
+        if (this.createdAt == null) {
+            this.createdAt = now;
+        }
         this.updatedAt = now;
     }
 
@@ -95,5 +123,17 @@ public class GameSession {
     @PreUpdate
     private void preUpdate() {
         this.updatedAt = LocalDateTime.now();
+    }
+
+    /**
+     * Sets the user and keeps the bidirectional relation in sync.
+     *
+     * @param user owner of the session
+     */
+    public void setUser(User user) {
+        this.user = user;
+        if (user != null && user.getActiveGameSession() != this) {
+            user.setActiveGameSession(this);
+        }
     }
 }

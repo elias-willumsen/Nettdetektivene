@@ -1,9 +1,12 @@
 package edu.ntnu.idi.idatt.idatt2106_2026_09.model.game;
 
+import edu.ntnu.idi.idatt.idatt2106_2026_09.validation.ValidationConstants;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -11,8 +14,6 @@ import java.util.UUID;
 
 /**
  * Represents the progress of a single stop point in the game.
- * A stop point contains multiple tasks that must be completed
- * in order to progress further in the game.
  */
 @Entity
 @Table(name = "stop_point_progress")
@@ -21,60 +22,66 @@ import java.util.UUID;
 @NoArgsConstructor
 public class StopPointProgress {
 
-    /** The unique identifier of a stop point progress */
+    /** The unique identifier of a stop point progress. */
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
+    @JdbcTypeCode(SqlTypes.BINARY)
+    @Column(name = "stop_point_progress_id", nullable = false, updatable = false, columnDefinition = "BINARY(16)")
     private UUID id;
 
-    /** The stop progress name
-     * -- GETTER --
-     *  Returns the name of the stop point.
-     *
-     */
-    @Column(name = "point_progress_name", nullable = false, length = 50)
+    /** Order of the stop point within the game session. */
+    @Column(name = "sequence_number", nullable = false)
+    private int sequenceNumber;
+
+    /** The stop point name. */
+    @Column(name = "point_progress_name", nullable = false, length = ValidationConstants.POINT_PROGRESS_NAME_MAX)
     private String name;
 
-    /** The boolean value if a stop point is unlocked or not
-     * -- GETTER --
-     *  Returns whether the stop point is unlocked.
-     *
-     */
+    /** Whether the stop point is unlocked. */
     @Column(nullable = false)
     private boolean unlocked;
 
-    /** The boolean value if a stop point is completed or not
-     * -- GETTER --
-     *  Returns whether the stop point is completed.
-     *
-     */
+    /** Whether the stop point is completed. */
     @Column(nullable = false)
     private boolean completed;
 
+    /** Owning game session. */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "game_session_id", nullable = false)
+    private GameSession gameSession;
 
-    /** Returns the list of all tasks in the stop point
-     * -- GETTER --
-     *  Returns the tasks belonging to this stop point.
-     *
-     */
-    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
-    @JoinColumn(name = "stop_point_progress_id")
+
+    /** Tasks belonging to this stop point. */
+    @OneToMany(mappedBy = "stopPointProgress", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("taskNumber ASC")
     private List<TaskProgress> tasks = new ArrayList<>();
 
     /**
-     * Creates a stop point with a given name and initial unlock state.
+     * Creates a stop point with a given sequence number, name, and initial unlock state.
      *
+     * @param sequenceNumber order within the session
      * @param name name of the stop point
      * @param unlocked whether the stop point is initially unlocked
      */
-    public StopPointProgress(String name, boolean unlocked) {
+    public StopPointProgress(int sequenceNumber, String name, boolean unlocked) {
+        this.sequenceNumber = sequenceNumber;
         this.name = name;
         this.unlocked = unlocked;
         this.completed = false;
-        this.tasks = new ArrayList<>();
 
-        this.tasks.add(new TaskProgress(1, true));
-        this.tasks.add(new TaskProgress(2, false));
-        this.tasks.add(new TaskProgress(3, false));
+        addTask(new TaskProgress(1, true));
+        addTask(new TaskProgress(2, false));
+        addTask(new TaskProgress(3, false));
+    }
+
+    /**
+     * Adds a task and keeps the bidirectional relation in sync.
+     *
+     * @param task task to add
+     */
+    public void addTask(TaskProgress task) {
+        tasks.add(task);
+        task.setStopPointProgress(this);
     }
 
     /**

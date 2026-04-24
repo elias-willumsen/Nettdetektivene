@@ -1,88 +1,66 @@
-import { createRouter, createWebHistory } from 'vue-router'
+import { createRouter, createWebHistory, RouterView } from 'vue-router'
 
-import PageNotFoundView from '@/view/common/PageNotFoundView.vue'
-import LoginPage from '@/view/common/LoginPage.vue'
-import MainMenuMapView from '@/view/pupil/MainMenuView.vue'
-import ProfileView from '@/view/pupil/ProfileView.vue'
-import MedalView from '@/view/pupil/MedalView.vue'
-import InstructionView from '@/view/pupil/InstructionView.vue'
-import HelpPageView from '@/view/pupil/HelpPageView.vue'
-import NoteBookView from '@/view/pupil/NotebookView.vue'
-import MysteryOfTheWeekView from '@/view/pupil/MysteryOfTheWeekView.vue'
-import LeaderboardView from '@/view/pupil/LeaderboardView.vue'
-import GameMapView from '@/view/pupil/GameMapView.vue'
-import MakeAvatarView from '@/view/pupil/MakeAvatarView.vue'
+import PageNotFoundPage from '@/views/common/PageNotFoundPage.vue'
+import LoginPage from '@/views/common/LoginPage.vue'
+import PupilLayoutPage from '@/layouts/PupilLayoutPage.vue'
+import MainMenuPage from '@/views/pupil/MainMenuPage.vue'
+import ProfilePage from '@/views/pupil/ProfilePage.vue'
+import MedalPage from '@/views/pupil/MedalPage.vue'
+import InstructionPage from '@/views/pupil/InstructionPage.vue'
+import HelpPage from '@/views/pupil/HelpPage.vue'
+import NotebookPage from '@/views/pupil/NotebookPage.vue'
+import MysteryOfTheWeekPage from '@/views/pupil/MysteryOfTheWeekPage.vue'
+import LeaderboardPage from '@/views/pupil/LeaderboardPage.vue'
+import GameMapPage from '@/views/pupil/GameMapPage.vue'
+import MakeAvatarPage from '@/views/pupil/MakeAvatarPage.vue'
+import DashboardPage from '@/views/teacher/DashboardPage.vue'
+
+type SystemRole = 'PUPIL' | 'TEACHER'
 
 const routes = [
   {
     path: '/',
-    component: LoginPage,
+    component: RouterView,
+    children: [
+      { path: '', redirect: { name: 'login' } },
+      { path: 'login', name: 'login', component: LoginPage },
+    ],
+  },
+  {
+    path: '/pupil',
+    component: PupilLayoutPage,
     meta: {
-      requiresAuth: true,
-    }
+      allowedRoles: ['PUPIL', 'TEACHER'],
+    },
+    children: [
+      { path: '', redirect: { name: 'menu' } },
+      { path: 'menu', name: 'menu', component: MainMenuPage },
+      { path: 'profile', name: 'profile', component: ProfilePage },
+      { path: 'medal', name: 'medal', component: MedalPage },
+      { path: 'instruction', name: 'instruction', component: InstructionPage },
+      { path: 'help', name: 'help', component: HelpPage },
+      { path: 'note', name: 'note', component: NotebookPage },
+      { path: 'mystery', name: 'mystery', component: MysteryOfTheWeekPage },
+      { path: 'leaderboard', name: 'leaderboard', component: LeaderboardPage },
+      { path: 'game-map', name: 'gameMap', component: GameMapPage },
+      { path: 'avatar', name: 'avatar', component: MakeAvatarPage },
+    ],
+  },
+  {
+    path: '/teacher',
+    component: RouterView,
+    meta: {
+      allowedRoles: ['TEACHER'],
+    },
+    children: [
+      { path: '', redirect: { name: 'dashboard' } },
+      { path: 'dashboard', name: 'dashboard', component: DashboardPage },
+    ],
   },
   {
     path: '/:catchAll(.*)',
     name: 'NotFound',
-    component: PageNotFoundView,
-  },
-  {
-    path: '/login',
-    name: 'login',
-    component: LoginPage,
-    meta: {
-      requiresAuth: false,
-    }
-  },
-  {
-    path: '/pupilMenu',
-    name: 'pupilMenu',
-    component: MainMenuMapView,
-  },
-  {
-    path: '/pupilProfile',
-    name: 'pupilProfile',
-    component: ProfileView,
-  },
-  {
-    path: '/pupilMedal',
-    name: 'pupilMedal',
-    component: MedalView,
-  },
-  {
-    path: '/pupilInstruction',
-    name: 'pupilInstruction',
-    component: InstructionView,
-  },
-  {
-    path: '/pupilHelp',
-    name: 'pupilHelp',
-    component: HelpPageView,
-  },
-  {
-    path: '/pupilNote',
-    name: 'pupilNote',
-    component: NoteBookView,
-  },
-  {
-    path: '/pupilMystery',
-    name: 'pupilMystery',
-    component: MysteryOfTheWeekView,
-  },
-  {
-    path: '/pupilLeaderboard',
-    name: 'pupilLeaderboard',
-    component: LeaderboardView,
-  },
-  {
-    path: '/pupilGameMap',
-    name: 'pupilGameMap',
-    component: GameMapView,
-  },
-  {
-    path: '/pupilAvatar',
-    name: 'pupilAvatar',
-    component: MakeAvatarView,
+    component: PageNotFoundPage,
   },
 ]
 
@@ -91,14 +69,28 @@ const router = createRouter({
   routes,
 })
 
-/** Auth */
+// Enforce authentication for protected route groups.
 router.beforeEach((to) => {
-  const loginToken = !!localStorage.getItem('token')
-  if(to.meta.requiresAuth && !loginToken) {
-    return { path: '/login'}
+  const allowedRoles = to.meta.allowedRoles as SystemRole[] | undefined
+  if (!allowedRoles || allowedRoles.length === 0) {
+    return true
   }
 
-  return true
+  const loginToken = !!localStorage.getItem('token')
+  if (!loginToken) {
+    return { path: '/login' }
+  }
+
+  const role = localStorage.getItem('role') as SystemRole | null
+  if (role && allowedRoles.includes(role)) {
+    return true
+  }
+
+  if (role === 'TEACHER') {
+    return { path: '/teacher/dashboard' }
+  }
+
+  return { path: '/pupil/menu' }
 })
 
 export default router

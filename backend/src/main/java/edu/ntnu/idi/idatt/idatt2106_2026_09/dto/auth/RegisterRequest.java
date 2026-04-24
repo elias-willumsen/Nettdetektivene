@@ -2,6 +2,7 @@ package edu.ntnu.idi.idatt.idatt2106_2026_09.dto.auth;
 
 import edu.ntnu.idi.idatt.idatt2106_2026_09.model.enums.SystemRole;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.validation.PasswordPolicy;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.validation.ValidationConstants;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
@@ -19,7 +20,7 @@ import jakarta.validation.constraints.Size;
  */
 public record RegisterRequest(
         @NotBlank
-        @Size(max = 31)
+        @Size(max = ValidationConstants.USERNAME_MAX)
         String username,
 
         @NotBlank
@@ -27,11 +28,11 @@ public record RegisterRequest(
         String password,
 
         @NotBlank
-        @Size(max = 130)
+        @Size(max = ValidationConstants.GEN_NAME_MAX)
         String firstName,
 
         @NotBlank
-        @Size(max = 130)
+        @Size(max = ValidationConstants.GEN_NAME_MAX)
         String lastName,
 
         @NotNull
