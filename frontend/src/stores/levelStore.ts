@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia';
 
-interface Article {
+export interface Article {
   articleId: number;
   title: string;
   text: string;
@@ -9,24 +9,24 @@ interface Article {
   source?: string;
 }
 
-interface EmailContent {
+export interface EmailContent {
   sender: string;
   title: string;
   text: string;
   link: string;
 }
 
-interface SuspiciousItem {
-  field: string;
-  reason: string;
+export interface AnswerOption {
+  text: string;
+  isCorrect: boolean;
 }
 
-interface LevelData {
+export interface LevelData {
   level: number;
   taskType: string;
   explanation: string;
   content: Article[] | EmailContent;
-  suspiciousItems?: SuspiciousItem[];
+  options?: AnswerOption[]; // Brukes i Email og Quiz
 }
 
 export const useLevelStore = defineStore('levelStore', {
@@ -48,12 +48,10 @@ export const useLevelStore = defineStore('levelStore', {
           throw new Error(`Server svarte med status: ${response.status}`);
         }
 
-        const data = await response.json();
+        const data = (await response.json()) as LevelData;
         this.currentLevel = data;
-        console.log("Data hentet suksessfullt:", data);
-
       } catch (err) {
-        this.error = "Kunne ikke hente oppgaven.";
+        this.error = "Kunne ikke hente oppgaven fra serveren.";
         console.error("Fetch feil:", err);
       } finally {
         this.isLoading = false;

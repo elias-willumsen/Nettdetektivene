@@ -1,286 +1,113 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import MainLayout from '@/layouts/PupilLayoutPage.vue'
 import TaskResultPopup from '@/components/game/TaskResultPopup.vue'
 import GameHeader from '@/components/game/GameHeader.vue'
-import { gameApi } from '@/api/services'
+import { useLevelStore, type EmailContent, type AnswerOption } from "@/stores/levelStore"
 
 const router = useRouter()
+const levelStore = useLevelStore()
 
-// temp mock mode
-// set this to false when backend works so we can actually use the api
-const useMockMode = true
+const LOCATION_ID = 1; // Postkontoret
+const TOTAL_LEVELS = 3;
 
-interface AnswerOption {
-  text: string
-  correct: boolean
-  feedbackKey?: string
-}
+const currentLevelNumber = ref(1);
+const selectedOptionIndex = ref<number | null>(null);
+const hasSubmitted = ref(false);
+const isCorrect = ref<boolean | null>(null);
 
-interface EmailTask {
-  taskNumber: number
-  sender: string
-  subject: string
-  body: string[]
-  question: string
-  options: AnswerOption[]
-}
-
-const tasks: EmailTask[] = [
-  {
-    taskNumber: 1,
-    sender: 'giveaway@mrbeast-prize.net',
-    subject: 'MRBEAST GAVEAWAY! Du vant 10 000 kr!!!',
-    body: [
-      'Hei!',
-      'Gratulerer! Du er valgt som vinner av 10 000 kr i vår MrBeast giveaway.',
-      'For å få premien må du trykke på lenken under og fylle inn navn, adresse og telefonnummer i dag.',
-      'https://mrbeast-prize.net/claim-now',
-      'Skynd deg! Tilbudet utløper om 1 time!'
-    ],
-    question: 'Hva er det tryggeste valget?',
-    options: [
-      { text: 'Trykke på lenken for å hente premien', correct: false, feedbackKey: 'CLICKED_SUSPICIOUS_LINK' },
-      { text: 'Vise e-posten til en voksen før jeg gjør noe', correct: true },
-      { text: 'Sende navn og adresse for å få premien', correct: false, feedbackKey: 'SHARED_PERSONAL_INFORMATION' }
-    ]
-  },
-  {
-    taskNumber: 2,
-    sender: 'biblioteket@trondheim.kommune.no',
-    subject: 'Påminnelse: Husk å levere boken din',
-    body: [
-      'Hei!',
-      'Dette er en vennlig påminnelse om at boken du lånte på biblioteket må leveres innen fredag.',
-      'Hvis du allerede har levert boken, kan du se bort fra denne meldingen.',
-      'Med vennlig hilsen',
-      'Trondheim folkebibliotek'
-    ],
-    question: 'Hvordan virker denne e-posten?',
-    options: [
-      { text: 'Denne virker trygg og vanlig', correct: true },
-      { text: 'Denne er farlig fordi alle e-poster er mistenkelige', correct: false, feedbackKey: 'TRUSTED_REAL_EMAIL_IS_FAKE' },
-      { text: 'Jeg burde sende passordet mitt tilbake', correct: false, feedbackKey: 'REPLIED_WITH_PASSWORD' }
-    ]
-  },
-  {
-    taskNumber: 3,
-    sender: 'bestemor.kari.hansen@outlook-help.com',
-    subject: 'Hei vennen, kan du hjelpe meg fort?',
-    body: [
-      'Hei kjære deg.',
-      'Det er bestemor. Jeg har fått ny e-post og ny telefon, så jeg får ikke logget inn på tingene mine.',
-      'Kan du sende meg telefonnummeret ditt og koden du får på mobilen hvis jeg prøver å logge inn?',
-      'Jeg trenger hjelp med en gang, så ikke si det til noen ennå.',
-      'Klem, bestemor'
-    ],
-    question: 'Hva bør du gjøre nå?',
-    options: [
-      { text: 'Svare med en gang, siden det er bestemor', correct: false, feedbackKey: 'TRUSTED_FAKE_SENDER' },
-      { text: 'Ringe bestemor eller spørre en voksen først', correct: true },
-      { text: 'Sende koden hvis hun spør om den', correct: false, feedbackKey: 'SHARED_SECURITY_CODE' }
-    ]
+const emailContent = computed(() => {
+  if (levelStore.currentLevel?.taskType === 'EMAIL_DETECTOR') {
+    return levelStore.currentLevel.content as EmailContent;
   }
-]
+  return null;
+});
 
-const sessionId = ref<string | null>(null)
-const currentTaskIndex = ref(0)
-const selectedOptionIndex = ref<number | null>(null)
-const hasSubmitted = ref(false)
-const isSubmitting = ref(false)
-const backendExplanation = ref('')
-const backendSuccess = ref<boolean | null>(null)
-const stopPointCompleted = ref(false)
-const errorMessage = ref('')
-
-const task = computed(() => {
-  const t = tasks[currentTaskIndex.value]
-  return t || tasks[0]
-})
-
-const isLastTask = computed(() => currentTaskIndex.value === tasks.length - 1)
-
-const selectedOption = computed(() => {
-  const currentTask = task.value
-  if (selectedOptionIndex.value !== null && currentTask) {
-    return currentTask.options[selectedOptionIndex.value] || null
-  }
-  return null
-})
-
-const popupTitle = computed(() => {
-  if (!hasSubmitted.value) return ''
-  return backendSuccess.value ? 'Fantastisk!' : 'Ikke helt riktig'
-})
-
-const fallbackFeedbackText = computed(() => {
-  const currentTask = task.value
-  const option = selectedOption.value
-  if (!option || !currentTask) return ''
-
-  if (option.correct) {
-    if (currentTask.taskNumber === 2) {
-      return 'Bra jobbet! Ikke alle e-poster er falske. Denne ser vanlig og trygg ut, og ber ikke om passord eller hemmelig informasjon.'
-    }
-    return 'Bra jobbet! Det tryggeste er å stoppe opp og sjekke med en voksen eller kontakte personen på en annen måte først.'
-  }
-
-  switch (option.feedbackKey) {
-    case 'CLICKED_SUSPICIOUS_LINK':
-      return 'Det er ikke trygt å klikke på mistenkelige lenker. Mange prøver å lure deg med premier eller hastverk.'
-    case 'REPLIED_WITH_PASSWORD':
-      return 'Du skal aldri sende passordet ditt på e-post. Passord er hemmelige og skal ikke deles.'
-    case 'SHARED_PERSONAL_INFORMATION':
-      return 'Du skal være forsiktig med å dele navn, adresse og annen personlig informasjon.'
-    case 'TRUSTED_FAKE_SENDER':
-      return 'Bare fordi noen sier at de er en du kjenner, betyr det ikke at det stemmer. Sjekk på en annen måte først.'
-    case 'SHARED_SECURITY_CODE':
-      return 'Koder du får på mobilen skal aldri deles med andre.'
-    case 'TRUSTED_REAL_EMAIL_IS_FAKE':
-      return 'Ikke alle e-poster er farlige. Noen er helt vanlige og trygge.'
-    default:
-      return 'Prøv igjen og tenk over hva som er tryggest å gjøre.'
-  }
-})
-
-const popupText = computed(() => backendExplanation.value || fallbackFeedbackText.value)
-
-const popupSubText = computed(() => {
-  const currentTask = task.value
-  if (!hasSubmitted.value || !currentTask) return ''
-  return backendSuccess.value
-      ? `Du klarte oppgave ${currentTask.taskNumber} av ${tasks.length}`
-      : 'Vi trenger deg tilbake på saken, detektiv'
-})
-
-const popupMainText = computed(() => {
-  if (!backendSuccess.value) return ''
-  return 'Du avslørte svindelen som en ekte mesterdetektiv!'
-})
-
-const popupPrimaryButtonText = computed(() => {
-  if (backendSuccess.value) {
-    return isLastTask.value ? 'Tilbake til kartet' : 'Neste oppdrag →'
-  }
-  return 'Prøv på nytt'
-})
+// Henter alternativene fra JSON (levelStore)
+const emailOptions = computed(() => {
+  return (levelStore.currentLevel?.options as AnswerOption[]) || [];
+});
 
 onMounted(async () => {
-  if (useMockMode) {
-    sessionId.value = 'mock-session-id'
-    return
-  }
+  await loadCurrentLevel();
+});
 
-  try {
-    const storedSessionId = sessionStorage.getItem('gameSessionId')
-
-    if (storedSessionId) {
-      sessionId.value = storedSessionId
-      return
-    }
-
-    const res = await gameApi.startSession()
-    sessionId.value = res.data.id
-    sessionStorage.setItem('gameSessionId', res.data.id)
-  } catch (error) {
-    console.error('Could not start game session:', error)
-    errorMessage.value = 'Kunne ikke starte spillsesjonen.'
-  }
-})
+async function loadCurrentLevel() {
+  await levelStore.fetchLevel(LOCATION_ID, Number(currentLevelNumber.value));
+}
 
 function selectOption(index: number) {
-  if (hasSubmitted.value || isSubmitting.value || stopPointCompleted.value) return
-  selectedOptionIndex.value = index
+  if (hasSubmitted.value || levelStore.isLoading) return;
+  selectedOptionIndex.value = index;
 }
 
-async function submitAnswer() {
-  const currentTask = task.value
-  const selected = selectedOption.value
-  if (selectedOptionIndex.value === null || !selected || !sessionId.value || !currentTask) return
+function submitAnswer() {
+  if (selectedOptionIndex.value === null || !emailOptions.value.length) return;
 
-  isSubmitting.value = true
-  errorMessage.value = ''
-
-  try {
-    if (useMockMode) {
-      backendSuccess.value = selected.correct
-      backendExplanation.value = fallbackFeedbackText.value
-      stopPointCompleted.value = selected.correct && isLastTask.value
-      hasSubmitted.value = true
-      return
-    }
-
-    const payload = {
-      stopPointIndex: 2,
-      taskNumber: currentTask.taskNumber,
-      correct: selected.correct,
-      ...(selected.correct ? {} : { feedbackKey: selected.feedbackKey })
-    }
-
-    const res = await gameApi.submitTask(sessionId.value, payload)
-    backendSuccess.value = res.data.success
-    backendExplanation.value = res.data.explanation
-    stopPointCompleted.value = res.data.stopPointCompleted
-    hasSubmitted.value = true
-  } catch (error) {
-    console.error('Failed to submit task:', error)
-    errorMessage.value = 'Noe gikk galt da svaret skulle sendes inn.'
-  } finally {
-    isSubmitting.value = false
+  const selected = emailOptions.value[selectedOptionIndex.value];
+  if (selected) {
+    isCorrect.value = selected.isCorrect;
+    hasSubmitted.value = true;
   }
 }
 
-function resetPopupState() {
-  selectedOptionIndex.value = null
-  hasSubmitted.value = false
-  backendExplanation.value = ''
-  backendSuccess.value = null
-  errorMessage.value = ''
+async function handlePrimaryAction() {
+  if (isCorrect.value) {
+    if (currentLevelNumber.value < TOTAL_LEVELS) {
+      currentLevelNumber.value++;
+      resetState();
+      await loadCurrentLevel();
+    } else {
+      goToMap();
+    }
+  } else {
+    hasSubmitted.value = false;
+    selectedOptionIndex.value = null;
+    isCorrect.value = null;
+  }
 }
 
-function closeWrongPopupAndRetry() {
-  resetPopupState()
-}
-
-function goToNextTask() {
-  if (!backendSuccess.value || isLastTask.value) return
-  currentTaskIndex.value += 1
-  resetPopupState()
+function resetState() {
+  selectedOptionIndex.value = null;
+  hasSubmitted.value = false;
+  isCorrect.value = null;
 }
 
 function goToMap() {
   router.push('/pupil/temp-game-map');
 }
 
-function handlePrimaryAction() {
-  if (backendSuccess.value) {
-    if (isLastTask.value) {
-      goToMap()
-    } else {
-      goToNextTask()
-    }
-  } else {
-    closeWrongPopupAndRetry()
+const popupTitle = computed(() => isCorrect.value ? 'Fantastisk!' : 'Ikke helt riktig');
+
+const popupSubtitle = computed(() => {
+  if (isCorrect.value) {
+    return currentLevelNumber.value === TOTAL_LEVELS
+        ? 'Du har fullført alle oppgavene på Postkontoret!'
+        : `Du klarte oppgave ${currentLevelNumber.value} av ${TOTAL_LEVELS}`;
   }
-}
+  return 'Vi trenger deg tilbake på saken, detektiv';
+});
+
+// Bestemmer når sekundærknappen skal vises
+const secondaryBtnText = computed(() => {
+  // Vis alltid "Tilbake til kartet" som et alternativ,
+  // med mindre man har svart rett på siste oppgave (da er hovedknappen nok)
+  if (isCorrect.value && currentLevelNumber.value === TOTAL_LEVELS) return undefined;
+  return "Tilbake til kartet";
+});
 </script>
 
 <template>
   <section class="profile-page">
-    <div class="post-office-view" v-if="task">
+    <div class="post-office-view" v-if="levelStore.currentLevel && emailContent">
       <GameHeader
           title="Postkontoret"
-          :level="task.taskNumber"
-          :total-levels="tasks.length"
+          :level="currentLevelNumber"
+          :total-levels="TOTAL_LEVELS"
           desc="Les e-posten nøye og velg hva du ville gjort."
-          color="var(--color-background-option)"
+          color="#FFB74D"
           variant="post-office"
       />
-
-      <p v-if="errorMessage" class="error-text">
-        {{ errorMessage }}
-      </p>
 
       <section class="content-grid">
         <section class="phone-wrapper">
@@ -288,24 +115,16 @@ function handlePrimaryAction() {
             <div class="phone-speaker left"></div>
             <div class="phone-speaker right"></div>
             <div class="phone-camera"></div>
-            <div class="phone-notch"></div>
-            <div class="phone-home-indicator"></div>
 
             <div class="phone-screen">
               <div class="email-card">
                 <div class="email-meta">
-                  <p><span>Fra:</span> {{ task.sender }}</p>
-                  <p><span>Emne:</span> {{ task.subject }}</p>
+                  <p><span>Fra:</span> {{ emailContent.sender }}</p>
+                  <p><span>Emne:</span> {{ (levelStore.currentLevel as any).content.title || 'Viktig beskjed' }}</p>
                 </div>
-
                 <div class="email-body">
-                  <p
-                      v-for="(line, index) in task.body"
-                      :key="index"
-                      :class="{ 'link-line': line.startsWith('http') || line.startsWith('www') }"
-                  >
-                    {{ line }}
-                  </p>
+                  <p>{{ emailContent.text }}</p>
+                  <p class="link-line" v-if="emailContent.link">{{ emailContent.link }}</p>
                 </div>
               </div>
             </div>
@@ -313,18 +132,17 @@ function handlePrimaryAction() {
         </section>
 
         <section class="question-section">
-          <h2>{{ task.question }}</h2>
-
+          <h2>Hva er det tryggeste valget?</h2>
           <div class="options">
             <button
-                v-for="(option, index) in task.options"
+                v-for="(option, index) in emailOptions"
                 :key="index"
                 class="option-button"
                 :class="{
-                selected: selectedOptionIndex === index,
-                disabled: hasSubmitted || isSubmitting || stopPointCompleted
-              }"
-                :disabled="hasSubmitted || isSubmitting || stopPointCompleted"
+                  selected: selectedOptionIndex === index,
+                  disabled: hasSubmitted || levelStore.isLoading
+                }"
+                :disabled="hasSubmitted || levelStore.isLoading"
                 @click="selectOption(index)"
             >
               <span>{{ option.text }}</span>
@@ -333,30 +151,35 @@ function handlePrimaryAction() {
 
           <button
               class="submit-button"
-              :disabled="selectedOptionIndex === null || hasSubmitted || isSubmitting || stopPointCompleted"
+              :disabled="selectedOptionIndex === null || hasSubmitted || levelStore.isLoading"
               @click="submitAnswer"
           >
-            {{ isSubmitting ? 'Sender...' : 'Sjekk svar' }}
+            {{ levelStore.isLoading ? 'Henter...' : 'Sjekk svar' }}
           </button>
         </section>
       </section>
 
       <TaskResultPopup
           :visible="hasSubmitted"
-          :is-correct="backendSuccess === true"
+          :is-correct="isCorrect === true"
           :title="popupTitle"
-          :subtitle="popupSubText"
-          :main-text="popupMainText"
-          :tip-text="backendSuccess ? '' : popupText"
-          note-text="Ny kunnskap er lagt til i notatblokken din!"
-          :primary-button-text="popupPrimaryButtonText"
-          :secondary-button-text="backendSuccess && isLastTask ? undefined : 'Tilbake til kartet'"
+          :subtitle="popupSubtitle"
+          :main-text="isCorrect ? 'Du avslørte svindelen som en ekte mesterdetektiv!' : ''"
+          :tip-text="!isCorrect ? levelStore.currentLevel.explanation : ''"
+          note-text="Ny kunnskap er lagt til i notatblokken!"
+          :primary-button-text="isCorrect ? (currentLevelNumber < TOTAL_LEVELS ? 'Neste oppdrag' : 'Til kartet') : 'Prøv på nytt'"
+          :secondary-button-text="secondaryBtnText"
           @primary="handlePrimaryAction"
           @secondary="goToMap"
       />
     </div>
+
+    <div v-else-if="levelStore.isLoading" class="loading-box">
+      Laster inn e-post...
+    </div>
   </section>
 </template>
+
 
 <style scoped>
 .post-office-view {
