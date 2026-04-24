@@ -1,11 +1,12 @@
 import api from './index'
+import type { SystemRole } from '@/types/systemRole'
 
 export interface RegisterPayload {
   username: string
   password: string
   firstName: string
   lastName: string
-  role: 'PUPIL' | 'TEACHER'
+  role: SystemRole
   schools: string
 }
 
@@ -24,7 +25,7 @@ export interface LoginResponse {
   accessTokenExpiresAt: string
   refreshTokenExpiresAt: string
   username: string
-  role: 'PUPIL' | 'TEACHER'
+  role: SystemRole
 }
 
 export interface RefreshTokenPayload {
