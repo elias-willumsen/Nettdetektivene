@@ -7,6 +7,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.io.Serializable;
+import java.util.UUID;
 
 @Embeddable
 @Getter
@@ -15,8 +16,8 @@ import java.io.Serializable;
 @NoArgsConstructor
 public class CompletedStopId implements Serializable {
   @Column(name = "username")
-  private String username;
+  private UUID username;
 
-  @Column(name = "stop_id")
+  @Column(name = "stop_id", columnDefinition = "BINARY(16)")
   private String stopId;
 }
