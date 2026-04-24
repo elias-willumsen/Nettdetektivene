@@ -2,9 +2,12 @@
 import { reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { authApi } from '@/api/authService'
+import { useAuthStore } from '@/stores/auth'
+import { SystemRole } from '@/types/systemRole'
 import feideIcon from '@/assets/images/feide_icon.svg'
 
 const router = useRouter()
+const authStore = useAuthStore()
 const showAuthBox = ref(false)
 const mode = ref<'login' | 'register'>('login')
 const isSubmitting = ref(false)
@@ -44,16 +47,13 @@ async function handleContinue() {
     isSubmitting.value = true
 
     try {
-      const response = await authApi.login({ username: form.username.trim(), password: form.password })
-      const { accessToken, refreshToken, role, username } = response.data
-
-      localStorage.setItem('token', accessToken)
-      localStorage.setItem('refreshToken', refreshToken)
-      localStorage.setItem('role', role)
-      localStorage.setItem('username', username)
+      const session = await authStore.login({
+        username: form.username.trim(),
+        password: form.password,
+      })
 
       successMessage.value = ''
-      await router.push(role === 'TEACHER' ? '/teacher/dashboard' : '/pupil/menu')
+      await router.push(session.role === SystemRole.TEACHER ? '/teacher/dashboard' : '/pupil/menu')
     } catch (error) {
       errorMessage.value = (error as { message?: string }).message || 'Innlogging feilet.'
       successMessage.value = ''
@@ -78,7 +78,7 @@ async function handleContinue() {
       password: form.password,
       firstName: form.firstName.trim(),
       lastName: form.lastName.trim(),
-      role: form.role as 'PUPIL' | 'TEACHER',
+      role: form.role as SystemRole,
       schools: form.schools.trim(),
     })
 
