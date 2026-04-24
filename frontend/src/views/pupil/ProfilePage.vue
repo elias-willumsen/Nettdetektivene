@@ -55,7 +55,7 @@ function filledStars(total: number) {
             <p class="detective-name">{{ detectiveName }}</p>
           </article>
 
-          <router-link to="/pupilAvatar" class="surface-card wardrobe-card">
+          <router-link to="/pupil/avatar" class="surface-card wardrobe-card">
             <span class="wardrobe-title">Garderobe</span>
             <img :src="wardrobeIcon" alt="Garderobe" class="wardrobe-image" />
           </router-link>

@@ -72,3 +72,85 @@ button:hover {
   background: var(--color-accent-primary-strong);
   border-radius: var(--pill-radius);
 }
+
+.action-button {
+  min-width: 180px;
+  padding-inline: 1.5rem;
+  color: var(--color-white);
+}
+
+.action-button-warm {
+  background: var(--color-cta-warm);
+}
+
+.action-button-warm:hover {
+  background: var(--color-cta-warm-hover);
+}
+
+.editor-surface {
+  background: var(--color-editor-surface);
+  border-radius: var(--div-radius);
+}
+
+.editor-tab-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+}
+
+.editor-tab {
+  min-width: 0;
+  padding: 1rem 1.15rem;
+  background: transparent;
+  border-radius: 0;
+  color: var(--color-ink-strong);
+}
+
+.editor-tab.is-active {
+  background: var(--color-editor-tab-active);
+  border-radius: 1.3rem;
+}
+
+.toggle {
+  display: inline-flex;
+  padding: 0.25rem;
+  background: var(--color-editor-tab-active);
+  border-radius: var(--pill-radius);
+  gap: 0.2rem;
+}
+
+.toggle-button {
+  min-width: 90px;
+  height: 2.6rem;
+  padding-inline: 1rem;
+  background: transparent;
+  color: var(--color-ink-strong);
+  font-size: 1rem;
+  border-radius: var(--pill-radius);
+}
+
+.toggle-button.is-active {
+  background: var(--color-white);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+.color-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.35rem;
+}
+
+.color-button {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  min-height: 0;
+  padding: 0;
+  border: 3px solid var(--color-editor-border);
+  border-radius: 0;
+  background: var(--button-color);
+}
+
+.color-button.is-selected {
+  border-color: var(--color-cta-warm);
+  box-shadow: 0 0 0 2px rgba(255, 161, 28, 0.22);
+}
