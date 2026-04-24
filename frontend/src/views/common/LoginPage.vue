@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { authApi } from '@/api/services'
+import { authApi } from '@/api/authService'
 import feideIcon from '@/assets/images/feide_icon.svg'
 
 const router = useRouter()
@@ -44,7 +44,7 @@ async function handleContinue() {
     isSubmitting.value = true
 
     try {
-      const response = await authApi.login(form.username.trim(), form.password)
+      const response = await authApi.login({ username: form.username.trim(), password: form.password })
       const { accessToken, refreshToken, role, username } = response.data
 
       localStorage.setItem('token', accessToken)
