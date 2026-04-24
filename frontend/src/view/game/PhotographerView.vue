@@ -152,30 +152,30 @@ const goToMap = () => {
 }
 
 .content-wrapper {
-  max-width: 1050px;
+  max-width: 1100px;
   margin: 0 auto;
 }
 
 .cards-grid {
   display: grid;
   justify-content: center;
-  gap: 28px;
+  gap: 284x;
   padding: 0px 12px 12px;
-  align-items: start;
 }
 
 .cards-grid.two-cards {
-  grid-template-columns: repeat(2, 260px);
+  grid-template-columns: repeat(2, minmax(240px, 280px));
 }
 
 .cards-grid.three-cards {
-  grid-template-columns: repeat(3, 220px);
+  grid-template-columns: repeat(3, minmax(200px, 240px));
 }
 
 .photo-card {
   display: flex;
   flex-direction: column;
   align-items: center;
+  width: 100%;
 }
 
 .photo-image {
@@ -198,6 +198,7 @@ const goToMap = () => {
 }
 
 .option-button {
+  width: 100%;
   border: none;
   background: var(--color-surface-light);
   border-radius: 999px;
@@ -247,6 +248,12 @@ const goToMap = () => {
 }
 
 @media (max-width: 1100px) {
+  .cards-grid.three-cards {
+    grid-template-columns: repeat(2, minmax(220px, 280px));
+  }
+}
+
+@media (max-width: 850px) {
   .cards-grid.two-cards,
   .cards-grid.three-cards {
     grid-template-columns: 1fr;
@@ -255,6 +262,35 @@ const goToMap = () => {
   .photo-card {
     max-width: 360px;
     margin: 0 auto;
+  }
+}
+
+@media (max-width: 600px) {
+  .game-page {
+    padding: 8px 12px 130px;
+  }
+
+  .cards-grid {
+    gap: 20px;
+    padding: 0 0 12px;
+  }
+
+  .photo-card {
+    max-width: 300px;
+  }
+
+  .photo-image {
+    max-width: 180px;
+  }
+
+  .option-button {
+    font-size: 14px;
+    padding: 10px 12px;
+  }
+
+  .check-button {
+    width: 100%;
+    max-width: 260px;
   }
 }
 </style>

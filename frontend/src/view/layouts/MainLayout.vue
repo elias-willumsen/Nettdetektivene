@@ -41,7 +41,7 @@
 
   const props = defineProps<{
     bgImage?: string
-    variant?: 'default' | 'post-office'
+    variant?: 'default' | 'post-office' | 'photographer' | 'news-quarter'
   }>()
 
   const layoutStyle = computed(() => {
@@ -161,6 +161,20 @@
 
 .header.post-office {
   left: 20px;
+}
+
+.btn-return.news-quarter {
+  background: var(--color-submit-bg);
+  color: var(--color-bg-news);
+  border-radius: 16px;
+  margin-top: 15px;
+  padding: 12px 22px;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.btn-return.news-quarter:hover {
+  background: var(--color-text-muted);
 }
 
 @media (max-width: 880px) {
