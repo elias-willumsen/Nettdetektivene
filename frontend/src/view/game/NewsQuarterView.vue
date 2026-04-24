@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from "vue";
 import { useRouter } from "vue-router";
-import MainLayout from '@/layouts/PupilLayoutPage.vue'
 import { useLevelStore } from "@/stores/levelStore.ts";
 import GameHeader from "@/components/game/GameHeader.vue";
 import TaskResultPopup from "@/components/game/TaskResultPopup.vue";
@@ -11,40 +10,41 @@ const router = useRouter();
 
 const showPopup = ref(false);
 const isCorrect = ref(false);
-const selectedArticle = ref<number | null>(null);
+const selectedArticleIndex = ref<number | null>(null);
 
-const currentLevel = ref(1);
+const currentLevelNumber = ref(1);
 const totalLevels = 3;
+const locationId = 0;
 
 onMounted(async () => {
-  await levelStore.fetchTask(currentLevel.value);
+  await levelStore.fetchLevel(locationId, currentLevelNumber.value);
 });
 
 const handleCheckAnswer = () => {
-  if (selectedArticle.value === null) return;
+  if (selectedArticleIndex.value === null || !levelStore.currentLevel) return;
 
-  const chosen = levelStore.currentTask?.newsCollection[selectedArticle.value];
+  const articles = levelStore.currentLevel.content as any[];
+  const chosen = articles[selectedArticleIndex.value];
 
   if (chosen) {
-    isCorrect.value = chosen.real;
+    isCorrect.value = chosen.isCorrect;
     showPopup.value = true;
   }
 };
 
 const handlePrimaryAction = async () => {
   if (isCorrect.value) {
-    if (currentLevel.value < totalLevels) {
-      currentLevel.value++;
+    if (currentLevelNumber.value < totalLevels) {
+      currentLevelNumber.value++;
       showPopup.value = false;
-      selectedArticle.value = null;
+      selectedArticleIndex.value = null;
 
-      await levelStore.fetchTask(currentLevel.value);
+      await levelStore.fetchLevel(locationId, currentLevelNumber.value);
     } else {
       router.push('/pupil/temp-game-map');
     }
   } else {
     showPopup.value = false;
-    selectedArticle.value = null;
   }
 };
 
@@ -52,29 +52,33 @@ const goToMap = () => {
   router.push('/pupil/temp-game-map');
 };
 
-const chosenArticle = computed(() =>
-    selectedArticle.value !== null ? levelStore.currentTask?.newsCollection[selectedArticle.value] : null
-);
+const chosenArticle = computed(() => {
+  if (selectedArticleIndex.value !== null && levelStore.currentLevel) {
+    const articles = levelStore.currentLevel.content as any[];
+    return articles[selectedArticleIndex.value];
+  }
+  return null;
+});
 </script>
 
 <template>
   <section class="profile-page">
-    <template v-if="levelStore.currentTask">
+    <template v-if="levelStore.currentLevel && levelStore.currentLevel.taskType === 'ARTICLE_CHOICE'">
       <GameHeader
           title="Nyhetskvartalet"
-          :level="currentLevel"
+          :level="currentLevelNumber"
           :totalLevels="totalLevels"
           color="#8BEB75"
-          :desc="levelStore.currentTask.description"
+          desc="Finn den ekte nyheten blant de falske!"
       />
 
       <div class="articles-grid">
         <div
-            v-for="(article, i) in levelStore.currentTask.newsCollection"
+            v-for="(article, i) in (levelStore.currentLevel.content as any[])"
             :key="i"
             class="article-card"
-            :class="{ selected: selectedArticle === i }"
-            @click="selectedArticle = i"
+            :class="{ selected: selectedArticleIndex === i }"
+            @click="selectedArticleIndex = i"
         >
           <div class="window-controls">
             <span class="dot"></span><span class="dot"></span><span class="dot"></span>
@@ -83,7 +87,7 @@ const chosenArticle = computed(() =>
           <div class="article-content">
             <h3>{{ article.title }}</h3>
             <p>{{ article.text }}</p>
-            <p class="source">- {{ article.source }}</p>
+            <p class="source" v-if="article.source">- {{ article.source }}</p>
           </div>
         </div>
       </div>
@@ -91,7 +95,7 @@ const chosenArticle = computed(() =>
       <div class="button-box">
         <button
             class="check-button"
-            :disabled="selectedArticle === null"
+            :disabled="selectedArticleIndex === null"
             @click="handleCheckAnswer"
         >
           Sjekk svar
@@ -99,7 +103,7 @@ const chosenArticle = computed(() =>
       </div>
     </template>
 
-    <div v-else class="loading">
+    <div v-else-if="levelStore.isLoading" class="loading">
       Laster oppgave...
     </div>
 
@@ -109,9 +113,9 @@ const chosenArticle = computed(() =>
         :title="isCorrect ? 'Helt rett!' : 'Ikke helt...'"
         :subtitle="isCorrect ? 'Du avslørte den ekte nyheten!' : 'Denne nyheten var nok falsk.'"
         :main-text="isCorrect ? 'Godt jobbet, detektiv!' : ''"
-        :tip-text="!isCorrect ? chosenArticle?.explaination : ''"
+        :tip-text="!isCorrect ? levelStore.currentLevel?.explanation : ''"
         note-text="Ny kunnskap er lagt til i notatblokken!"
-        :primary-button-text="isCorrect ? (currentLevel < totalLevels ? 'Neste nivå' : 'Til kartet') : 'Prøv på nytt'"
+        :primary-button-text="isCorrect ? (currentLevelNumber < totalLevels ? 'Neste nivå' : 'Til kartet') : 'Prøv på nytt'"
         secondary-button-text="Tilbake til kartet"
         @primary="handlePrimaryAction"
         @secondary="goToMap"
@@ -163,10 +167,20 @@ const chosenArticle = computed(() =>
   background-color: #8BEB75;
   border: 2px solid #5b8e4b;
   padding: 10px 40px;
+  cursor: pointer;
+}
+.check-button:disabled {
+  background-color: #ccc;
+  cursor: not-allowed;
 }
 .button-box {
   display: flex;
   justify-content: center;
   margin-top: 20px;
+}
+.loading {
+  text-align: center;
+  margin-top: 50px;
+  font-size: 1.5rem;
 }
 </style>
