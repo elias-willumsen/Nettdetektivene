@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import MainLayout from "@/view/layouts/MainLayout.vue";
 import {
     notebookApi,
     type OfficialNoteResponse
@@ -133,7 +132,6 @@ onMounted(async () => {
 
 </script>
 <template>
-  <MainLayout>
     <div class="notebook-page">
       <div class="page-header">
         <h1>Notatblokk</h1>
@@ -236,7 +234,6 @@ onMounted(async () => {
         </aside>
       </div>
     </div>
-  </MainLayout>
 </template>
 
 <style scoped>
