@@ -17,7 +17,7 @@ const colorOptionMap: Record<ColorCategory, string[]> = {
   Hudfarge: ['#f6d347', '#d7aa4e', '#eadb9c', '#d9cdb5', '#3c3421', '#130d01'],
   Hår: ['#3d2900', '#795d25', '#d09011', '#edcc8a', '#000000'],
   Øyne: ['#29c4dc', '#1d6a28', '#2a2103', '#000000'],
-  Klær: ['#5d55d2', '#c7692f', '#5a7c48', '#343434', '#c24a66', '#85734a']
+  Klær: ['#5d55d2', '#c7692f', '#5a7c48', '#343434', '#c24a66', '#85734a'],
 }
 
 const accessoryOptions = [{ id: 'hatt' as const, label: 'Hatt', image: hatIcon }]
