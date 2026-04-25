@@ -32,7 +32,7 @@ public class PersistentAuthAuditService implements AuthAuditService {
     public void logLoginSuccess(User user) {
         recordEvent(
                 AuthAuditEventType.LOGIN_SUCCESS,
-                user,
+                user.getUsername(),
                 "User authenticated successfully"
         );
     }
@@ -45,11 +45,22 @@ public class PersistentAuthAuditService implements AuthAuditService {
     @Override
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void logLoginFailure(String username) {
-        recordEvent(
-                AuthAuditEventType.LOGIN_FAILURE,
-                null,
-                "Authentication attempt rejected"
-        );
+        AuthAuditEvent event = new AuthAuditEvent();
+        event.setEventType(AuthAuditEventType.LOGIN_FAILURE);
+        event.setDetails("Authentication attempt rejected");
+        event.setUsername(username);
+
+        try {
+            authAuditEventRepository.saveAndFlush(event);
+            logRecordedEvent(event);
+        } catch (RuntimeException exception) {
+            LOGGER.error(
+                    "Failed to persist auth audit event: type={}, username={}",
+                    event.getEventType(),
+                    event.getUsername(),
+                    exception
+            );
+        }
     }
 
     /**
@@ -62,7 +73,7 @@ public class PersistentAuthAuditService implements AuthAuditService {
     public void logTokenRefresh(User user) {
         recordEvent(
                 AuthAuditEventType.TOKEN_REFRESH,
-                user,
+                user.getUsername(),
                 "Refresh token rotated successfully"
         );
     }
@@ -77,23 +88,27 @@ public class PersistentAuthAuditService implements AuthAuditService {
     public void logLogout(User user) {
         recordEvent(
                 AuthAuditEventType.LOGOUT,
-                user,
+                user.getUsername(),
                 "Refresh token revoked during logout"
         );
     }
 
+    /**
+     * Helper method to record the event
+     *
+     * @param eventType the type of event
+     * @param username the username involved
+     * @param details details of the event
+     */
     private void recordEvent(
             AuthAuditEventType eventType,
-            User user,
+            String username,
             String details
     ) {
         AuthAuditEvent event = new AuthAuditEvent();
         event.setEventType(eventType);
         event.setDetails(details);
-
-        if (user != null) {
-            event.setUsername(user.getUsername());
-        }
+        event.setUsername(username);
 
         try {
             authAuditEventRepository.saveAndFlush(event);
@@ -108,6 +123,10 @@ public class PersistentAuthAuditService implements AuthAuditService {
         }
     }
 
+    /**
+     * Helper method to log recorded event
+     * @param event the occurred event
+     */
     private void logRecordedEvent(AuthAuditEvent event) {
         if (event.getEventType() == AuthAuditEventType.LOGIN_FAILURE) {
             LOGGER.warn(

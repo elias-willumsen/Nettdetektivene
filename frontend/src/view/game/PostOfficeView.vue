@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import MainLayout from '@/view/layouts/MainLayout.vue'
+import MainLayout from '@/layouts/PupilLayoutPage.vue'
 import TaskResultPopup from '@/components/game/TaskResultPopup.vue'
 import GameHeader from '@/components/game/GameHeader.vue'
 import { usePostOfficeStore } from '@/stores/postOfficeStore'
@@ -34,7 +34,9 @@ function closeIntroPopup() {
 }
 
 const fallbackFeedbackText = computed(() => {
-  if (!selectedOption.value) return ''
+  const currentTask = task.value
+  const option = selectedOption.value
+  if (!option || !currentTask) return ''
 
   if (selectedOption.value.correct) {
     if (task.value?.level === 2) {
@@ -43,7 +45,7 @@ const fallbackFeedbackText = computed(() => {
     return 'Bra jobbet! Det tryggeste er å stoppe opp og sjekke med en voksen eller kontakte personen på en annen måte først.'
   }
 
-  switch (selectedOption.value.feedbackKey) {
+  switch (option.feedbackKey) {
     case 'CLICKED_SUSPICIOUS_LINK':
       return 'Det er ikke trygt å klikke på mistenkelige lenker. Mange prøver å lure deg med premier eller hastverk.'
     case 'REPLIED_WITH_PASSWORD':
@@ -111,7 +113,7 @@ async function goToNextTask() {
 }
 
 function goToMap() {
-  router.push('/pupilGameMap')
+  router.push('/pupil/temp-game-map');
 }
 
 function handlePrimaryAction() {
@@ -124,15 +126,15 @@ function handlePrimaryAction() {
 </script>
 
 <template>
-  <MainLayout variant="post-office">
+  <section class="profile-page postoffice-view">
     <div class="post-office-view" v-if="task">
       <GameHeader
-        title="Postkontoret"
-        :level="task.level"
-        :totalLevels="totalLevels"
-        :desc="task.description"
-        color="var(--color-background-option)"
-        variant="post-office"
+          title="Postkontoret"
+          :level="task.level"
+          :total-levels="totalLevels"
+          :desc="task.description"
+          color="var(--color-background-option)"
+          variant="post-office"
       />
 
       <p v-if="postOfficeStore.error" class="error-text">
@@ -157,9 +159,9 @@ function handlePrimaryAction() {
 
                 <div class="email-body">
                   <p
-                    v-for="(line, index) in task.body"
-                    :key="index"
-                    :class="{ 'link-line': line.startsWith('http') || line.startsWith('www') }"
+                      v-for="(line, index) in task.body"
+                      :key="index"
+                      :class="{ 'link-line': line.startsWith('http') || line.startsWith('www') }"
                   >
                     {{ line }}
                   </p>
@@ -222,7 +224,7 @@ function handlePrimaryAction() {
         @secondary="goToMap"
       />
     </div>
-  </MainLayout>
+  </section>
 </template>
 
 <style scoped>
@@ -236,7 +238,8 @@ function handlePrimaryAction() {
   font-family: var(--font-family);
 }
 
-:deep(.content) {
+.profile-page.postoffice-view {
+  min-height: 100%;
   background: var(--color-page-bg);
 }
 

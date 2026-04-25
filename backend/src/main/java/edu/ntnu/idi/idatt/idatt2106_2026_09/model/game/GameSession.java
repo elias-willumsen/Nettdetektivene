@@ -5,6 +5,8 @@ import edu.ntnu.idi.idatt.idatt2106_2026_09.model.management.User;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -24,7 +26,8 @@ public class GameSession {
 
     /** The unique ID of the session. */
     @Id
-    @Column(name = "game_session_id", nullable = false, updatable = false)
+    @JdbcTypeCode(SqlTypes.BINARY)
+    @Column(name = "game_session_id", nullable = false, updatable = false, columnDefinition = "BINARY(16)")
     private UUID id;
 
     /** The current game status. */

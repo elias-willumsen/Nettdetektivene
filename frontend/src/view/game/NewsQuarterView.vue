@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from "vue";
 import { useRouter } from "vue-router";
-import MainLayout from "@/view/layouts/MainLayout.vue";
 import { useNewsQuarterStore } from "@/stores/NewsQuarterStore";
 import GameHeader from "@/components/game/GameHeader.vue";
 import TaskResultPopup from "@/components/game/TaskResultPopup.vue";
@@ -46,7 +45,7 @@ const handlePrimaryAction = async () => {
       selectedArticle.value = null;
       await newsQuarterStore.fetchTask(currentLevel.value);
     } else {
-      router.push('/pupilGameMap');
+      router.push('/pupil/temp-game-map');
     }
   } else {
     showPopup.value = false;
@@ -55,7 +54,7 @@ const handlePrimaryAction = async () => {
 };
 
 const goToMap = () => {
-  router.push('/pupilGameMap');
+  router.push('/pupil/temp-game-map');
 };
 
 const chosenArticle = computed(() =>
@@ -66,14 +65,15 @@ const chosenArticle = computed(() =>
 </script>
 
 <template>
-  <MainLayout>
+  <section class="profile-page newsquarter-view">
     <template v-if="newsQuarterStore.currentTask">
       <GameHeader
-          title="Nyhetskvartalet"
-          :level="currentLevel"
-          :totalLevels="totalLevels"
-          :color="newsQuarterStore.currentTask.color"
-          :desc="newsQuarterStore.currentTask.description"
+        title="Nyhetskvartalet"
+        :level="currentLevel"
+        :totalLevels="totalLevels"
+        :color="newsQuarterStore.currentTask.color"
+        :desc="newsQuarterStore.currentTask.description"
+        stepColor="#3C8F38"
       />
 
       <p v-if="newsQuarterStore.error" class="error-text">
@@ -148,41 +148,50 @@ const chosenArticle = computed(() =>
         @primary="handlePrimaryAction"
         @secondary="goToMap"
     />
-  </MainLayout>
+  </section>
 </template>
 
 <style scoped>
+.profile-page.newsquarter-view {
+  min-height: 100%;
+  background: var(--color-bg-news);
+}
+
 .articles-grid {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(280px, 350px));
   justify-content: center;
-  gap: 40px;
-  padding: 20px;
+  gap: 24px;
+  padding: 20px 16px;
 }
 .article-card {
-  background: white;
-  width: 350px;
+  background: var(--color-white);
+  width: 100%;
   min-height: 35vh;
-  border: 4px solid #99abc0;
-  border-radius: 8px;
+  border: 4px solid var(--color-card-border-blue, #99abc0);
+  border-radius: var(--radius-md, 8px);
   cursor: pointer;
-  transition: transform 0.2s;
+  transition: var(--transition-fast, 0.2s ease);
   position: relative;
+  box-sizing: border-box;
 }
 .article-card.selected {
-  border-color: #64dd17;
+  border-color: var(--color-success, #64dd17);
   transform: scale(1.02);
   box-shadow: 0 0 15px rgba(100, 221, 23, 0.4);
 }
 .window-controls {
-  background: #99abc0;
-  padding: 5px;
+  background: var(--color-card-border-blue, #99abc0);
+  padding: 6px 8px;
   display: flex;
   gap: 5px;
+  border-top-left-radius: calc(var(--radius-md, 8px) - 2px);
+  border-top-right-radius: calc(var(--radius-md, 8px) - 2px);
 }
 .dot {
   width: 8px;
   height: 8px;
-  background: white;
+  background: var(--color-white);
   border-radius: 50%;
 }
 .article-content {
@@ -190,11 +199,29 @@ const chosenArticle = computed(() =>
   display: flex;
   flex-direction: column;
   height: 100%;
+  box-sizing: border-box;
+}
+.article-content h3 {
+  margin: 0 0 12px;
+  font-size: 1.2rem;
+}
+.article-content p {
+  margin: 0 0 12px;
+  line-height: 1.45;
+}
+.source {
+  margin-top: auto;
+  font-weight: 600;
 }
 .check-button {
-  background-color: #8BEB75;
-  border: 2px solid #5b8e4b;
+  background-color: var(--color-news-quarter);
+  border: 2px solid var(--color-news-hover);
+  color: var(--color-bg-news);
+  border-radius: var(--radius-md, 14px);
   padding: 10px 40px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition-fast, 0.2s ease);
 }
 .check-button:disabled {
   opacity: 0.55;
@@ -204,6 +231,58 @@ const chosenArticle = computed(() =>
   display: flex;
   justify-content: center;
   margin-top: 20px;
+  padding-bottom: 8px;
+}
+.check-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.loading {
+  text-align: center;
+  margin-top: 40px;
+  font-size: 1rem;
+}
+.game-page {
+  min-height: 100vh;
+  padding: 8px 16px 150px;
+  box-sizing: border-box;
+}
+.content-wrapper {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+@media (max-width: 900px) {
+  .articles-grid {
+    grid-template-columns: minmax(280px, 520px);
+    gap: 20px;
+  }
+
+  .article-card {
+    min-height: auto;
+  }
+}
+@media (max-width: 600px) {
+  .articles-grid {
+    padding: 16px 8px;
+    grid-template-columns: 1fr;
+  }
+
+  .article-content {
+    padding: 16px;
+  }
+
+  .article-content h3 {
+    font-size: 1.05rem;
+  }
+
+  .article-content p {
+    font-size: 0.95rem;
+  }
+
+  .check-button {
+    width: 100%;
+    max-width: 260px;
+  }
 }
 .intro-popup-overlay {
   position: fixed;
