@@ -1,71 +1,79 @@
 <script setup lang="ts">
-import { ref, computed } from "vue";
+import { ref, computed, onMounted } from "vue";
 import { useRouter } from "vue-router";
 import MainLayout from "@/view/layouts/MainLayout.vue";
 import GameHeader from "@/components/game/GameHeader.vue";
 import TaskResultPopup from "@/components/game/TaskResultPopup.vue";
-import { photographerTasks} from '@/stores/photographerTasks'
+import { usePhotographerStore } from '@/stores/photographerStore'
 
-const router = useRouter()
+const router = useRouter();
+const photographerStore = usePhotographerStore();
 
-const showPopup = ref(false)
-const isCorrect = ref(false)
-const selectedAnswers = ref<Record<string, string>>({})
+const showPopup = ref(false);
+const showIntroPopup = ref(true);
+const isCorrect = ref(false);
+const selectedAnswers = ref<Record<string, string>>({});
 
-const currentLevel = ref(1)
-const totalLevels = 3
+const currentLevel = ref(1);
+const totalLevels = 3;
 
-const currentTask = computed(() =>
-  photographerTasks.find((task) => task.level === currentLevel.value)
-)
+const currentTask = computed(() => photographerStore.currentTask);
+
+const allAnswersSelected = computed(() => {
+  if (!currentTask.value) return false;
+
+  return currentTask.value.cards.every(
+    (card) => !!selectedAnswers.value[card.id]
+  );
+});
+
+onMounted(async () => {
+    await photographerStore.fetchIntroNote();
+    await photographerStore.fetchTask(currentLevel.value);
+    showIntroPopup.value = true;
+});
+
+const closeIntroPopup = () => {
+  showIntroPopup.value = false;
+};
 
 const handleSelectOption = (cardId: string, option: string) => {
-  selectedAnswers.value[cardId] = option
-}
+  selectedAnswers.value[cardId] = option;
+};
 
 const isSelected = (cardId: string, option: string) => {
-  return selectedAnswers.value[cardId] === option
-}
+  return selectedAnswers.value[cardId] === option;
+};
 
 const handleCheckAnswer = () => {
-  if (!currentTask.value) return
-
-  const allAnswered = currentTask.value.cards.every(
-    (card) => selectedAnswers.value[card.id]
-  )
-
-  if (!allAnswered) {
-    isCorrect.value = false
-    showPopup.value = true
-    return
-  }
+  if (!currentTask.value || !allAnswersSelected.value) return;
 
   const allCorrect = currentTask.value.cards.every(
     (card) => selectedAnswers.value[card.id] === card.correctOption
-  )
+  );
 
-  isCorrect.value = allCorrect
-  showPopup.value = true
-}
+  isCorrect.value = allCorrect;
+  showPopup.value = true;
+};
 
-const handlePrimaryAction = () => {
+const handlePrimaryAction = async () => {
   if (isCorrect.value) {
     if (currentLevel.value < totalLevels) {
-      currentLevel.value++
-      showPopup.value = false
-      selectedAnswers.value = {}
+      currentLevel.value++;
+      showPopup.value = false;
+      selectedAnswers.value = {};
+      await photographerStore.fetchTask(currentLevel.value);
     } else {
-      router.push('/pupilGameMap')
+      router.push('/pupilGameMap');
     }
   } else {
-    showPopup.value = false
+    showPopup.value = false;
   }
-}
+};
 
 const goToMap = () => {
-  router.push('/pupilGameMap')
-}
-
+  router.push('/pupilGameMap');
+};
 </script>
 
 <template>
@@ -115,7 +123,10 @@ const goToMap = () => {
           </div>
 
           <div class="button-box">
-            <button class="check-button" @click="handleCheckAnswer">
+            <button class="check-button" 
+            :disabled="!allAnswersSelected"
+            @click="handleCheckAnswer"
+            >
               Sjekk svar
             </button>
           </div>
@@ -126,16 +137,27 @@ const goToMap = () => {
         </div>
       </div>
 
+      <div v-if="showIntroPopup && photographerStore.introNote" class="intro-popup-overlay">
+         <div class="intro-popup-card">
+           <h2 class="intro-popup-title">{{ photographerStore.introNote.title }}</h2>
+           <p class="intro-popup-text">{{ photographerStore.introNote.text }}</p>
+           
+           <button class="intro-popup-button" @click="closeIntroPopup">
+             Start oppdrag
+           </button>
+         </div>
+      </div>
+
       <TaskResultPopup
         :visible="showPopup"
         :is-correct="isCorrect"
-        :title="isCorrect ? currentTask?.successTitle ?? 'Helt rett!' : currentTask?.errorTitle ?? 'Ikke helt...'"
-        :subtitle="isCorrect ? currentTask?.successSubtitle ?? '' : currentTask?.errorSubtitle ?? 'Du må velge ett alternativ under hvert bilde.'"
+        :title="isCorrect ? currentTask?.successTitle ?? '' : currentTask?.errorTitle ?? ''"
+        :subtitle="isCorrect ? currentTask?.successSubtitle ?? '' : currentTask?.errorSubtitle ?? ''"
         :main-text="isCorrect ? currentTask?.successMainText ?? '' : ''"
-        :tip-text="!isCorrect ? currentTask?.errorTipText ?? 'Prøv igjen.' : ''"
+        :tip-text="!isCorrect ? currentTask?.errorTipText ?? '' : ''"
         :note-text="currentTask?.noteText ?? ''"
         :primary-button-text="isCorrect ? (currentLevel < totalLevels ? 'Neste nivå' : 'Til kartet') : 'Prøv på nytt'"
-        secondary-button-text="Tilbake til kartet"
+        :secondary-button-text="isCorrect && currentLevel === totalLevels ? undefined : 'Tilbake til kartet'"
         @primary="handlePrimaryAction"
         @secondary="goToMap"
       />
@@ -237,6 +259,11 @@ const goToMap = () => {
   transition: 0.2s;
 }
 
+.check-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
 .check-button:hover {
   background-color: var(--color-primary-blue-hover);
 }
@@ -244,6 +271,49 @@ const goToMap = () => {
 .loading {
   text-align: center;
   margin-top: 40px;
+}
+
+.intro-popup-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9998;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+.intro-popup-card {
+  background: white;
+  border: 4px solid var(--color-primary-blue);
+  border-radius: 24px;
+  padding: 28px 24px;
+  width: min(700px, 100%);
+  text-align: center;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+}
+
+.intro-popup-title {
+  margin: 0 0 16px;
+  font-size: 2rem;
+}
+
+.intro-popup-text {
+  margin: 0 0 24px;
+  font-size: 1.1rem;
+  line-height: 1.6;
+}
+
+.intro-popup-button {
+  background: var(--color-primary-blue);
+  border: 2px solid var(--color-primary-blue-dark);
+  color: white;
+  border-radius: 14px;
+  padding: 12px 24px;
+  font-weight: 700;
+  cursor: pointer;
 }
 
 @media (max-width: 1100px) {
