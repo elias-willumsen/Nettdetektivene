@@ -8,13 +8,14 @@
         {
           "level": 1,
           "taskType": "ARTICLE_CHOICE",
-          "description": "Klikk-agn (clickbait) prøver å lure deg. Finn artikkelen som er en ekte nyhet.",
+          "description": "Clickbait prøver å lure deg. Finn artikkelen som er en ekte nyhet.",
           "explanation": "Artikkel A er typisk 'clickbait'. Den bruker store bokstaver og lover deg noe utrolig for å lure deg til å klikke. Ekte nyheter (B) forteller deg hva saken handler om allerede i overskriften.",
           "content": [
             {
               "articleId": 1,
-              "title": "HELT UTROLIG! Forskere har funnet en snakkende katt i Oslo – Du vil ikke tro hva den sa!",
+              "title": "Helt utrolig! Forskere har funnet en snakkende katt i Oslo. Du vil ikke tro hva den sa!",
               "text": "Alle er i sjokk etter dette funnet. Klikk her for å se videoen før den blir slettet! Dette er det skumleste du ser i dag!",
+              "source": "The Onion",
               "isCorrect": false
             },
             {
@@ -41,8 +42,9 @@
             },
             {
               "articleId": 2,
-              "title": "GRATIS iPAD TIL ALLE! Staten bestemmer at skolen nå bare skal være gaming!",
+              "title": "Gratis iPad til alle! Staten bestemmer at skolen nå bare skal være gaming",
               "text": "Kunnskapsministeren sier at bøker er kjedelige. Fra i morgen får alle elever hver sin iPad og kan spille Roblox hele dagen. Skriv inn passordet ditt her!",
+              "source": "mineSaker.no",
               "isCorrect": false
             }
           ]
@@ -63,7 +65,6 @@
               "articleId": 2,
               "title": "Matbutikk kaller tilbake et parti bananer etter funn av fruktfluer",
               "text": "En lokal butikk har fjernet en spesifikk levering med bananer fra hyllene. Selv om det ikke er farlig å spise, var ikke kvaliteten god nok.",
-              "source": "Faktisk.no",
               "isCorrect": true
             }
           ]
@@ -91,8 +92,9 @@
             { "field": "text", "reason": "Dårlig språk (fåå) og falskt tidspress" }
           ],
           "options": [
-            { "text": "Trykke på lenken for å få hente gevinsten min", "isCorrect": false },
-            { "text": "Slette eposten uten å klikke på noe", "isCorrect": true }
+            { "text": "Trykke på lenken for å hente gevinsten min", "isCorrect": false },
+            { "text": "Slette e-posten uten å klikke på noe", "isCorrect": true },
+            { "text": "Sende e-posten videre til en venn for å se om de også vant", "isCorrect": false }
           ]
         },
         {
@@ -112,7 +114,8 @@
           ],
           "options": [
             { "text": "Trykke på lenken og endre passord raskt", "isCorrect": false },
-            { "text": "Gå inn på roblox.com selv for å sjekke", "isCorrect": true }
+            { "text": "Gå inn på roblox.com selv for å sjekke", "isCorrect": true },
+            { "text": "Svare på e-posten og spørre hvem som har logget inn", "isCorrect": false }
           ]
         },
         {
@@ -132,7 +135,8 @@
           ],
           "options": [
             { "text": "Svare på undersøkelsen siden rektor spør", "isCorrect": false },
-            { "text": "Vise eposten til en voksen eller læreren min", "isCorrect": true }
+            { "text": "Bare svare på det jeg har lyst til å fortelle", "isCorrect": false },
+            { "text": "Vise e-posten til en voksen eller læreren min", "isCorrect": true }
           ]
         }
       ]
