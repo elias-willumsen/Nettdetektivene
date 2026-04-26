@@ -133,17 +133,88 @@
         {
           "level": 1,
           "taskType": "IMAGE_AUTH",
+          "description": "Analyser bildene og finn det KI-genererte bildet og det ekte bildet.",
+          "explanation": "KI-bilder har ofte små detaljer som ser unaturlige ut, spesielt i ansikter og bakgrunner.",
           "content": [
-            { "img": "hund.jpg", "label": "En vanlig hund", "isAi": false, "reason": "Bildet ser naturlig ut." },
-            { "img": "katt_5ben.jpg", "label": "Katt med 5 ben", "isAi": true, "reason": "Katten har feil antall bein." }
+            {
+              "id": "card1",
+              "img": "step1-ai.png",
+              "options": [
+                { "text": "KI fordi ansiktet ser unaturlig ut", "isCorrect": true },
+                { "text": "Ekte fordi bakgrunnen ser normal ut", "isCorrect": false },
+                { "text": "KI fordi bildet ser kunstig ut", "isCorrect": false }
+              ]
+            },
+            {
+              "id": "card2",
+              "img": "step1-real.png",
+              "options": [
+                { "text": "Ekte fordi ansiktet ser naturlig ut", "isCorrect": true },
+                { "text": "Ekte fordi lyset er sterkt", "isCorrect": false },
+                { "text": "KI fordi fargene er klare", "isCorrect": false }
+              ]
+            }
           ]
         },
         {
           "level": 2,
           "taskType": "IMAGE_AUTH",
+          "description": "Finn det manipulerte bildet og det ekte bildet. Velg riktige begrunnelser.",
+          "explanation": "Et manipulert bilde kan være ekte i bunnen, men noen deler er lagt til eller endret i ettertid.",
           "content": [
-            { "img": "fotball_fingre.jpg", "label": "Spiller med pokal", "isAi": true, "reason": "Fingrene ser ut som de smelter sammen." },
-            { "img": "statsminister_enhjorning.jpg", "label": "Statsminister på enhjørning", "isAi": true, "reason": "Ekte elementer satt sammen på en umulig måte." }
+            {
+              "id": "card1",
+              "img": "step2-manipulated.png",
+              "options": [
+                { "text": "Manipulert fordi noe virker lagt til", "isCorrect": true },
+                { "text": "Ekte fordi alt ser vanlig ut", "isCorrect": false },
+                { "text": "KI fordi hele bildet ser tegnet ut", "isCorrect": false }
+              ]
+            },
+            {
+              "id": "card2",
+              "img": "step2-real.png",
+              "options": [
+                { "text": "Ekte fordi bildet ser naturlig ut", "isCorrect": true },
+                { "text": "Manipulert fordi bakgrunnen er lys", "isCorrect": false },
+                { "text": "KI fordi bildet er tydelig", "isCorrect": false }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "taskType": "IMAGE_AUTH",
+          "description": "Vurder om bildene er ekte, KI-genererte eller manipulerte.",
+          "explanation": "Sjekk alltid detaljer som lysseting, skygger og unaturlige overganger mellom objekter.",
+          "content": [
+            {
+              "id": "card1",
+              "img": "step3-ai.png",
+              "options": [
+                { "text": "KI-generert (unaturlige detaljer)", "isCorrect": true },
+                { "text": "Ekte (skarpt bilde)", "isCorrect": false },
+                { "text": "Manipulert (kun endret bakgrunn)", "isCorrect": false }
+              ]
+            },
+            {
+              "id": "card2",
+              "img": "step3-manipulated.png",
+              "options": [
+                { "text": "Manipulert (noe er endret)", "isCorrect": true },
+                { "text": "Ekte (skarpt bilde)", "isCorrect": false },
+                { "text": "KI-generert (fargerikt)", "isCorrect": false }
+              ]
+            },
+            {
+              "id": "card3",
+              "img": "step3-real.png",
+              "options": [
+                { "text": "Ekte (ser naturlig ut)", "isCorrect": true },
+                { "text": "KI-generert (pent bilde)", "isCorrect": false },
+                { "text": "Manipulert (sterkt lys)", "isCorrect": false }
+              ]
+            }
           ]
         }
       ]

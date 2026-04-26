@@ -1,5 +1,16 @@
 import { defineStore } from 'pinia';
 
+export interface AnswerOption {
+  text: string;
+  isCorrect: boolean;
+}
+
+export interface ImageAuthCard {
+  id: string;
+  img: string;
+  options: AnswerOption[];
+}
+
 export interface Article {
   articleId: number;
   title: string;
@@ -16,18 +27,17 @@ export interface EmailContent {
   link: string;
 }
 
-export interface AnswerOption {
-  text: string;
-  isCorrect: boolean;
-}
+export type LevelContent = Article[] | EmailContent | ImageAuthCard[];
 
 export interface LevelData {
   level: number;
   taskType: string;
+  description?: string;
   explanation: string;
-  content: Article[] | EmailContent;
-  options?: AnswerOption[]; // Brukes i Email og Quiz
+  content: LevelContent;
+  options?: AnswerOption[];
 }
+
 
 export const useLevelStore = defineStore('levelStore', {
   state: () => ({
