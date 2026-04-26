@@ -69,7 +69,7 @@ const chosenArticle = computed(() => {
           :level="currentLevelNumber"
           :totalLevels="totalLevels"
           color="#8BEB75"
-          desc="Finn den ekte nyheten blant de falske!"
+          :desc="levelStore.currentLevel.description||'Analyser artiklene'"
       />
 
       <div class="articles-grid">
@@ -85,7 +85,7 @@ const chosenArticle = computed(() => {
           </div>
 
           <div class="article-content">
-            <h3>{{ article.title }}</h3>
+            <h3 class = "article-title">{{ article.title }}</h3>
             <p>{{ article.text }}</p>
             <p class="source" v-if="article.source">- {{ article.source }}</p>
           </div>
@@ -139,6 +139,9 @@ const chosenArticle = computed(() => {
   cursor: pointer;
   transition: transform 0.2s;
   position: relative;
+}
+.article-title{
+  font-size: 1.3rem;
 }
 .article-card.selected {
   border-color: #64dd17;

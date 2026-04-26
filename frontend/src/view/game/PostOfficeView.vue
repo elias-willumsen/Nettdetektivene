@@ -8,7 +8,7 @@ import { useLevelStore, type EmailContent, type AnswerOption } from "@/stores/le
 const router = useRouter()
 const levelStore = useLevelStore()
 
-const LOCATION_ID = 1; // Postkontoret
+const LOCATION_ID = 1;
 const TOTAL_LEVELS = 3;
 
 const currentLevelNumber = ref(1);
@@ -23,7 +23,6 @@ const emailContent = computed(() => {
   return null;
 });
 
-// Henter alternativene fra JSON (levelStore)
 const emailOptions = computed(() => {
   return (levelStore.currentLevel?.options as AnswerOption[]) || [];
 });
@@ -88,10 +87,7 @@ const popupSubtitle = computed(() => {
   return 'Vi trenger deg tilbake på saken, detektiv';
 });
 
-// Bestemmer når sekundærknappen skal vises
 const secondaryBtnText = computed(() => {
-  // Vis alltid "Tilbake til kartet" som et alternativ,
-  // med mindre man har svart rett på siste oppgave (da er hovedknappen nok)
   if (isCorrect.value && currentLevelNumber.value === TOTAL_LEVELS) return undefined;
   return "Tilbake til kartet";
 });
@@ -104,7 +100,7 @@ const secondaryBtnText = computed(() => {
           title="Postkontoret"
           :level="currentLevelNumber"
           :total-levels="TOTAL_LEVELS"
-          desc="Les e-posten nøye og velg hva du ville gjort."
+          :desc="levelStore.currentLevel.description ||'Les e-posten nøye og velg hva du ville gjort.'"
           color="#FFB74D"
           variant="post-office"
       />
