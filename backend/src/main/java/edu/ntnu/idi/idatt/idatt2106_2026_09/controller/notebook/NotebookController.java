@@ -163,7 +163,7 @@ public class NotebookController {
             @ApiResponse(responseCode = "404", description = "Student not found", content = @Content)
     })
     @RequireTeacher
-    @GetMapping("/teacher/{username}/private-notes")
+    @GetMapping("/students/{username}/private-notes")
     public List<PrivateNoteResponse> getStudentPrivateNotes(
             Authentication authentication,
             @PathVariable String username) {

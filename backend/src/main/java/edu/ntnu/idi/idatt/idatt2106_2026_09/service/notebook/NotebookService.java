@@ -48,7 +48,7 @@ public class NotebookService {
      */
     public List<OfficialNoteResponse> getUnlockedOfficialNotesForStudent(User user) {
 
-        List<TaskProgress> unlockedTasks = taskProgressRepository.findByUserAndCompletedTrue(user);
+        List<TaskProgress> unlockedTasks = taskProgressRepository.findByStopPointProgress_GameSession_UserAndCompletedTrue(user);
 
         return officialNoteRepository.findByTaskProgresses(unlockedTasks)
                 .stream()
@@ -120,7 +120,7 @@ public class NotebookService {
                 });
 
         note.setTitle(resolveTitle(request.title()));
-        note.setContent(request.content());
+        note.setContent(request.content() == null ? null : request.content().trim());
 
         return mapPrivateNoteToResponse(privateNoteRepository.save(note));
     }

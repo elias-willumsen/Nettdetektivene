@@ -9,5 +9,5 @@ import java.util.UUID;
 
 public interface TaskProgressRepository extends JpaRepository<TaskProgress, UUID> {
 
-    List<TaskProgress> findByUserAndCompletedTrue(User user);
+    List<TaskProgress> findByStopPointProgress_GameSession_UserAndCompletedTrue(User user);
 }
