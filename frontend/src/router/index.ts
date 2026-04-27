@@ -13,7 +13,8 @@ import MysteryOfTheWeekPage from '@/views/pupil/MysteryOfTheWeekPage.vue'
 import LeaderboardPage from '@/views/pupil/LeaderboardPage.vue'
 import GameMapPage from '@/views/pupil/GameMapPage.vue'
 import MakeAvatarPage from '@/views/pupil/MakeAvatarPage.vue'
-import DashboardPage from '@/views/teacher/DashboardPage.vue'
+import ClassroomDashboardPage from '@/views/teacher/ClassroomDashboardPage.vue'
+import ManageClassroomPage from '@/views/teacher/ManageClassroomPage.vue'
 import { useAuthStore } from '@/stores/auth'
 import { SystemRole } from '@/types/systemRole'
 
@@ -54,7 +55,8 @@ const routes = [
     },
     children: [
       { path: '', redirect: { name: 'dashboard' } },
-      { path: 'dashboard', name: 'dashboard', component: DashboardPage },
+      { path: 'dashboard', name: 'dashboard', component: ClassroomDashboardPage },
+      { path: 'classroom/:classroomId', name: 'manageClassroom', component: ManageClassroomPage },
     ],
   },
   {
