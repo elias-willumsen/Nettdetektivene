@@ -1,12 +1,18 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
+import {
+  avatarApi,
+  type AvatarGender,
+  type AvatarObjectOption,
+  type AvatarResponse,
+} from '@/api/avatarService'
 import avatarIcon from '@/assets/images/avatar_icon.png'
 import hatIcon from '@/assets/images/hatt.svg'
 
 type AvatarCategory = 'Hudfarge' | 'Hår' | 'Øyne' | 'Klær' | 'Objekt'
-type AvatarGender = 'Jente' | 'Gutt'
 type ColorCategory = Exclude<AvatarCategory, 'Objekt'>
-type AccessoryId = 'hatt'
+type AccessoryId = string
+type AccessoryOption = AvatarObjectOption & { image?: string }
 
 const detectiveName = 'Detektiv X'
 
@@ -20,34 +26,130 @@ const colorOptionMap: Record<ColorCategory, string[]> = {
   Klær: ['#5d55d2', '#c7692f', '#5a7c48', '#343434', '#c24a66', '#85734a'],
 }
 
-const accessoryOptions = [{ id: 'hatt' as const, label: 'Hatt', image: hatIcon }]
+const defaultColors: Record<ColorCategory, string> = {
+  Hudfarge: colorOptionMap.Hudfarge[0]!,
+  Hår: colorOptionMap.Hår[0]!,
+  Øyne: colorOptionMap.Øyne[0]!,
+  Klær: colorOptionMap.Klær[0]!,
+}
+
+const accessoryImageMap: Record<string, string> = {
+  hatt: hatIcon,
+}
 
 const selectedCategory = ref<AvatarCategory>('Hudfarge')
 const selectedGender = ref<AvatarGender>('Jente')
-const selectedColorOption = ref(colorOptionMap.Hudfarge[0])
+const selectedColors = ref<Record<ColorCategory, string>>({ ...defaultColors })
 const equippedAccessory = ref<AccessoryId | null>(null)
+const accessoryOptions = ref<AccessoryOption[]>([
+  { key: 'hatt', name: 'Hatt', unlocked: true, equipped: false, image: hatIcon },
+])
+const isLoading = ref(false)
+const isSaving = ref(false)
+const errorMessage = ref('')
+const successMessage = ref('')
 
 const currentColorOptions = computed(() =>
   selectedCategory.value === 'Objekt' ? [] : colorOptionMap[selectedCategory.value],
 )
 
-function selectCategory(category: AvatarCategory) {
-  selectedCategory.value = category
-  if (category !== 'Objekt') {
-    selectedColorOption.value = colorOptionMap[category][0]
+const currentSelectedColor = computed(() =>
+  selectedCategory.value === 'Objekt' ? null : selectedColors.value[selectedCategory.value],
+)
+
+function applyAvatarState(avatar: AvatarResponse) {
+  selectedGender.value = avatar.gender === 'Gutt' ? 'Gutt' : 'Jente'
+  selectedColors.value = {
+    Hudfarge: avatar.skinColor || defaultColors.Hudfarge,
+    Hår: avatar.hairColor || defaultColors.Hår,
+    Øyne: avatar.eyeColor || defaultColors.Øyne,
+    Klær: avatar.clothingColor || defaultColors.Klær,
+  }
+  equippedAccessory.value = avatar.equippedObjectKey
+  accessoryOptions.value = avatar.objects.map((option) => ({
+    ...option,
+    image: accessoryImageMap[option.key],
+  }))
+}
+
+async function loadAvatar() {
+  isLoading.value = true
+  errorMessage.value = ''
+
+  try {
+    const response = await avatarApi.getMine()
+    applyAvatarState(response.data)
+  } catch (error) {
+    errorMessage.value = (error as { message?: string }).message || 'Kunne ikke laste avatar.'
+  } finally {
+    isLoading.value = false
   }
 }
 
+function selectCategory(category: AvatarCategory) {
+  selectedCategory.value = category
+}
+
+function selectColor(option: string) {
+  if (selectedCategory.value === 'Objekt') {
+    return
+  }
+
+  selectedColors.value[selectedCategory.value] = option
+}
+
 function equipAccessory(accessoryId: AccessoryId) {
+  const option = accessoryOptions.value.find((entry) => entry.key === accessoryId)
+  if (!option?.unlocked) {
+    return
+  }
+
   equippedAccessory.value = equippedAccessory.value === accessoryId ? null : accessoryId
 }
+
+async function saveAvatar() {
+  isSaving.value = true
+  errorMessage.value = ''
+  successMessage.value = ''
+
+  try {
+    const response = await avatarApi.updateMine({
+      gender: selectedGender.value,
+      skinColor: selectedColors.value.Hudfarge,
+      hairColor: selectedColors.value.Hår,
+      eyeColor: selectedColors.value.Øyne,
+      clothingColor: selectedColors.value.Klær,
+      equippedObjectKey: equippedAccessory.value,
+    })
+
+    applyAvatarState(response.data)
+    successMessage.value = 'Avatar lagret.'
+  } catch (error) {
+    errorMessage.value = (error as { message?: string }).message || 'Kunne ikke lagre avatar.'
+  } finally {
+    isSaving.value = false
+  }
+}
+
+onMounted(() => {
+  void loadAvatar()
+})
 </script>
 
 <template>
   <section class="avatar-editor-page">
     <div class="avatar-editor-content">
       <div class="avatar-editor-actions">
-        <button type="button" class="action-button action-button-warm">Lagre</button>
+        <button
+          type="button"
+          class="action-button action-button-warm"
+          :disabled="isSaving || isLoading"
+          @click="saveAvatar"
+        >
+          {{ isSaving ? 'Lagrer...' : 'Lagre' }}
+        </button>
+        <p v-if="successMessage" class="avatar-feedback avatar-feedback-success">{{ successMessage }}</p>
+        <p v-if="errorMessage" class="avatar-feedback avatar-feedback-error">{{ errorMessage }}</p>
       </div>
 
       <div class="avatar-editor-layout">
@@ -84,14 +186,23 @@ function equipAccessory(accessoryId: AccessoryId) {
             <div v-if="selectedCategory === 'Objekt'" class="object-grid">
               <button
                 v-for="option in accessoryOptions"
-                :key="option.id"
+                :key="option.key"
                 type="button"
                 class="surface-frame object-option-button"
-                :class="{ 'is-selected': equippedAccessory === option.id }"
-                @click="equipAccessory(option.id)"
+                :class="{
+                  'is-selected': equippedAccessory === option.key,
+                  'is-locked': !option.unlocked,
+                }"
+                :disabled="!option.unlocked || isLoading"
+                @click="equipAccessory(option.key)"
               >
-                <img :src="option.image" :alt="option.label" class="object-option-image" />
-                <span class="object-option-label">{{ option.label }}</span>
+                <img
+                  v-if="option.image"
+                  :src="option.image"
+                  :alt="option.name"
+                  class="object-option-image"
+                />
+                <span class="object-option-label">{{ option.name }}</span>
               </button>
             </div>
 
@@ -101,9 +212,10 @@ function equipAccessory(accessoryId: AccessoryId) {
                 :key="option"
                 type="button"
                 class="color-button"
-                :class="{ 'is-selected': selectedColorOption === option }"
+                :class="{ 'is-selected': currentSelectedColor === option }"
                 :style="{ '--button-color': option }"
-                @click="selectedColorOption = option"
+                :disabled="isLoading"
+                @click="selectColor(option)"
               ></button>
             </div>
           </div>
@@ -150,9 +262,24 @@ function equipAccessory(accessoryId: AccessoryId) {
 
 .avatar-editor-actions {
   display: flex;
+  flex-direction: column;
+  align-items: flex-end;
   justify-content: flex-end;
   max-width: 1320px;
   margin: 0 auto 1.35rem;
+}
+
+.avatar-feedback {
+  margin: 0.55rem 0 0;
+  font-size: 0.95rem;
+}
+
+.avatar-feedback-success {
+  color: #2f6d35;
+}
+
+.avatar-feedback-error {
+  color: #9b2f2f;
 }
 
 .avatar-editor-layout {
@@ -207,6 +334,12 @@ function equipAccessory(accessoryId: AccessoryId) {
 .object-option-button.is-selected {
   border-color: var(--color-cta-warm);
   box-shadow: 0 0 0 2px rgba(255, 161, 28, 0.22);
+}
+
+.object-option-button.is-locked,
+.object-option-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .object-option-image {
