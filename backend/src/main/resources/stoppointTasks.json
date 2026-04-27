@@ -1,0 +1,242 @@
+{
+  "stopPoints": [
+    {
+      "stopId": 0,
+      "name": "Nyhetskvartalet",
+      "title": "Lær å kjenne igjen ekte og falske nyheter",
+      "text": "Ikke alt du leser på nettet er sant. Noen nyheter er laget for å lure deg eller få deg til å reagere raskt. I dette oppdraget skal du øve på å skille mellom troverdige og useriøse nyheter.",
+      "levels": [
+        {
+          "level": 1,
+          "taskType": "ARTICLE_CHOICE",
+          "description": "Clickbait prøver å lure deg. Finn artikkelen som er en ekte nyhet.",
+          "explanation": "Artikkel A er typisk 'clickbait'. Den bruker store bokstaver og lover deg noe utrolig for å lure deg til å klikke. Ekte nyheter (B) forteller deg hva saken handler om allerede i overskriften.",
+          "content": [
+            {
+              "articleId": 1,
+              "title": "Helt utrolig! Forskere har funnet en snakkende katt i Oslo. Du vil ikke tro hva den sa!",
+              "text": "Alle er i sjokk etter dette funnet. Klikk her for å se videoen før den blir slettet! Dette er det skumleste du ser i dag!",
+              "source": "The Onion",
+              "isCorrect": false
+            },
+            {
+              "articleId": 2,
+              "title": "Ny studie: Katter kommuniserer med mange ulike lyder",
+              "text": "Forskere i Sverige har lyttet til 50 ulike katter for å forstå 'språket' deres. De fant ut at katter bruker ulike mjau-lyder avhengig av hva de vil.",
+              "source": "Supernytt",
+              "isCorrect": true
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "taskType": "ARTICLE_CHOICE",
+          "description": "Vurder troverdigheten. Hvilken av disse sakene er mest sannsynlig sann?",
+          "explanation": "Hvis noe høres for godt ut til å være sant, så er det ofte det. Ekte nyheter fra kommunen (A) er saklige, mens tullenyheter (B) ofte lover gratis ting eller ekstreme endringer for å skape oppmerksomhet.",
+          "content": [
+            {
+              "articleId": 1,
+              "title": "Skolemenyen skal inneholde mer frukt og grønt",
+              "text": "Kommunen har bestemt å øke budsjettet for skolemåltider. Fra og med neste måned vil alle elever få en gratis frukt hver dag.",
+              "source": "NRK Oslo og Viken",
+              "isCorrect": true
+            },
+            {
+              "articleId": 2,
+              "title": "Gratis iPad til alle! Staten bestemmer at skolen nå bare skal være gaming",
+              "text": "Kunnskapsministeren sier at bøker er kjedelige. Fra i morgen får alle elever hver sin iPad og kan spille Roblox hele dagen. Skriv inn passordet ditt her!",
+              "source": "mineSaker.no",
+              "isCorrect": false
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "taskType": "ARTICLE_CHOICE",
+          "description": "Sjekk kildene. Hvilken artikkel sprer frykt, og hvilken sprer fakta?",
+          "explanation": "Falske nyheter (A) bruker ofte frykt og oppfordrer deg til å dele saken videre med en gang. Ekte nyheter (B) holder seg til fakta og forklarer saken uten å prøve å skremme deg.",
+          "content": [
+            {
+              "articleId": 1,
+              "title": "ADVARSEL: Giftige bananer i butikkene! Spre ordet for å redde vennene dine!",
+              "text": "En hemmelig gruppe legger gift i bananer. Tusenvis er allerede syke! Politiet skjuler sannheten. Del denne saken med en gang!",
+              "isCorrect": false
+            },
+            {
+              "articleId": 2,
+              "title": "Matbutikk kaller tilbake et parti bananer etter funn av fruktfluer",
+              "text": "En lokal butikk har fjernet en spesifikk levering med bananer fra hyllene. Selv om det ikke er farlig å spise, var ikke kvaliteten god nok.",
+              "isCorrect": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "stopId": 1,
+      "name": "Postkontoret",
+      "title": "Lær å oppdage falske og mistenkelige e-poster",
+      "text": "Noen e-poster er laget for å lure deg til å trykke på lenker eller dele informasjon. I dette oppdraget skal du lære å kjenne igjen tegn på at en e-post ikke er trygg.",
+      "levels": [
+        {
+          "level": 1,
+          "taskType": "EMAIL_DETECTOR",
+          "description": "Du har fått en mystisk premievarsling. Se nøye på avsenderen og språket.",
+          "explanation": "Hvis en ukjent person sender deg en e-post og sier du har vunnet penger i et lotteri du aldri har deltatt i, er det alltid svindel. Se også etter rare e-postadresser som slutter på .xyz.",
+          "content": {
+            "sender": "vinner@super-penger-lotto.xyz",
+            "title": "Du har vunnet 10 000 kr",
+            "text": "Hei! Du er den heldige vinnere av vår store premie. For å fåå pengene må du klikke på lenken under. Skynd deg!",
+            "link": "http://hent-premie-her.tk/logg-inn"
+          },
+          "suspiciousItems": [
+            { "field": "sender", "reason": ".xyz er en uvanlig adresse for seriøse firmaer" },
+            { "field": "text", "reason": "Dårlig språk (fåå) og falskt tidspress" }
+          ],
+          "options": [
+            { "text": "Trykke på lenken for å hente gevinsten min", "isCorrect": false },
+            { "text": "Slette e-posten uten å klikke på noe", "isCorrect": true },
+            { "text": "Sende e-posten videre til en venn for å se om de også vant", "isCorrect": false }
+          ]
+        },
+        {
+          "level": 2,
+          "taskType": "EMAIL_DETECTOR",
+          "description": "Noen har logget inn på kontoen din! Eller har de det? Sjekk lenken før du klikker.",
+          "explanation": "Svindlere later ofte som de er fra kjente spill som Roblox. Legg merke til at lenken ser nesten riktig ut, men 'roblox.com-sikkerhet.co' er ikke det samme som 'roblox.com'.",
+          "content": {
+            "sender": "Roblox-Support <noreply@roblox-verifikasjon.net>",
+            "title": "Sikkerhetsvarsel: Noen har logget inn på din konto",
+            "text": "Hei! Vi har sett en ny pålogging på din konto. Hvis dette ikke var deg, må du logge inn her for å sikre kontoen.",
+            "link": "https://roblox.com-sikkerhet.co/login"
+          },
+          "suspiciousItems": [
+            { "field": "sender", "reason": "Roblox bruker vanligvis .com, ikke .net" },
+            { "field": "link", "reason": "Lenken prøver å ligne, men er en helt annen nettside" }
+          ],
+          "options": [
+            { "text": "Trykke på lenken og endre passord raskt", "isCorrect": false },
+            { "text": "Gå inn på roblox.com selv for å sjekke", "isCorrect": true },
+            { "text": "Svare på e-posten og spørre hvem som har logget inn", "isCorrect": false }
+          ]
+        },
+        {
+          "level": 3,
+          "taskType": "EMAIL_DETECTOR",
+          "description": "Rektor ber om informasjon. Er dette en trygg måte å dele private opplysninger på?",
+          "explanation": "Selv om det ser ut som det kommer fra rektor, vil skolen aldri be om så mye personlig informasjon via en enkel lenke i en e-post. Er du i tvil, spør alltid en voksen ansikt til ansikt.",
+          "content": {
+            "sender": "Rektor (Skole-Norge) <rektor.hansen@skole-epost.no>",
+            "title": "Viktig undersøkelse for alle elever",
+            "text": "Hei. Vi trenger at alle elever svarer på en undersøkelse. Du må skrive inn fullt navn, adresse og telefonnummer til foreldre.",
+            "link": "https://skjema-undersokelse.no/elev-info"
+          },
+          "suspiciousItems": [
+            { "field": "text", "reason": "Spør om sensitiv privat informasjon som adresse" },
+            { "field": "sender", "reason": "Ekte skole-eposter slutter ofte på .kommune.no" }
+          ],
+          "options": [
+            { "text": "Svare på undersøkelsen siden rektor spør", "isCorrect": false },
+            { "text": "Bare svare på det jeg har lyst til å fortelle", "isCorrect": false },
+            { "text": "Vise e-posten til en voksen eller læreren min", "isCorrect": true }
+          ]
+        }
+      ]
+    },
+    {
+      "stopId": 2,
+      "name": "Fotografen",
+      "title": "Lær å oppdage ekte, KI og manipulerte bilder",
+      "text": "På nettet finnes både ekte bilder og bilder laget av kunstig intelligens (KI). Se nøye etter små feil i bildene, det er som en morsom detektivjobb.",
+      "levels": [
+        {
+          "level": 1,
+          "taskType": "IMAGE_AUTH",
+          "description": "Analyser bildene og finn det KI-genererte bildet og det ekte bildet.",
+          "explanation": "KI-bilder har ofte små detaljer som ser unaturlige ut, spesielt i ansikter og bakgrunner.",
+          "content": [
+            {
+              "id": "card1",
+              "img": "step1-ai.png",
+              "options": [
+                { "text": "KI fordi ansiktet ser unaturlig ut", "isCorrect": true },
+                { "text": "Ekte fordi bakgrunnen ser normal ut", "isCorrect": false },
+                { "text": "KI fordi bildet ser kunstig ut", "isCorrect": false }
+              ]
+            },
+            {
+              "id": "card2",
+              "img": "step1-real.png",
+              "options": [
+                { "text": "Ekte fordi ansiktet ser naturlig ut", "isCorrect": true },
+                { "text": "Ekte fordi lyset er sterkt", "isCorrect": false },
+                { "text": "KI fordi fargene er klare", "isCorrect": false }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "taskType": "IMAGE_AUTH",
+          "description": "Finn det manipulerte bildet og det ekte bildet. Velg riktige begrunnelser.",
+          "explanation": "Et manipulert bilde kan være ekte i bunnen, men noen deler er lagt til eller endret i ettertid.",
+          "content": [
+            {
+              "id": "card1",
+              "img": "step2-manipulated.png",
+              "options": [
+                { "text": "Manipulert fordi noe virker lagt til", "isCorrect": true },
+                { "text": "Ekte fordi alt ser vanlig ut", "isCorrect": false },
+                { "text": "KI fordi hele bildet ser tegnet ut", "isCorrect": false }
+              ]
+            },
+            {
+              "id": "card2",
+              "img": "step2-real.png",
+              "options": [
+                { "text": "Ekte fordi bildet ser naturlig ut", "isCorrect": true },
+                { "text": "Manipulert fordi bakgrunnen er lys", "isCorrect": false },
+                { "text": "KI fordi bildet er tydelig", "isCorrect": false }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "taskType": "IMAGE_AUTH",
+          "description": "Vurder om bildene er ekte, KI-genererte eller manipulerte.",
+          "explanation": "Sjekk alltid detaljer som lysseting, skygger og unaturlige overganger mellom objekter.",
+          "content": [
+            {
+              "id": "card1",
+              "img": "step3-ai.png",
+              "options": [
+                { "text": "KI-generert (unaturlige detaljer)", "isCorrect": true },
+                { "text": "Ekte (skarpt bilde)", "isCorrect": false },
+                { "text": "Manipulert (kun endret bakgrunn)", "isCorrect": false }
+              ]
+            },
+            {
+              "id": "card2",
+              "img": "step3-manipulated.png",
+              "options": [
+                { "text": "Manipulert (noe er endret)", "isCorrect": true },
+                { "text": "Ekte (skarpt bilde)", "isCorrect": false },
+                { "text": "KI-generert (fargerikt)", "isCorrect": false }
+              ]
+            },
+            {
+              "id": "card3",
+              "img": "step3-real.png",
+              "options": [
+                { "text": "Ekte (ser naturlig ut)", "isCorrect": true },
+                { "text": "KI-generert (pent bilde)", "isCorrect": false },
+                { "text": "Manipulert (sterkt lys)", "isCorrect": false }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

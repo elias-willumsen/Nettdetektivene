@@ -1,55 +1,78 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from "vue";
 import { useRouter } from "vue-router";
+import { useLevelStore } from "@/stores/levelStore.ts";
 import GameHeader from "@/components/game/GameHeader.vue";
 import TaskResultPopup from "@/components/game/TaskResultPopup.vue";
-import { usePhotographerStore } from '@/stores/photographerStore'
 
-const router = useRouter();
-const photographerStore = usePhotographerStore();
+const router = useRouter()
+const levelStore = useLevelStore()
 
-const showPopup = ref(false);
-const showIntroPopup = ref(true);
-const isCorrect = ref(false);
-const selectedAnswers = ref<Record<string, string>>({});
+const showPopup = ref(false)
+const showIntroPopup = ref(false)
+const isCorrect = ref(false)
+const selectedAnswers = ref<Record<number, string>>({})
 
-const currentLevel = ref(1);
-const totalLevels = 3;
+const currentLevelNumber = ref(1)
+const totalLevels = 3
+const LOCATION_ID = 2;
 
-const currentTask = computed(() => photographerStore.currentTask);
-
-const allAnswersSelected = computed(() => {
-  if (!currentTask.value) return false;
-
-  return currentTask.value.cards.every(
-    (card) => !!selectedAnswers.value[card.id]
-  );
+const images = import.meta.glob<string>('@/assets/images/photographer/*.{png,jpg,jpeg,svg}', {
+  eager: true,
+  import: 'default'
 });
+
+const photoContent = computed(() => {
+  if (levelStore.currentLevel?.taskType === 'IMAGE_AUTH') {
+    return levelStore.currentLevel.content as any[];
+  }
+  return [];
+})
 
 onMounted(async () => {
-    await photographerStore.fetchIntroNote();
-    await photographerStore.fetchTask(currentLevel.value);
+  await levelStore.fetchIntroNote(LOCATION_ID);
+  if (levelStore.introNote) {
     showIntroPopup.value = true;
+  }
+
+  await loadLevel();
 });
+
+async function loadLevel() {
+  await levelStore.fetchLevel(LOCATION_ID, currentLevelNumber.value);
+}
 
 const closeIntroPopup = () => {
   showIntroPopup.value = false;
 };
 
-const handleSelectOption = (cardId: string, option: string) => {
-  selectedAnswers.value[cardId] = option;
+const getImgUrl = (imagePath: string | undefined): string => {
+  if (!imagePath) return '';
+  const fileName = imagePath.split('/').pop() || '';
+  const key = Object.keys(images).find(k => k.includes(fileName));
+  return (key ? images[key] : '') || '';
 };
 
-const isSelected = (cardId: string, option: string) => {
-  return selectedAnswers.value[cardId] === option;
+const handleSelectOption = (cardIndex: number, optionText: string) => {
+  if (showPopup.value) return;
+  selectedAnswers.value[cardIndex] = optionText;
+};
+
+const isSelected = (cardIndex: number, optionText: string) => {
+  return selectedAnswers.value[cardIndex] === optionText;
 };
 
 const handleCheckAnswer = () => {
-  if (!currentTask.value || !allAnswersSelected.value) return;
+  if (!photoContent.value.length) return;
 
-  const allCorrect = currentTask.value.cards.every(
-    (card) => selectedAnswers.value[card.id] === card.correctOption
-  );
+  const allAnswered = photoContent.value.every((_, index) => selectedAnswers.value[index]);
+  if (!allAnswered) return;
+
+  const allCorrect = photoContent.value.every((card, index) => {
+    const selectedText = selectedAnswers.value[index];
+    const option = card.options.find((o: any) => o.text === selectedText);
+    return option?.isCorrect === true;
+  });
 
   isCorrect.value = allCorrect;
   showPopup.value = true;
@@ -57,110 +80,118 @@ const handleCheckAnswer = () => {
 
 const handlePrimaryAction = async () => {
   if (isCorrect.value) {
-    if (currentLevel.value < totalLevels) {
-      currentLevel.value++;
-      showPopup.value = false;
-      selectedAnswers.value = {};
-      await photographerStore.fetchTask(currentLevel.value);
+    if (currentLevelNumber.value < totalLevels) {
+      currentLevelNumber.value++
+      showPopup.value = false
+      selectedAnswers.value = {}
+      await loadLevel();
     } else {
       router.push('/pupil/temp-game-map');
     }
   } else {
-    showPopup.value = false;
+    showPopup.value = false
   }
 };
 
 const goToMap = () => {
   router.push('/pupil/temp-game-map');
 }
-
+const popupSubtitle = computed(() => {
+  if (isCorrect.value) {
+    return currentLevelNumber.value === totalLevels
+        ? 'Du har falkeblikk for detaljer!'
+        : `Du fullførte nivå ${currentLevelNumber.value} av ${totalLevels}.`;
+  }
+  return 'Dette ser ut som en mistenkelig e-post.';
+});
 </script>
 
 <template>
   <section class="profile-page photographer-view">
     <div class="game-page">
       <div class="content-wrapper">
-        <template v-if="currentTask">
+        <template v-if="levelStore.currentLevel && levelStore.currentLevel.taskType === 'IMAGE_AUTH'">
           <GameHeader
-            title="Fotografen"
-            :level="currentLevel"
-            :totalLevels="totalLevels"
-            :color="currentTask.color"
-            :desc="currentTask.description"
-            :textColor="'white'"
-            stepColor="#205C84"
+              title="Fotografen"
+              :level="currentLevelNumber"
+              :totalLevels="totalLevels"
+              color="#3498db"
+              :desc="levelStore.currentLevel.description || 'Analyser bildene'"
+              :textColor="'white'"
           />
 
           <div
-            class="cards-grid"
-            :class="{
-              'two-cards': currentTask.cards.length === 2,
-              'three-cards': currentTask.cards.length === 3
+              class="cards-grid"
+              :class="{
+              'two-cards': photoContent.length === 2,
+              'three-cards': photoContent.length === 3
             }"
           >
             <div
-              v-for="card in currentTask.cards"
-              :key="card.id"
-              class="photo-card"
+                v-for="(item, cardIndex) in photoContent"
+                :key="cardIndex"
+                class="photo-card"
             >
-              <img
-                :src="card.imageUrl"
-                :alt="card.id"
-                class="photo-image"
-              />
+              <div class="image-wrapper">
+                <img
+                    :src="getImgUrl(item.img)"
+                    :alt="'Bilde ' + cardIndex"
+                    class="photo-image"
+                />
+              </div>
 
               <div class="options-list">
                 <button
-                  v-for="option in card.options"
-                  :key="option"
-                  class="option-button"
-                  :class="{ selected: isSelected(card.id, option) }"
-                  @click="handleSelectOption(card.id, option)"
+                    v-for="(option, optIndex) in item.options"
+                    :key="optIndex"
+                    class="option-button"
+                    :class="{ selected: isSelected(cardIndex, option.text) }"
+                    @click="handleSelectOption(cardIndex, option.text)"
                 >
-                  {{ option }}
+                  {{ option.text }}
                 </button>
               </div>
             </div>
           </div>
 
           <div class="button-box">
-            <button class="check-button" 
-            :disabled="!allAnswersSelected"
-            @click="handleCheckAnswer"
+            <button
+                class="check-button"
+                @click="handleCheckAnswer"
+                :disabled="levelStore.isLoading || Object.keys(selectedAnswers).length < photoContent.length"
             >
-              Sjekk svar
+              {{ levelStore.isLoading ? 'Henter...' : 'Sjekk svar' }}
             </button>
           </div>
         </template>
 
-        <div v-else class="loading">
-          Laster oppgave...
+        <div v-else-if="levelStore.isLoading" class="loading">
+          <div class="spinner"></div>
+          <p>Laster oppgaver...</p>
         </div>
       </div>
 
-      <div v-if="showIntroPopup && photographerStore.introNote" class="intro-popup-overlay">
-         <div class="intro-popup-card">
-           <h2 class="intro-popup-title">{{ photographerStore.introNote.title }}</h2>
-           <p class="intro-popup-text">{{ photographerStore.introNote.text }}</p>
-           
-           <button class="intro-popup-button" @click="closeIntroPopup">
-             Start oppdrag
-           </button>
-         </div>
+      <div v-if="showIntroPopup && levelStore.introNote" class="intro-popup-overlay">
+        <div class="intro-popup-card">
+          <h2 class="intro-popup-title">{{ levelStore.introNote.title }}</h2>
+          <p class="intro-popup-text">{{ levelStore.introNote.text }}</p>
+
+          <button class="intro-popup-button" @click="closeIntroPopup">
+            Start oppdrag
+          </button>
+        </div>
       </div>
 
       <TaskResultPopup
-        :visible="showPopup"
-        :is-correct="isCorrect"
-        :title="isCorrect ? currentTask?.successTitle ?? '' : currentTask?.errorTitle ?? ''"
-        :subtitle="isCorrect ? currentTask?.successSubtitle ?? '' : currentTask?.errorSubtitle ?? ''"
-        :main-text="isCorrect ? currentTask?.successMainText ?? '' : ''"
-        :tip-text="!isCorrect ? currentTask?.errorTipText ?? '' : ''"
-        :note-text="currentTask?.noteText ?? ''"
-        :primary-button-text="isCorrect ? (currentLevel < totalLevels ? 'Neste nivå' : 'Til kartet') : 'Prøv på nytt'"
-        :secondary-button-text="isCorrect && currentLevel === totalLevels ? undefined : 'Tilbake til kartet'"
-        @primary="handlePrimaryAction"
-        @secondary="goToMap"
+          :visible="showPopup"
+          :is-correct="isCorrect"
+          :title="isCorrect ? 'Riktig!' : 'Noe er feil...'"
+          :subtitle="popupSubtitle"
+          :tip-text="!isCorrect ? levelStore.currentLevel?.explanation : ''"
+          :primary-button-text="isCorrect ? (currentLevelNumber < totalLevels ? 'Neste nivå' : 'Til kartet') : 'Prøv på nytt'"
+          :secondary-button-text="'Til kartet'"
+          @primary="handlePrimaryAction"
+          @secondary="goToMap"
       />
     </div>
   </section>
@@ -168,15 +199,12 @@ const goToMap = () => {
 
 <style scoped>
 .profile-page.photographer-view {
-  min-height: 100%;
-  background: var(--color-bg-photographer);
+  min-height: 100vh;
+  background: #e1f5fe;
 }
 
 .game-page {
-  min-height: 100%;
   padding: 8px 16px 150px;
-  box-sizing: border-box;
-  position: relative;
 }
 
 .content-wrapper {
@@ -187,101 +215,78 @@ const goToMap = () => {
 .cards-grid {
   display: grid;
   justify-content: center;
-  gap: 12px;
-  padding: 0px 12px 12px;
+  gap: 24px;
+  padding: 20px 0;
 }
 
 .cards-grid.two-cards {
-  grid-template-columns: repeat(2, minmax(240px, 280px));
+  grid-template-columns: repeat(2, minmax(280px, 350px));
 }
 
 .cards-grid.three-cards {
-  grid-template-columns: repeat(3, minmax(200px, 240px));
+  grid-template-columns: repeat(3, minmax(240px, 300px));
 }
 
 .photo-card {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  background: white;
+  padding: 15px;
+  border-radius: 20px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+}
+
+.image-wrapper {
   width: 100%;
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 15px;
 }
 
 .photo-image {
   width: 100%;
-  max-width: 260px;
   aspect-ratio: 1 / 1;
   object-fit: cover;
-  border: 3px solid var(--color-card-border-blue);
-  border-radius: 16px;
-  background: var(--color-card-background);
   display: block;
 }
 
 .options-list {
-  width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  margin-top: 12px;
+  gap: 10px;
 }
 
 .option-button {
   width: 100%;
-  border: none;
-  background: var(--color-photo-option);
-  border: 2px solid var(--color-photo-option-hover);
-  color: var(--color-photo-buttons);
-  border-radius: 14px;
-  padding: 10px 14px;
-  text-align: center;
-  font-size: 15px;
+  background: #f1f9ff;
+  border: 2px solid #3498db;
+  color: #2980b9;
+  border-radius: 12px;
+  padding: 12px;
+  font-size: 0.95rem;
   cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.option-button:hover {
-  background: #dff4fb;
-  border-color: #9fd4e8;
+  transition: all 0.2s;
 }
 
 .option-button.selected {
-  background: var(--color-photo-buttons);
-  color: var(--color-submit-text);
-  border-color: var(--color-photo-buttons);
-  font-weight: 600;
-  transform: scale(1.02);
-}
-
-.button-box {
-  display: flex;
-  justify-content: center;
-  margin-top: 14px;
+  background: #3498db;
+  color: white;
 }
 
 .check-button {
-  background-color: var(--color-primary-blue);
-  border: 2px solid var(--color-primary-blue-dark);
-  color: var(--color-submit-text);
-  border-radius: 14px;
-  padding: 10px 28px;
-  font-weight: 600;
-  font-size: 15px;
+  background: #3498db;
+  color: white;
+  border: none;
+  border-radius: 50px;
+  padding: 15px 50px;
+  font-size: 1.1rem;
+  font-weight: bold;
   cursor: pointer;
-  transition: 0.2s;
 }
 
 .check-button:disabled {
-  opacity: 0.55;
+  background: #ccc;
   cursor: not-allowed;
-}
-
-.check-button:hover {
-  background-color: var(--color-primary-blue-hover);
-}
-
-.loading {
-  text-align: center;
-  margin-top: 40px;
 }
 
 .intro-popup-overlay {

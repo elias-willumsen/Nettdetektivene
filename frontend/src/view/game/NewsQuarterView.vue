@@ -1,109 +1,112 @@
 <script setup lang="ts">
-import { ref, onMounted, computed } from "vue";
+import { ref, onMounted } from "vue";
 import { useRouter } from "vue-router";
-import { useNewsQuarterStore } from "@/stores/NewsQuarterStore";
+import { useLevelStore } from "@/stores/levelStore.ts";
 import GameHeader from "@/components/game/GameHeader.vue";
 import TaskResultPopup from "@/components/game/TaskResultPopup.vue";
 
-const newsQuarterStore = useNewsQuarterStore();
+const levelStore = useLevelStore();
 const router = useRouter();
 
 const showPopup = ref(false);
 const showIntroPopup = ref(false);
 const isCorrect = ref(false);
-const selectedArticle = ref<number | null>(null);
+const selectedArticleIndex = ref<number | null>(null);
 
-const currentLevel = ref(1);
+const currentLevelNumber = ref(1);
 const totalLevels = 3;
+const locationId = 0;
 
 onMounted(async () => {
-  await newsQuarterStore.fetchIntroNote();
-  await newsQuarterStore.fetchTask(currentLevel.value);
-  showIntroPopup.value = true;
+  await levelStore.fetchIntroNote(locationId);
+  if (levelStore.introNote) {
+    showIntroPopup.value = true;
+  }
+  await levelStore.fetchLevel(locationId, currentLevelNumber.value);
 });
 
 const closeIntroPopup = () => {
   showIntroPopup.value = false;
 };
 
-const handleCheckAnswer = () => {
-  if (selectedArticle.value === null) return;
+const getCategory = (index: number) => {
+  return index === 0 ? 'AKTUELT' : 'NYHETER';
+};
 
-  const chosen = newsQuarterStore.currentTask?.newsCollection[selectedArticle.value];
+const handleCheckAnswer = () => {
+  if (selectedArticleIndex.value === null || !levelStore.currentLevel) return;
+  const articles = levelStore.currentLevel.content as any[];
+  const chosen = articles[selectedArticleIndex.value];
 
   if (chosen) {
-    isCorrect.value = chosen.real;
+    isCorrect.value = chosen.isCorrect;
     showPopup.value = true;
   }
 };
 
 const handlePrimaryAction = async () => {
   if (isCorrect.value) {
-    if (currentLevel.value < totalLevels) {
-      currentLevel.value++;
+    if (currentLevelNumber.value < totalLevels) {
+      currentLevelNumber.value++;
       showPopup.value = false;
-      selectedArticle.value = null;
-      await newsQuarterStore.fetchTask(currentLevel.value);
+      selectedArticleIndex.value = null;
+      await levelStore.fetchLevel(locationId, currentLevelNumber.value);
     } else {
       router.push('/pupil/temp-game-map');
     }
   } else {
     showPopup.value = false;
-    selectedArticle.value = null;
   }
 };
 
-const goToMap = () => {
-  router.push('/pupil/temp-game-map');
-};
-
-const chosenArticle = computed(() =>
-    selectedArticle.value !== null 
-    ? newsQuarterStore.currentTask?.newsCollection[selectedArticle.value] 
-    : null
-);
+const goToMap = () => router.push('/pupil/temp-game-map');
 </script>
 
 <template>
-  <section class="profile-page newsquarter-view">
-    <template v-if="newsQuarterStore.currentTask">
+  <section class="news-page">
+    <template v-if="levelStore.currentLevel && levelStore.currentLevel.taskType === 'ARTICLE_CHOICE'">
       <GameHeader
-        title="Nyhetskvartalet"
-        :level="currentLevel"
-        :totalLevels="totalLevels"
-        :color="newsQuarterStore.currentTask.color"
-        :desc="newsQuarterStore.currentTask.description"
-        stepColor="#3C8F38"
+          title="Nyhetskvartalet"
+          :level="currentLevelNumber"
+          :totalLevels="totalLevels"
+          color="#8BEB75"
+          :desc="levelStore.currentLevel.description || 'Hvilken av disse sakene er en ekte nyhet?'"
       />
 
-      <p v-if="newsQuarterStore.error" class="error-text">
-        {{ newsQuarterStore.error }}
-      </p>
-
       <div class="articles-grid">
-        <div
-            v-for="(article, i) in newsQuarterStore.currentTask.newsCollection"
+        <article
+            v-for="(article, i) in (levelStore.currentLevel.content as any[])"
             :key="i"
-            class="article-card"
-            :class="{ selected: selectedArticle === i }"
-            @click="selectedArticle = i"
+            class="newspaper-card"
+            :class="{ selected: selectedArticleIndex === i }"
+            @click="selectedArticleIndex = i"
         >
-          <div class="window-controls">
-            <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+          <div class="article-meta">
+            <span class="category-tag">{{ getCategory(i) }}</span>
+            <span class="timestamp">I dag, 09:12</span>
           </div>
 
-          <div class="article-content">
-            <h3>{{ article.title }}</h3>
-            <p>{{ article.text }}</p>
-            <p class="source">- {{ article.source }}</p>
+          <div class="article-body">
+            <h3 class="article-title">{{ article.title }}</h3>
+            <div class="divider"></div>
+            <p class="article-text">{{ article.text }}</p>
+
+            <div class="article-footer" v-if="article.source">
+              <span class="author">Av: Redaksjonen</span>
+              <span class="source-link">Kilde: {{ article.source }}</span>
+            </div>
           </div>
-        </div>
+
+          <div class="selection-indicator">
+            {{ selectedArticleIndex === i ? 'Valgt' : 'Velg denne' }}
+          </div>
+        </article>
       </div>
 
       <div class="button-box">
         <button
             class="check-button"
-            :disabled="selectedArticle === null"
+            :disabled="selectedArticleIndex === null"
             @click="handleCheckAnswer"
         >
           Sjekk svar
@@ -111,17 +114,17 @@ const chosenArticle = computed(() =>
       </div>
     </template>
 
-    <div v-else class="loading">
-      Laster oppgave...
+    <div v-else-if="levelStore.isLoading" class="loading">
+      <div class="spinner"></div>
+      <p>Henter dagens nyheter...</p>
     </div>
 
-    <div v-if="showIntroPopup && newsQuarterStore.introNote" class="intro-popup-overlay">
+    <div v-if="showIntroPopup && levelStore.introNote" class="intro-popup-overlay">
       <div class="intro-popup-card">
-        <h2 class="intro-popup-title">{{ newsQuarterStore.introNote.title }}</h2>
+        <h2 class="intro-popup-title">{{ levelStore.introNote.title }}</h2>
         <p class="intro-popup-text">
-          {{ newsQuarterStore.introNote.text }}
+          {{ levelStore.introNote.text }}
         </p>
-      
         <button class="intro-popup-button" @click="closeIntroPopup">
           Start oppdrag
         </button>
@@ -131,20 +134,11 @@ const chosenArticle = computed(() =>
     <TaskResultPopup
         :visible="showPopup"
         :is-correct="isCorrect"
-        :title="isCorrect 
-        ? newsQuarterStore.currentTask?.successTitle ?? '' 
-        : newsQuarterStore.currentTask?.errorTitle ?? ''"
-        :subtitle="isCorrect 
-        ? newsQuarterStore.currentTask?.successSubtitle ?? '' 
-        : newsQuarterStore.currentTask?.errorSubtitle ?? ''"
-        :main-text="isCorrect 
-        ? newsQuarterStore.currentTask?.successMainText ?? '' 
-        : ''"
-        :tip-text="!isCorrect ? newsQuarterStore.currentTask?.errorTipText ?? chosenArticle?.explanation ?? '' : ''"
-        :note-text="newsQuarterStore.currentTask?.noteText ?? ''"
-        :primary-button-text="isCorrect 
-        ? (currentLevel < totalLevels ? 'Neste nivå' : 'Til kartet') : 'Prøv på nytt'"
-        :secondary-button-text="isCorrect && currentLevel === totalLevels ? undefined : 'Tilbake til kartet'"
+        :title="isCorrect ? 'Helt rett!' : 'Ikke helt...'"
+        :subtitle="isCorrect ? 'Du avslørte den ekte nyheten!' : 'Denne nyheten var nok falsk.'"
+        :tip-text="!isCorrect ? levelStore.currentLevel?.explanation : ''"
+        :primary-button-text="isCorrect ? (currentLevelNumber < totalLevels ? 'Neste nivå' : 'Til kartet') : 'Prøv på nytt'"
+        secondary-button-text="Tilbake til kartet"
         @primary="handlePrimaryAction"
         @secondary="goToMap"
     />
@@ -152,173 +146,210 @@ const chosenArticle = computed(() =>
 </template>
 
 <style scoped>
-.profile-page.newsquarter-view {
-  min-height: 100%;
-  background: var(--color-bg-news);
+.news-page {
+  padding-bottom: 50px;
+  min-height: 100vh;
 }
 
 .articles-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(280px, 350px));
-  justify-content: center;
-  gap: 24px;
-  padding: 20px 16px;
-}
-.article-card {
-  background: var(--color-white);
-  width: 100%;
-  min-height: 35vh;
-  border: 4px solid var(--color-card-border-blue, #99abc0);
-  border-radius: var(--radius-md, 8px);
-  cursor: pointer;
-  transition: var(--transition-fast, 0.2s ease);
-  position: relative;
-  box-sizing: border-box;
-}
-.article-card.selected {
-  border-color: var(--color-success, #64dd17);
-  transform: scale(1.02);
-  box-shadow: 0 0 15px rgba(100, 221, 23, 0.4);
-}
-.window-controls {
-  background: var(--color-card-border-blue, #99abc0);
-  padding: 6px 8px;
   display: flex;
-  gap: 5px;
-  border-top-left-radius: calc(var(--radius-md, 8px) - 2px);
-  border-top-right-radius: calc(var(--radius-md, 8px) - 2px);
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 30px;
+  padding: 40px 20px;
 }
-.dot {
-  width: 8px;
-  height: 8px;
-  background: var(--color-white);
-  border-radius: 50%;
-}
-.article-content {
-  padding: 20px;
+
+.newspaper-card {
+  background: #fff;
+  width: 380px;
+  min-height: 450px;
   display: flex;
   flex-direction: column;
-  height: 100%;
-  box-sizing: border-box;
-}
-.article-content h3 {
-  margin: 0 0 12px;
-  font-size: 1.2rem;
-}
-.article-content p {
-  margin: 0 0 12px;
-  line-height: 1.45;
-}
-.source {
-  margin-top: auto;
-  font-weight: 600;
-}
-.check-button {
-  background-color: var(--color-news-quarter);
-  border: 2px solid var(--color-news-hover);
-  color: var(--color-bg-news);
-  border-radius: var(--radius-md, 14px);
-  padding: 10px 40px;
-  font-weight: 600;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+  border: 1px solid #ddd;
+  transition: all 0.3s ease;
   cursor: pointer;
-  transition: var(--transition-fast, 0.2s ease);
+  overflow: hidden;
 }
-.check-button:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
+
+.newspaper-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 15px 35px rgba(0,0,0,0.1);
 }
-.button-box {
+
+.newspaper-card.selected {
+  border: 3px solid #64dd17;
+  transform: scale(1.02);
+}
+
+.article-meta {
+  padding: 12px 20px;
+  background: #fcfcfc;
+  border-bottom: 1px solid #eee;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.category-tag {
+  color: #d32f2f;
+  font-weight: 800;
+  font-size: 0.75rem;
+  letter-spacing: 1px;
+}
+
+.timestamp {
+  font-size: 0.7rem;
+  color: #888;
+}
+
+.article-body {
+  padding: 25px;
+  flex-grow: 1;
+}
+
+.article-title {
+  font-family: 'Georgia', serif;
+  font-size: 1.2rem;
+  line-height: 1.2;
+  color: #1a1a1a;
+  margin-bottom: 15px;
+}
+
+.divider {
+  width: 50px;
+  height: 3px;
+  background: #1a1a1a;
+  margin-bottom: 15px;
+}
+
+.article-text {
+  font-family: 'Helvetica Neue', Arial, sans-serif;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: #444;
+  margin-bottom: 20px;
+}
+
+.article-footer {
+  margin-top: auto;
+  padding-top: 15px;
+  border-top: 1px dashed #ccc;
+  display: flex;
+  flex-direction: column;
+  font-size: 0.8rem;
+  color: #666;
+}
+
+.selection-indicator {
+  background: #f8f9fa;
+  text-align: center;
+  padding: 10px;
+  font-size: 0.8rem;
+  font-weight: bold;
+  text-transform: uppercase;
+  color: #999;
+}
+
+.selected .selection-indicator {
+  background: #8BEB75;
+  color: white;
+}
+
+.button-box{
   display: flex;
   justify-content: center;
-  margin-top: 20px;
-  padding-bottom: 8px;
 }
+
+.check-button {
+  background-color: #8BEB75;
+  color: white;
+  border: none;
+  border-radius: 50px;
+  padding: 15px 60px;
+  font-size: 1.1rem;
+  font-weight: bold;
+  box-shadow: 0 4px 15px rgba(100, 221, 23, 0.3);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.check-button:hover:not(:disabled) {
+  background-color: #8BEB75;
+  transform: translateY(-2px);
+}
+
 .check-button:disabled {
-  opacity: 0.6;
+  background-color: #e0e0e0;
+  color: #9e9e9e;
+  box-shadow: none;
   cursor: not-allowed;
 }
-.loading {
-  text-align: center;
-  margin-top: 40px;
-  font-size: 1rem;
-}
-.game-page {
-  min-height: 100vh;
-  padding: 8px 16px 150px;
-  box-sizing: border-box;
-}
-.content-wrapper {
-  max-width: 1100px;
-  margin: 0 auto;
-}
-@media (max-width: 900px) {
-  .articles-grid {
-    grid-template-columns: minmax(280px, 520px);
-    gap: 20px;
-  }
 
-  .article-card {
-    min-height: auto;
-  }
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid #f3f3f3;
+  border-top: 4px solid #8BEB75;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin: 0 auto 10px;
 }
-@media (max-width: 600px) {
-  .articles-grid {
-    padding: 16px 8px;
-    grid-template-columns: 1fr;
-  }
 
-  .article-content {
-    padding: 16px;
-  }
-
-  .article-content h3 {
-    font-size: 1.05rem;
-  }
-
-  .article-content p {
-    font-size: 0.95rem;
-  }
-
-  .check-button {
-    width: 100%;
-    max-width: 260px;
-  }
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
 }
+
+/* Intro Popup Styles */
 .intro-popup-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.35);
+  background: rgba(0, 0, 0, 0.5);
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 9998;
+  z-index: 9999;
   padding: 20px;
-  box-sizing: border-box;
 }
+
 .intro-popup-card {
   background: white;
   border: 4px solid #8BEB75;
   border-radius: 24px;
-  padding: 28px 24px;
-  width: min(700px, 100%);
+  padding: 30px;
+  max-width: 550px;
+  width: 100%;
   text-align: center;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.2);
 }
+
 .intro-popup-title {
-  margin: 0 0 16px;
+  font-family: 'Georgia', serif;
   font-size: 2rem;
+  margin-bottom: 15px;
 }
+
 .intro-popup-text {
-  margin: 0 0 24px;
   font-size: 1.1rem;
   line-height: 1.6;
+  margin-bottom: 25px;
+  color: #444;
 }
+
 .intro-popup-button {
-  background: #8BEB75;
-  border: 2px solid #5b8e4b;
-  border-radius: 14px;
-  padding: 12px 24px;
-  font-weight: 700;
+  background-color: #8BEB75;
+  color: white;
+  border: none;
+  border-radius: 50px;
+  padding: 12px 40px;
+  font-size: 1.1rem;
+  font-weight: bold;
   cursor: pointer;
+  transition: transform 0.2s;
+}
+
+.intro-popup-button:hover {
+  transform: scale(1.05);
 }
 </style>
