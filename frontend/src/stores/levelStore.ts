@@ -70,14 +70,14 @@ export const useLevelStore = defineStore('levelStore', {
         const response = await fetch(`http://localhost:8080/api/locations/${locationId}/level/${levelNumber}`);
 
         if (!response.ok) {
-          throw new Error(`Server svarte med status: ${response.status}`);
+          throw new Error(`Server answered with status: ${response.status}`);
         }
 
         const data = (await response.json()) as LevelData;
         this.currentLevel = data;
       } catch (err) {
-        this.error = "Kunne ikke hente oppgaven fra serveren.";
-        console.error("Fetch feil:", err);
+        this.error = "Could not fetch task from server.";
+        console.error("Fetch error:", err);
       } finally {
         this.isLoading = false;
       }
@@ -89,7 +89,7 @@ export const useLevelStore = defineStore('levelStore', {
       try {
         const response = await fetch(`http://localhost:8080/api/locations/${locationId}/intro`);
 
-        if (!response.ok) throw new Error("Kunne ikke hente intro");
+        if (!response.ok) throw new Error("Could not fetch intro");
 
         const data = await response.json();
         this.introNote = {
@@ -98,7 +98,7 @@ export const useLevelStore = defineStore('levelStore', {
         };
       } catch (error) {
         console.error('Fetch error:', error);
-        this.error = 'Kunne ikke laste introduksjonen.';
+        this.error = 'Could not load introduction.';
       } finally {
         this.isLoading = false;
       }
