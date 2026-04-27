@@ -22,11 +22,14 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.List;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -63,7 +66,8 @@ class StopPointControllerTest {
         );
 
         List<StopPointResponseStripped> stops = List.of(
-                new StopPointResponseStripped("Stop 1", "/assets/stop-1.png", false)
+                new StopPointResponseStripped("Stop 1", "/assets/stop-1.png", false),
+                new StopPointResponseStripped("Stop 2", "/assets/stop-2.png", true)
         );
 
         when(authenticatedUserResolver.resolve(authentication)).thenReturn(authenticatedUser);
@@ -79,8 +83,76 @@ class StopPointControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].title").value("Stop 1"))
                 .andExpect(jsonPath("$[0].assetUrl").value("/assets/stop-1.png"))
-                .andExpect(jsonPath("$[0].locked").value(false));
+                .andExpect(jsonPath("$[0].locked").value(false))
+                .andExpect(jsonPath("$[1].title").value("Stop 2"))
+                .andExpect(jsonPath("$[1].assetUrl").value("/assets/stop-2.png"))
+                .andExpect(jsonPath("$[1].locked").value(true));
 
         verify(stopPointService).getPathStops("actual-user");
+    }
+
+    @Test
+    void availableStops_shouldReturnEmptyArrayWhenUserHasNoStops() throws Exception {
+        User authenticatedUser = new User();
+        authenticatedUser.setUsername("actual-user");
+        Authentication authentication = UsernamePasswordAuthenticationToken.authenticated(
+                authenticatedUser,
+                null,
+                List.of()
+        );
+
+        when(authenticatedUserResolver.resolve(authentication)).thenReturn(authenticatedUser);
+        when(stopPointService.getPathStops("actual-user")).thenReturn(List.of());
+
+        mockMvc.perform(post("/stop/available")
+                        .with(csrf())
+                        .with(authentication(authentication))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(
+                                java.util.Map.of("username", "posted-user")
+                        )))
+                .andExpect(status().isOk())
+                .andExpect(content().json("[]"));
+
+        verify(stopPointService).getPathStops("actual-user");
+    }
+
+    @Test
+    void availableStops_shouldRequireAuthentication() throws Exception {
+        mockMvc.perform(post("/stop/available")
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "username": "posted-user"
+                                }
+                                """))
+                .andExpect(status().isForbidden());
+
+        verify(stopPointService, never()).getPathStops(any());
+    }
+
+    @Test
+    void availableStops_shouldRejectInvalidPayload() throws Exception {
+        User authenticatedUser = new User();
+        authenticatedUser.setUsername("actual-user");
+        Authentication authentication = UsernamePasswordAuthenticationToken.authenticated(
+                authenticatedUser,
+                null,
+                List.of()
+        );
+
+        mockMvc.perform(post("/stop/available")
+                        .with(csrf())
+                        .with(authentication(authentication))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "username": ""
+                                }
+                                """))
+                .andExpect(status().isBadRequest());
+
+        verify(stopPointService, never()).getPathStops(any());
     }
 }
