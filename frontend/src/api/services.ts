@@ -38,6 +38,19 @@ export interface SubmitTaskResponse {
     explanation: string
     stopPointCompleted: boolean
 }
+export interface IntroNote {
+    title: string;
+    text: string;
+}
+
+export interface LevelResponse {
+    level: number;
+    taskType: string;
+    description?: string;
+    explanation: string;
+    content: any;
+    options?: any[];
+}
 
 export const gameApi = {
   startSession: () =>
@@ -49,17 +62,12 @@ export const gameApi = {
       payload
     ),
 }
+export const levelApi = {
+    fetchIntro: (locationId: number) =>
+        api.get<IntroNote>(`/locations/${locationId}/intro`),
 
-export const testApi = {
-    test: () => api.get('/test')
-}
-
-export const testApi2 = {
-    test: () => api.get('/test2')
-}
-
-export const testApi3 = {
-    test: () => api.get('/test3')
+    fetchLevel: (locationId: number, levelNumber: number) =>
+        api.get<LevelResponse>(`/locations/${locationId}/level/${levelNumber}`),
 }
 
 export const authApi = {
