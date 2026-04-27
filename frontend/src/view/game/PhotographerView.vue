@@ -4,6 +4,7 @@ import { useRouter } from "vue-router";
 import { useLevelStore } from "@/stores/levelStore.ts";
 import GameHeader from "@/components/game/GameHeader.vue";
 import TaskResultPopup from "@/components/game/TaskResultPopup.vue";
+import IntroPopup from '@/view/game/IntroNote.vue'
 
 const router = useRouter()
 const levelStore = useLevelStore()
@@ -171,16 +172,13 @@ const popupSubtitle = computed(() => {
         </div>
       </div>
 
-      <div v-if="showIntroPopup && levelStore.introNote" class="intro-popup-overlay">
-        <div class="intro-popup-card">
-          <h2 class="intro-popup-title">{{ levelStore.introNote.title }}</h2>
-          <p class="intro-popup-text">{{ levelStore.introNote.text }}</p>
-
-          <button class="intro-popup-button" @click="closeIntroPopup">
-            Start oppdrag
-          </button>
-        </div>
-      </div>
+      <IntroPopup
+          :visible="showIntroPopup"
+          :title="levelStore.introNote?.title || ''"
+          :text="levelStore.introNote?.text || ''"
+          button-color="#3498db"
+          @start="showIntroPopup = false"
+      />
 
       <TaskResultPopup
           :visible="showPopup"
@@ -288,50 +286,6 @@ const popupSubtitle = computed(() => {
   background: #ccc;
   cursor: not-allowed;
 }
-
-.intro-popup-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.35);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 9998;
-  padding: 20px;
-  box-sizing: border-box;
-}
-
-.intro-popup-card {
-  background: white;
-  border: 4px solid var(--color-primary-blue);
-  border-radius: 24px;
-  padding: 28px 24px;
-  width: min(700px, 100%);
-  text-align: center;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
-}
-
-.intro-popup-title {
-  margin: 0 0 16px;
-  font-size: 2rem;
-}
-
-.intro-popup-text {
-  margin: 0 0 24px;
-  font-size: 1.1rem;
-  line-height: 1.6;
-}
-
-.intro-popup-button {
-  background: var(--color-primary-blue);
-  border: 2px solid var(--color-primary-blue-dark);
-  color: white;
-  border-radius: 14px;
-  padding: 12px 24px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
 @media (max-width: 1100px) {
   .cards-grid.three-cards {
     grid-template-columns: repeat(2, minmax(220px, 280px));

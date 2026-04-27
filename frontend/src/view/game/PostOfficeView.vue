@@ -3,7 +3,8 @@ import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import TaskResultPopup from '@/components/game/TaskResultPopup.vue'
 import GameHeader from '@/components/game/GameHeader.vue'
-import { useLevelStore, type EmailContent } from "@/stores/levelStore.ts"
+import { useLevelStore, type EmailContent, type AnswerOption } from "@/stores/levelStore.ts"
+import IntroPopup from '@/view/game/IntroNote.vue'
 
 const router = useRouter()
 const levelStore = useLevelStore()
@@ -307,14 +308,13 @@ const popupPrimaryText = computed(() => {
         </section>
       </section>
 
-      <!-- Intro popup -->
-      <div v-if="showIntroPopup && levelStore.introNote" class="intro-popup-overlay">
-        <div class="intro-popup-card">
-          <h2 class="intro-popup-title">{{ levelStore.introNote.title }}</h2>
-          <p class="intro-popup-text">{{ levelStore.introNote.text }}</p>
-          <button class="intro-popup-button" @click="closeIntroPopup">Start oppdrag</button>
-        </div>
-      </div>
+      <IntroPopup
+          :visible="showIntroPopup"
+          :title="levelStore.introNote?.title || ''"
+          :text="levelStore.introNote?.text || ''"
+          button-color="#DEC85BFF"
+          @start="showIntroPopup = false"
+      />
 
       <TaskResultPopup
         :visible="showPopup"
@@ -610,41 +610,6 @@ const popupPrimaryText = computed(() => {
   cursor: not-allowed;
 }
 
-/* Intro popup */
-.intro-popup-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.4);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 9998;
-  padding: 20px;
-}
-
-.intro-popup-card {
-  background: white;
-  border: 4px solid #FFB74D;
-  border-radius: 24px;
-  padding: 28px 24px;
-  width: min(700px, 100%);
-  text-align: center;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
-}
-
-.intro-popup-title { margin: 0 0 16px; font-size: 2rem; }
-.intro-popup-text { margin: 0 0 24px; font-size: 1.1rem; line-height: 1.6; }
-.intro-popup-button {
-  background: var(--color-submit, #FFB74D);
-  border: none;
-  color: white;
-  border-radius: var(--radius-pill, 50px);
-  padding: 12px 32px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-/* Responsive */
 @media (max-width: 1100px) and (min-width: 821px) {
   .content-grid { grid-template-columns: 1fr; gap: 20px; }
   .phone-frame { width: min(620px, 95%); aspect-ratio: 16 / 9; padding: 20px 40px; justify-content: center;}

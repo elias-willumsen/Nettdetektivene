@@ -4,6 +4,7 @@ import { useRouter } from "vue-router";
 import { useLevelStore } from "@/stores/levelStore.ts";
 import GameHeader from "@/components/game/GameHeader.vue";
 import TaskResultPopup from "@/components/game/TaskResultPopup.vue";
+import IntroPopup from "@/view/game/IntroNote.vue";
 
 const levelStore = useLevelStore();
 const router = useRouter();
@@ -119,17 +120,13 @@ const goToMap = () => router.push('/pupil/temp-game-map');
       <p>Henter dagens nyheter...</p>
     </div>
 
-    <div v-if="showIntroPopup && levelStore.introNote" class="intro-popup-overlay">
-      <div class="intro-popup-card">
-        <h2 class="intro-popup-title">{{ levelStore.introNote.title }}</h2>
-        <p class="intro-popup-text">
-          {{ levelStore.introNote.text }}
-        </p>
-        <button class="intro-popup-button" @click="closeIntroPopup">
-          Start oppdrag
-        </button>
-      </div>
-    </div>
+    <IntroPopup
+        :visible="showIntroPopup"
+        :title="levelStore.introNote?.title || ''"
+        :text="levelStore.introNote?.text || ''"
+        button-color="#8BEB75"
+        @start="showIntroPopup = false"
+    />
 
     <TaskResultPopup
         :visible="showPopup"
@@ -149,6 +146,7 @@ const goToMap = () => router.push('/pupil/temp-game-map');
 .news-page {
   padding-bottom: 50px;
   min-height: 100vh;
+  background: #e7ffdf;
 }
 
 .articles-grid {
@@ -299,57 +297,5 @@ const goToMap = () => router.push('/pupil/temp-game-map');
 @keyframes spin {
   0% { transform: rotate(0deg); }
   100% { transform: rotate(360deg); }
-}
-
-/* Intro Popup Styles */
-.intro-popup-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.5);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 9999;
-  padding: 20px;
-}
-
-.intro-popup-card {
-  background: white;
-  border: 4px solid #8BEB75;
-  border-radius: 24px;
-  padding: 30px;
-  max-width: 550px;
-  width: 100%;
-  text-align: center;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.2);
-}
-
-.intro-popup-title {
-  font-family: 'Georgia', serif;
-  font-size: 2rem;
-  margin-bottom: 15px;
-}
-
-.intro-popup-text {
-  font-size: 1.1rem;
-  line-height: 1.6;
-  margin-bottom: 25px;
-  color: #444;
-}
-
-.intro-popup-button {
-  background-color: #8BEB75;
-  color: white;
-  border: none;
-  border-radius: 50px;
-  padding: 12px 40px;
-  font-size: 1.1rem;
-  font-weight: bold;
-  cursor: pointer;
-  transition: transform 0.2s;
-}
-
-.intro-popup-button:hover {
-  transform: scale(1.05);
 }
 </style>
