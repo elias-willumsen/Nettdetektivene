@@ -27,6 +27,11 @@ export interface EmailContent {
   link: string;
 }
 
+export type IntroNote = {
+  title: string;
+  text: string;
+}
+
 export type LevelContent = Article[] | EmailContent | ImageAuthCard[];
 
 export interface LevelData {
@@ -36,14 +41,16 @@ export interface LevelData {
   explanation: string;
   content: LevelContent;
   options?: AnswerOption[];
+
 }
 
 
 export const useLevelStore = defineStore('levelStore', {
   state: () => ({
     currentLevel: null as LevelData | null,
+    introNote: null as IntroNote | null,
     isLoading: false,
-    error: null as string | null
+    error: null as string | null,
   }),
 
   actions: {
@@ -63,6 +70,27 @@ export const useLevelStore = defineStore('levelStore', {
       } catch (err) {
         this.error = "Kunne ikke hente oppgaven fra serveren.";
         console.error("Fetch feil:", err);
+      } finally {
+        this.isLoading = false;
+      }
+    },
+    async fetchIntroNote(locationId: number) {
+      this.isLoading = true;
+      this.introNote = null;
+
+      try {
+        const response = await fetch(`http://localhost:8080/api/locations/${locationId}/intro`);
+
+        if (!response.ok) throw new Error("Kunne ikke hente intro");
+
+        const data = await response.json();
+        this.introNote = {
+          title: data.title,
+          text: data.text
+        };
+      } catch (error) {
+        console.error('Fetch error:', error);
+        this.error = 'Kunne ikke laste introduksjonen.';
       } finally {
         this.isLoading = false;
       }

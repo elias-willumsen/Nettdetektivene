@@ -3,7 +3,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import TaskResultPopup from '@/components/game/TaskResultPopup.vue'
 import GameHeader from '@/components/game/GameHeader.vue'
-import { useLevelStore, type EmailContent, type AnswerOption } from "@/stores/levelStore"
+import { useLevelStore, type EmailContent, type AnswerOption } from "@/stores/levelStore.ts"
 
 const router = useRouter()
 const levelStore = useLevelStore()
@@ -11,10 +11,12 @@ const levelStore = useLevelStore()
 const LOCATION_ID = 1;
 const TOTAL_LEVELS = 3;
 
-const currentLevelNumber = ref(1);
-const selectedOptionIndex = ref<number | null>(null);
-const hasSubmitted = ref(false);
-const isCorrect = ref<boolean | null>(null);
+const showPopup = ref(false)
+const showIntroPopup = ref(false)
+const isCorrect = ref<boolean | null>(null)
+const selectedOptionIndex = ref<number | null>(null)
+const hasSubmitted = ref(false)
+const currentLevelNumber = ref(1)
 
 const emailContent = computed(() => {
   if (levelStore.currentLevel?.taskType === 'EMAIL_DETECTOR') {
@@ -28,11 +30,16 @@ const emailOptions = computed(() => {
 });
 
 onMounted(async () => {
+  await levelStore.fetchIntroNote(LOCATION_ID);
+  if (levelStore.introNote) {
+    showIntroPopup.value = true;
+  }
+
   await loadCurrentLevel();
 });
 
 async function loadCurrentLevel() {
-  await levelStore.fetchLevel(LOCATION_ID, Number(currentLevelNumber.value));
+  await levelStore.fetchLevel(LOCATION_ID, currentLevelNumber.value);
 }
 
 function selectOption(index: number) {
@@ -47,8 +54,13 @@ function submitAnswer() {
   if (selected) {
     isCorrect.value = selected.isCorrect;
     hasSubmitted.value = true;
+    showPopup.value = true;
   }
 }
+
+const closeIntroPopup = () => {
+  showIntroPopup.value = false;
+};
 
 async function handlePrimaryAction() {
   if (isCorrect.value) {
@@ -57,12 +69,13 @@ async function handlePrimaryAction() {
       resetState();
       await loadCurrentLevel();
     } else {
-      goToMap();
+      router.push('/pupil/temp-game-map');
     }
   } else {
     hasSubmitted.value = false;
     selectedOptionIndex.value = null;
     isCorrect.value = null;
+    showPopup.value = false;
   }
 }
 
@@ -70,70 +83,66 @@ function resetState() {
   selectedOptionIndex.value = null;
   hasSubmitted.value = false;
   isCorrect.value = null;
+  showPopup.value = false;
 }
 
 function goToMap() {
   router.push('/pupil/temp-game-map');
 }
 
-const popupTitle = computed(() => isCorrect.value ? 'Fantastisk!' : 'Ikke helt riktig');
-
+const popupTitle = computed(() => isCorrect.value ? 'Bra jobbet!' : 'Vær forsiktig...');
 const popupSubtitle = computed(() => {
   if (isCorrect.value) {
     return currentLevelNumber.value === TOTAL_LEVELS
-        ? 'Du har fullført alle oppgavene på Postkontoret!'
-        : `Du klarte oppgave ${currentLevelNumber.value} av ${TOTAL_LEVELS}`;
+        ? 'Du har sjekket all posten og avslørt svindlerne!'
+        : `Du fullførte nivå ${currentLevelNumber.value} av ${TOTAL_LEVELS}.`;
   }
-  return 'Vi trenger deg tilbake på saken, detektiv';
-});
-
-const secondaryBtnText = computed(() => {
-  if (isCorrect.value && currentLevelNumber.value === TOTAL_LEVELS) return undefined;
-  return "Tilbake til kartet";
+  return 'Dette ser ut som en mistenkelig e-post.';
 });
 </script>
 
 <template>
-  <section class="profile-page">
+  <section class="profile-page postoffice-view">
     <div class="post-office-view" v-if="levelStore.currentLevel && emailContent">
       <GameHeader
           title="Postkontoret"
           :level="currentLevelNumber"
           :total-levels="TOTAL_LEVELS"
-          :desc="levelStore.currentLevel.description ||'Les e-posten nøye og velg hva du ville gjort.'"
+          :desc="levelStore.currentLevel.description || 'Vurder e-posten i telefonen.'"
           color="#FFB74D"
-          variant="post-office"
       />
+
+      <p v-if="levelStore.error" class="error-text">
+        {{ levelStore.error }}
+      </p>
 
       <section class="content-grid">
         <section class="phone-wrapper">
           <div class="phone-frame">
-            <div class="phone-speaker left"></div>
-            <div class="phone-speaker right"></div>
-            <div class="phone-camera"></div>
-
+            <div class="phone-notch"></div>
             <div class="phone-screen">
-              <div class="email-card">
-                <div class="email-meta">
+              <div class="email-app">
+                <div class="email-header">
                   <p><span>Fra:</span> {{ emailContent.sender }}</p>
-                  <p><span>Emne:</span> {{ (levelStore.currentLevel as any).content.title || 'Viktig beskjed' }}</p>
+                  <p><span>Emne:</span> {{ emailContent.title }}</p>
                 </div>
-                <div class="email-body">
+                <div class="email-content">
                   <p>{{ emailContent.text }}</p>
-                  <p class="link-line" v-if="emailContent.link">{{ emailContent.link }}</p>
+                  <p class="email-link" v-if="emailContent.link">{{ emailContent.link }}</p>
                 </div>
               </div>
             </div>
+            <div class="phone-home-indicator"></div>
           </div>
         </section>
 
-        <section class="question-section">
-          <h2>Hva er det tryggeste valget?</h2>
-          <div class="options">
+        <section class="action-section">
+          <h2>Hva vil du gjøre?</h2>
+          <div class="options-list">
             <button
                 v-for="(option, index) in emailOptions"
                 :key="index"
-                class="option-button"
+                class="option-card"
                 :class="{
                   selected: selectedOptionIndex === index,
                   disabled: hasSubmitted || levelStore.isLoading
@@ -141,51 +150,62 @@ const secondaryBtnText = computed(() => {
                 :disabled="hasSubmitted || levelStore.isLoading"
                 @click="selectOption(index)"
             >
-              <span>{{ option.text }}</span>
+              {{ option.text }}
             </button>
           </div>
 
           <button
-              class="submit-button"
+              class="check-btn"
               :disabled="selectedOptionIndex === null || hasSubmitted || levelStore.isLoading"
               @click="submitAnswer"
           >
-            {{ levelStore.isLoading ? 'Henter...' : 'Sjekk svar' }}
+            {{ levelStore.isLoading ? 'Laster...' : 'Sjekk e-post' }}
           </button>
         </section>
       </section>
 
+      <div v-if="showIntroPopup && levelStore.introNote" class="intro-overlay">
+        <div class="intro-card">
+          <h2>{{ levelStore.introNote.title }}</h2>
+          <p>{{ levelStore.introNote.text }}</p>
+          <button class="start-btn" @click="closeIntroPopup">Start oppdrag</button>
+        </div>
+      </div>
+
       <TaskResultPopup
-          :visible="hasSubmitted"
-          :is-correct="isCorrect === true"
+          :visible="showPopup"
+          :is-correct="isCorrect ?? false"
           :title="popupTitle"
           :subtitle="popupSubtitle"
-          :main-text="isCorrect ? 'Du avslørte svindelen som en ekte mesterdetektiv!' : ''"
-          :tip-text="!isCorrect ? levelStore.currentLevel.explanation : ''"
-          note-text="Ny kunnskap er lagt til i notatblokken!"
-          :primary-button-text="isCorrect ? (currentLevelNumber < TOTAL_LEVELS ? 'Neste oppdrag' : 'Til kartet') : 'Prøv på nytt'"
-          :secondary-button-text="secondaryBtnText"
+          :tip-text="!isCorrect ? levelStore.currentLevel?.explanation : ''"
+          :primary-button-text="isCorrect ? (currentLevelNumber < TOTAL_LEVELS ? 'Neste' : 'Ferdig') : 'Prøv igjen'"
+          :secondary-button-text="'Til kartet'"
           @primary="handlePrimaryAction"
           @secondary="goToMap"
       />
     </div>
 
-    <div v-else-if="levelStore.isLoading" class="loading-box">
-      Laster inn e-post...
+    <div v-else-if="levelStore.isLoading" class="loading-container">
+      <div class="spinner"></div>
+      <p>Henter posten...</p>
     </div>
   </section>
 </template>
 
-
 <style scoped>
+.profile-page.postoffice-view {
+  min-height: 100vh;
+  background-color: #fff9f2;
+  padding: 20px;
+}
+
 .post-office-view {
-  max-width: 1120px;
+  max-width: 1000px;
   margin: 0 auto;
   padding: 4px 0 8px;
   display: grid;
   gap: 12px;
   box-sizing: border-box;
-  font-family: var(--font-family);
 }
 
 :deep(.content) {
@@ -248,8 +268,8 @@ const secondaryBtnText = computed(() => {
 }
 
 .phone-screen {
-  background: var(--color-background-page);
-  border-radius: 24px;
+  background: white;
+  border-radius: 30px;
   overflow: hidden;
   min-height: clamp(300px, 36vh, 420px);
 }
@@ -280,46 +300,65 @@ const secondaryBtnText = computed(() => {
   padding: 16px 18px 18px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
 }
 
-.email-body p {
-  margin: 0;
-  font-size: 0.94rem;
-  line-height: 1.35;
-  color: var(--color-text);
-  word-break: break-word;
+.email-app {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
 }
 
-.link-line {
-  color: var(--color-link);
+.email-header {
+  padding: 20px;
+  background: #f1f1f1;
+  border-bottom: 1px solid #ddd;
+  font-size: 0.9rem;
+}
+
+.email-header span { font-weight: bold; }
+
+.email-content {
+  padding: 20px;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.email-link {
+  color: #007aff;
   text-decoration: underline;
+  margin-top: 15px;
+  font-size: 0.9rem;
 }
 
-.question-section {
-  width: 100%;
-  background: var(--color-background-panel);
-  border: var(--border-width-normal) solid var(--color-panel-border);
-  border-radius: var(--radius-lg);
-  padding: 16px 16px 18px;
-  box-sizing: border-box;
-}
+.action-section h2 { margin-bottom: 20px; }
 
-.question-section h2 {
-  margin: 0 0 14px;
-  font-size: 1.2rem;
-  color: var(--color-text-heading);
-}
-
-.options {
+.options-list {
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
-.option-button {
+.check-btn {
   width: 100%;
+  margin-top: 20px;
+  padding: 16px;
+  background: #FFB74D;
+  color: white;
+  border: none;
+  border-radius: 50px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.check-btn:disabled { background: #ccc; }
+
+/* Popups */
+.intro-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
   display: flex;
+  justify-content: center;
   align-items: center;
   gap: 14px;
   padding: 14px 16px;
@@ -343,13 +382,20 @@ const secondaryBtnText = computed(() => {
   background: var(--color-background-option-selected);
 }
 
-.option-button.disabled {
-  cursor: default;
+.intro-card {
+  background: white;
+  padding: 40px;
+  border-radius: 24px;
+  max-width: 500px;
+  text-align: center;
+  border: 4px solid #FFB74D;
 }
 
-.submit-button {
-  margin-top: 14px;
-  padding: 11px 20px;
+.start-btn {
+  margin-top: 20px;
+  padding: 12px 30px;
+  background: #FFB74D;
+  color: white;
   border: none;
   font-size: 0.95rem;
   font-weight: 700;
@@ -380,7 +426,6 @@ const secondaryBtnText = computed(() => {
   display: none;
 }
 
-/* Tablet: stacked, but still landscape */
 @media (max-width: 1100px) and (min-width: 881px) {
   .content-grid {
     grid-template-columns: 1fr;
@@ -406,7 +451,6 @@ const secondaryBtnText = computed(() => {
   }
 }
 
-/* Mobile: stacked + portrait */
 @media (max-width: 880px) {
   .content-grid {
     grid-template-columns: 1fr;

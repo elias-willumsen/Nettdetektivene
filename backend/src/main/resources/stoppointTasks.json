@@ -144,6 +144,7 @@
     {
       "stopId": 2,
       "name": "Fotografen",
+      "description": "Vurder om bildene er ekte, KI-genererte eller manipulerte. Vi trenger deg på saken, detektiv!",
       "levels": [
         {
           "level": 1,

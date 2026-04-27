@@ -34,4 +34,17 @@ public class LevelController {
         }
         return null;
     }
+    @GetMapping("/locations/{locationId}/intro")
+    public JsonNode getStopPointIntro(@PathVariable int locationId) {
+        for (JsonNode stop : fullGameData.get("stopPoints")) {
+            if (stop.get("stopId").asInt() == locationId) {
+                ObjectMapper mapper = new ObjectMapper();
+                com.fasterxml.jackson.databind.node.ObjectNode intro = mapper.createObjectNode();
+                intro.put("title", stop.get("name").asText());
+                intro.put("text", stop.get("description").asText());
+                return intro;
+            }
+        }
+        return null;
+    }
 }

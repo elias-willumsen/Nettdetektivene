@@ -9,6 +9,7 @@ const levelStore = useLevelStore();
 const router = useRouter();
 
 const showPopup = ref(false);
+const showIntroPopup = ref(false);
 const isCorrect = ref(false);
 const selectedArticleIndex = ref<number | null>(null);
 
@@ -17,8 +18,16 @@ const totalLevels = 3;
 const locationId = 0;
 
 onMounted(async () => {
+  await levelStore.fetchIntroNote(locationId);
+  if (levelStore.introNote) {
+    showIntroPopup.value = true;
+  }
   await levelStore.fetchLevel(locationId, currentLevelNumber.value);
 });
+
+const closeIntroPopup = () => {
+  showIntroPopup.value = false;
+};
 
 const getCategory = (index: number) => {
   return index === 0 ? 'AKTUELT' : 'NYHETER';
@@ -110,6 +119,18 @@ const goToMap = () => router.push('/pupil/temp-game-map');
       <p>Henter dagens nyheter...</p>
     </div>
 
+    <div v-if="showIntroPopup && levelStore.introNote" class="intro-popup-overlay">
+      <div class="intro-popup-card">
+        <h2 class="intro-popup-title">{{ levelStore.introNote.title }}</h2>
+        <p class="intro-popup-text">
+          {{ levelStore.introNote.text }}
+        </p>
+        <button class="intro-popup-button" @click="closeIntroPopup">
+          Start oppdrag
+        </button>
+      </div>
+    </div>
+
     <TaskResultPopup
         :visible="showPopup"
         :is-correct="isCorrect"
@@ -127,6 +148,7 @@ const goToMap = () => router.push('/pupil/temp-game-map');
 <style scoped>
 .news-page {
   padding-bottom: 50px;
+  min-height: 100vh;
 }
 
 .articles-grid {
@@ -277,5 +299,57 @@ const goToMap = () => router.push('/pupil/temp-game-map');
 @keyframes spin {
   0% { transform: rotate(0deg); }
   100% { transform: rotate(360deg); }
+}
+
+/* Intro Popup Styles */
+.intro-popup-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  padding: 20px;
+}
+
+.intro-popup-card {
+  background: white;
+  border: 4px solid #8BEB75;
+  border-radius: 24px;
+  padding: 30px;
+  max-width: 550px;
+  width: 100%;
+  text-align: center;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+}
+
+.intro-popup-title {
+  font-family: 'Georgia', serif;
+  font-size: 2rem;
+  margin-bottom: 15px;
+}
+
+.intro-popup-text {
+  font-size: 1.1rem;
+  line-height: 1.6;
+  margin-bottom: 25px;
+  color: #444;
+}
+
+.intro-popup-button {
+  background-color: #8BEB75;
+  color: white;
+  border: none;
+  border-radius: 50px;
+  padding: 12px 40px;
+  font-size: 1.1rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+
+.intro-popup-button:hover {
+  transform: scale(1.05);
 }
 </style>

@@ -7,6 +7,7 @@ defineProps<{
   color: string;
   variant?: 'default' | 'post-office';
   textColor?: string;
+  stepColor?: string;
 }>();
 </script>
 
@@ -15,7 +16,9 @@ defineProps<{
     <div class="title-section">
       <h1>Oppdrag: {{ title }}</h1>
       <div class="progress-container">
-        <span class="step-text">Steg {{ level }} av {{ totalLevels }}</span>
+        <span class="step-text" :style="{ color: $props.stepColor ?? '' }">
+          Steg {{ level }} av {{ totalLevels }}
+        </span>
         <div class="progress-bar">
           <div
               class="progress-fill"

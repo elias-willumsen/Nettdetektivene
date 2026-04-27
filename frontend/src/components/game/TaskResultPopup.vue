@@ -13,39 +13,95 @@ interface Props {
   secondaryButtonText?: string
 }
 
-const props = defineProps<Props>()
+defineProps<Props>()
 
 const emit = defineEmits<{
   (e: 'primary'): void
   (e: 'secondary'): void
 }>()
 
-const confettiPieces = computed(() =>
-  Array.from({ length: 28 }, (_, i) => ({
+const rainPieces = computed(() =>
+  Array.from({ length: 140 }, (_, i) => ({
     id: i,
-    left: `${(i * 3.5) % 100}%`,
-    delay: `${(i % 7) * 0.12}s`,
-    duration: `${2.2 + (i % 5) * 0.25}s`,
-    rotate: `${(i % 2 === 0 ? 1 : -1) * (20 + i * 7)}deg`
+    left: `${Math.random() * 100}%`,
+    top: `${-10 - Math.random() * 25}%`,
+    driftX: `${-220 + Math.random() * 320}px`,
+    delay: `${0 + Math.random() * 0.65}s`,
+    duration: `${2.6 + Math.random() * 1.8}s`,
+    rotateStart: `${Math.random() * 360}deg`,
+    rotateEnd: `${540 + Math.random() * 720}deg`,
+    width: `${6 + Math.random() * 10}px`,
+    height: `${10 + Math.random() * 18}px`,
+    radius: Math.random() > 0.7 ? '50%' : '2px'
   }))
 )
+
+const burstPieces = computed(() =>
+  Array.from({ length: 300 }, (_, i) => ({
+    id: i,
+    originX: `${20 + (i % 5) * 15}%`,
+    originY: `${18 + (i % 3) * 8}%`,
+    driftX: `${-650 + Math.random() * 1300}px`,
+    driftY: `${-500 + Math.random() * 700}px`,
+    fallY: `${380 + Math.random() * 500}px`,
+    delay: `${Math.random() * 0.18}s`,
+    duration: `${1.8 + Math.random() * 1.4}s`,
+    rotateStart: `${Math.random() * 360}deg`,
+    rotateEnd: `${720 + Math.random() * 1080}deg`,
+    width: `${8 + Math.random() * 12}px`,
+    height: `${10 + Math.random() * 18}px`,
+    radius: Math.random() > 0.72 ? '50%' : '2px',
+    shape: i % 9 === 0 ? 'star' : 'rect'
+  }))
+) 
 </script>
 
 <template>
   <div v-if="visible" class="popup-overlay">
-    <div v-if="isCorrect" class="confetti-layer" aria-hidden="true">
-      <span
-        v-for="piece in confettiPieces"
-        :key="piece.id"
-        class="confetti-piece"
-        :style="{
-          left: piece.left,
-          animationDelay: piece.delay,
-          animationDuration: piece.duration,
-          transform: `rotate(${piece.rotate})`
-        }"
-      />
-    </div>
+    <template v-if="isCorrect">
+            <div class="confetti-layer" aria-hidden="true">
+        <span
+          v-for="piece in rainPieces"
+          :key="`rain-${piece.id}`"
+          class="confetti-piece"
+          :style="{
+            left: piece.left,
+            top: piece.top,
+            width: piece.width,
+            height: piece.height,
+            borderRadius: piece.radius,
+            animationDelay: piece.delay,
+            animationDuration: piece.duration,
+            '--drift-x': piece.driftX,
+            '--rotate-start': piece.rotateStart,
+            '--rotate-end': piece.rotateEnd
+          }"
+        />
+      </div>
+      <div class="burst-layer" aria-hidden="true">
+        <span
+          v-for="piece in burstPieces"
+          :key="`burst-${piece.id}`"
+          class="burst-piece"
+          :class="piece.shape"
+          :style="{
+            left: piece.originX,
+            top: piece.originY,
+            width: piece.width,
+            height: piece.height,
+            borderRadius: piece.radius,
+            animationDelay: piece.delay,
+            animationDuration: piece.duration,
+            '--drift-x': piece.driftX,
+            '--drift-y': piece.driftY,
+            '--fall-y': piece.fallY,
+            '--rotate-start': piece.rotateStart,
+            '--rotate-end': piece.rotateEnd
+          }"
+        />
+      </div>
+      <div class="flash-ring" aria-hidden="true"></div>
+    </template>
 
     <div
       class="popup-card"
@@ -102,11 +158,12 @@ const confettiPieces = computed(() =>
   z-index: 9999;
   padding: 20px;
   box-sizing: border-box;
+  overflow: hidden;
 }
 
 .popup-card {
   position: relative;
-  z-index: 2;
+  z-index: 3;
   width: min(760px, 100%);
   border-radius: 32px;
   padding: 32px 28px;
@@ -206,7 +263,8 @@ const confettiPieces = computed(() =>
   border: 2px solid currentColor;
 }
 
-.confetti-layer {
+/* BIG EXPLOSION LAYER */
+.burst-layer {
   position: fixed;
   inset: 0;
   overflow: hidden;
@@ -214,38 +272,143 @@ const confettiPieces = computed(() =>
   z-index: 1;
 }
 
-.confetti-piece {
+.burst-piece {
   position: absolute;
-  top: -40px;
-  width: 14px;
-  height: 22px;
-  border-radius: 2px;
-  animation-name: confetti-fall;
-  animation-timing-function: linear;
+  opacity: 0;
+  animation-name: confetti-explode;
+  animation-timing-function: cubic-bezier(0.12, 0.82, 0.24, 1);
   animation-iteration-count: 1;
+  animation-fill-mode: forwards;
+  will-change: transform, opacity;
 }
 
-.confetti-piece:nth-child(4n + 1) {
+.burst-piece:nth-child(5n + 1) {
   background: #10b3c7;
 }
-.confetti-piece:nth-child(4n + 2) {
+.burst-piece:nth-child(5n + 2) {
   background: #f97316;
 }
-.confetti-piece:nth-child(4n + 3) {
+.burst-piece:nth-child(5n + 3) {
   background: #e5e11b;
 }
-.confetti-piece:nth-child(4n + 4) {
+.burst-piece:nth-child(5n + 4) {
   background: #8b5cf6;
 }
+.burst-piece:nth-child(5n + 5) {
+  background: #ff4fa3;
+}
 
-@keyframes confetti-fall {
+.burst-piece.star {
+  clip-path: polygon(
+    50% 0%,
+    61% 35%,
+    98% 35%,
+    68% 57%,
+    79% 91%,
+    50% 70%,
+    21% 91%,
+    32% 57%,
+    2% 35%,
+    39% 35%
+  );
+  border-radius: 0 !important;
+}
+
+@keyframes confetti-explode {
   0% {
-    transform: translateY(0) rotate(0deg);
+    transform: translate3d(0, 0, 0) scale(0.25) rotate(var(--rotate-start));
+    opacity: 0;
+  }
+  6% {
+    opacity: 1;
+  }
+  22% {
+    transform:
+      translate3d(calc(var(--drift-x) * 0.55), calc(var(--drift-y) * 0.55), 0)
+      scale(1.15)
+      rotate(calc(var(--rotate-end) * 0.45));
     opacity: 1;
   }
   100% {
-    transform: translateY(110vh) rotate(360deg);
+    transform:
+      translate3d(var(--drift-x), var(--fall-y), 0)
+      scale(0.95)
+      rotate(var(--rotate-end));
+    opacity: 0;
+  }
+}
+
+/* CONTINUED CONFETTI RAIN */
+.confetti-layer {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.confetti-piece {
+  position: absolute;
+  opacity: 0;
+  animation-name: confetti-rain;
+  animation-timing-function: linear;
+  animation-iteration-count: 1;
+  animation-fill-mode: forwards;
+  will-change: transform, opacity;
+}
+
+.confetti-piece:nth-child(5n + 1) {
+  background: #10b3c7;
+}
+.confetti-piece:nth-child(5n + 2) {
+  background: #f97316;
+}
+.confetti-piece:nth-child(5n + 3) {
+  background: #e5e11b;
+}
+.confetti-piece:nth-child(5n + 4) {
+  background: #8b5cf6;
+}
+.confetti-piece:nth-child(5n + 5) {
+  background: #ff4fa3;
+}
+
+@keyframes confetti-rain {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(var(--rotate-start));
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(var(--drift-x), 120vh, 0) rotate(var(--rotate-end));
+    opacity: 0;
+  }
+}
+
+.flash-ring {
+  position: fixed;
+  left: 50%;
+  top: 32%;
+  width: 120px;
+  height: 120px;
+  border: 10px solid rgba(255, 255, 255, 0.8);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  animation: flash-burst 0.8s ease-out forwards;
+  pointer-events: none;
+  z-index: 1;
+}
+
+@keyframes flash-burst {
+  0% {
+    transform: translate(-50%, -50%) scale(0.3);
     opacity: 0.95;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(4.2);
+    opacity: 0;
   }
 }
 
@@ -257,6 +420,10 @@ const confettiPieces = computed(() =>
   .popup-card {
     padding: 24px 18px;
     border-radius: 24px;
+  }
+
+  .flash-ring {
+    top: 28%;
   }
 }
 </style>

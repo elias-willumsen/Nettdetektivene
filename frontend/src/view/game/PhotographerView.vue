@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from "vue";
 import { useRouter } from "vue-router";
-import { useLevelStore } from "@/stores/levelStore";
+import { useLevelStore } from "@/stores/levelStore.ts";
 import GameHeader from "@/components/game/GameHeader.vue";
 import TaskResultPopup from "@/components/game/TaskResultPopup.vue";
 
@@ -9,6 +9,7 @@ const router = useRouter()
 const levelStore = useLevelStore()
 
 const showPopup = ref(false)
+const showIntroPopup = ref(false)
 const isCorrect = ref(false)
 const selectedAnswers = ref<Record<number, string>>({})
 
@@ -29,6 +30,11 @@ const photoContent = computed(() => {
 })
 
 onMounted(async () => {
+  await levelStore.fetchIntroNote(LOCATION_ID);
+  if (levelStore.introNote) {
+    showIntroPopup.value = true;
+  }
+
   await loadLevel();
 });
 
@@ -36,19 +42,15 @@ async function loadLevel() {
   await levelStore.fetchLevel(LOCATION_ID, currentLevelNumber.value);
 }
 
+const closeIntroPopup = () => {
+  showIntroPopup.value = false;
+};
+
 const getImgUrl = (imagePath: string | undefined): string => {
   if (!imagePath) return '';
-
-  const fileName = imagePath.split('/').pop();
-
-  const key = Object.keys(images).find(k => k.includes(fileName || ''));
-
-  if (key && images[key]) {
-    return images[key];
-  }
-
-  console.warn("Bilde ikke funnet i assets:", fileName);
-  return '';
+  const fileName = imagePath.split('/').pop() || '';
+  const key = Object.keys(images).find(k => k.includes(fileName));
+  return (key ? images[key] : '') || '';
 };
 
 const handleSelectOption = (cardIndex: number, optionText: string) => {
@@ -89,7 +91,7 @@ const handlePrimaryAction = async () => {
   } else {
     showPopup.value = false
   }
-}
+};
 
 const goToMap = () => {
   router.push('/pupil/temp-game-map');
@@ -97,7 +99,7 @@ const goToMap = () => {
 </script>
 
 <template>
-  <section class="profile-page">
+  <section class="profile-page photographer-view">
     <div class="game-page">
       <div class="content-wrapper">
         <template v-if="levelStore.currentLevel && levelStore.currentLevel.taskType === 'IMAGE_AUTH'">
@@ -156,18 +158,30 @@ const goToMap = () => {
         </template>
 
         <div v-else-if="levelStore.isLoading" class="loading">
-          Laster oppgaver...
+          <div class="spinner"></div>
+          <p>Laster oppgaver...</p>
+        </div>
+      </div>
+
+      <div v-if="showIntroPopup && levelStore.introNote" class="intro-popup-overlay">
+        <div class="intro-popup-card">
+          <h2 class="intro-popup-title">{{ levelStore.introNote.title }}</h2>
+          <p class="intro-popup-text">{{ levelStore.introNote.text }}</p>
+
+          <button class="intro-popup-button" @click="closeIntroPopup">
+            Start oppdrag
+          </button>
         </div>
       </div>
 
       <TaskResultPopup
           :visible="showPopup"
           :is-correct="isCorrect"
-          :title="isCorrect ? 'Helt rett!' : 'Ikke helt...'"
-          :subtitle="isCorrect ? 'Du ser forskjellen på ekte og falskt!' : 'Noe stemmer ikke. Se etter merkelige detaljer!'"
+          :title="isCorrect ? 'Helt konge!' : 'Noe er feil...'"
+          :subtitle="isCorrect ? 'Du har et falkeblikk for detaljer!' : 'Ta en nærmere kikk på bildene en gang til.'"
           :tip-text="!isCorrect ? levelStore.currentLevel?.explanation : ''"
           :primary-button-text="isCorrect ? (currentLevelNumber < totalLevels ? 'Neste nivå' : 'Til kartet') : 'Prøv på nytt'"
-          secondary-button-text="Tilbake til kartet"
+          :secondary-button-text="'Til kartet'"
           @primary="handlePrimaryAction"
           @secondary="goToMap"
       />
@@ -176,124 +190,128 @@ const goToMap = () => {
 </template>
 
 <style scoped>
-.game-page {
+.profile-page.photographer-view {
   min-height: 100vh;
+  background: #e1f5fe;
+}
+
+.game-page {
   padding: 8px 16px 150px;
-  box-sizing: border-box;
-  position: relative;
 }
 
 .content-wrapper {
-  max-width: 1050px;
+  max-width: 1100px;
   margin: 0 auto;
 }
 
 .cards-grid {
   display: grid;
   justify-content: center;
-  gap: 28px;
-  padding: 0px 12px 12px;
-  align-items: start;
+  gap: 24px;
+  padding: 20px 0;
 }
 
 .cards-grid.two-cards {
-  grid-template-columns: repeat(2, minmax(200px, 300px));
+  grid-template-columns: repeat(2, minmax(280px, 350px));
 }
 
 .cards-grid.three-cards {
-  grid-template-columns: repeat(3, minmax(180px, 280px));
+  grid-template-columns: repeat(3, minmax(240px, 300px));
 }
 
 .photo-card {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  background: white;
+  padding: 15px;
+  border-radius: 20px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.08);
 }
 
 .image-wrapper {
   width: 100%;
-  background-color: #f0f0f0; /* Fallback farge hvis bilde mangler */
-  border-radius: 16px;
+  border-radius: 12px;
   overflow: hidden;
+  margin-bottom: 15px;
 }
 
 .photo-image {
   width: 100%;
   aspect-ratio: 1 / 1;
   object-fit: cover;
-  border: 3px solid var(--color-card-border-blue, #3498db);
-  border-radius: 16px;
   display: block;
 }
 
 .options-list {
-  width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  margin-top: 12px;
+  gap: 10px;
 }
 
 .option-button {
-  border: 2px solid #e0e0e0;
-  background: white;
+  width: 100%;
+  background: #f1f9ff;
+  border: 2px solid #3498db;
+  color: #2980b9;
   border-radius: 12px;
-  padding: 10px 14px;
-  text-align: left;
-  font-size: 14px;
-  line-height: 1.4;
+  padding: 12px;
+  font-size: 0.95rem;
   cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.option-button:hover {
-  background: #f8f9fa;
+  transition: all 0.2s;
 }
 
 .option-button.selected {
-  background: var(--color-option-selected, #3498db);
-  border-color: var(--color-option-selected, #3498db);
+  background: #3498db;
   color: white;
-  font-weight: 600;
-}
-
-.button-box {
-  display: flex;
-  justify-content: center;
-  margin-top: 24px;
 }
 
 .check-button {
-  background-color: var(--color-primary-blue, #3498db);
-  border: none;
+  background: #3498db;
   color: white;
-  border-radius: 14px;
-  padding: 12px 40px;
-  font-weight: 600;
-  font-size: 16px;
+  border: none;
+  border-radius: 50px;
+  padding: 15px 50px;
+  font-size: 1.1rem;
+  font-weight: bold;
   cursor: pointer;
-  transition: opacity 0.2s;
 }
 
 .check-button:disabled {
-  opacity: 0.5;
+  background: #ccc;
   cursor: not-allowed;
 }
 
-.loading {
-  text-align: center;
-  margin-top: 40px;
+.intro-popup-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
 }
 
-@media (max-width: 1100px) {
-  .cards-grid.two-cards,
-  .cards-grid.three-cards {
-    grid-template-columns: 1fr;
-  }
+.intro-popup-card {
+  background: white;
+  padding: 40px;
+  border-radius: 30px;
+  text-align: center;
+  max-width: 500px;
+  border: 4px solid #3498db;
+}
 
-  .photo-card {
-    max-width: 360px;
-    margin: 0 auto;
-  }
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid #f3f3f3;
+  border-top: 4px solid #3498db;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin: 20px auto;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
 }
 </style>
