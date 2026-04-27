@@ -3,6 +3,7 @@ package edu.ntnu.idi.idatt.idatt2106_2026_09.repository.notebook;
 import java.util.List;
 import java.util.UUID;
 
+import edu.ntnu.idi.idatt.idatt2106_2026_09.model.game.StopPointProgress;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.model.game.TaskProgress;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -40,6 +41,6 @@ public interface OfficialNoteRepository extends JpaRepository<OfficialNote, UUID
     order by o.taskProgress.id, o.sortOrder
 """)
     List<OfficialNote> findByTaskProgresses(
-            @Param("taskProgresses") List<TaskProgress> taskProgresses
+            @Param("taskProgress") List<TaskProgress> taskProgresses
     );
 }

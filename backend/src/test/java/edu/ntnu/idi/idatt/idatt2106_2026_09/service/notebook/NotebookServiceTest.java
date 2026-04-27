@@ -9,6 +9,7 @@ import edu.ntnu.idi.idatt.idatt2106_2026_09.model.management.School;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.model.management.User;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.model.notebook.OfficialNote;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.model.notebook.PrivateNote;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.repository.game.StopPointProgressRepository;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.repository.game.TaskProgressRepository;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.repository.notebook.OfficialNoteRepository;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.repository.notebook.PrivateNoteRepository;
@@ -16,6 +17,7 @@ import edu.ntnu.idi.idatt.idatt2106_2026_09.repository.notebook.PrivateNoteRepos
 import edu.ntnu.idi.idatt.idatt2106_2026_09.security.AuthorizationService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.scheduling.config.Task;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.test.util.ReflectionTestUtils;
 
@@ -38,6 +40,7 @@ class NotebookServiceTest {
     private PrivateNoteRepository privateNoteRepository;
     private NotebookService notebookService;
     private AuthorizationService authorizationService;
+    private StopPointProgressRepository stopPointProgressRepository;
     private TaskProgressRepository taskProgressRepository;
 
     @BeforeEach
@@ -46,12 +49,17 @@ class NotebookServiceTest {
         privateNoteRepository = mock(PrivateNoteRepository.class);
         authorizationService = mock(AuthorizationService.class);
         taskProgressRepository = mock(TaskProgressRepository.class);
+        stopPointProgressRepository = mock(StopPointProgressRepository.class);
+
+
 
         notebookService = new NotebookService(
                 officialNoteRepository,
                 privateNoteRepository,
                 authorizationService,
-                taskProgressRepository
+                taskProgressRepository,
+                stopPointProgressRepository
+
         );
     }
 
@@ -98,22 +106,22 @@ class NotebookServiceTest {
     @Test
     void getPrivateNotesForStudent_shouldReturnMappedPrivateNotes() {
         User user = user("feidafe");
-        TaskProgress task = taskProgress();
+        StopPointProgress stopPoint = stopPointProgress();
 
         PrivateNote note = new PrivateNote();
         note.setUser(user);
-        note.setTaskProgress(task);
+        note.setStopPointProgress(stopPoint);
         note.setTitle("Mine tanker");
         note.setContent("Jeg lærte mye.");
 
-        when(privateNoteRepository.findByUserOrderByTaskProgressAsc(user)).thenReturn(List.of(note));
+        when(privateNoteRepository.findByUserOrderByStopPointProgressAsc(user)).thenReturn(List.of(note));
 
         List<PrivateNoteResponse> result = notebookService.getPrivateNotesForStudent(user);
 
         assertNotNull(result);
         assertEquals(1, result.size());
         assertEquals(user.getUsername(), result.getFirst().username());
-        assertEquals(task.getId(), result.getFirst().taskProgress());
+        assertEquals(stopPoint.getId(), result.getFirst().stopPoint());
         assertEquals("Mine tanker", result.getFirst().title());
         assertEquals("Jeg lærte mye.", result.getFirst().content());
     }
@@ -124,22 +132,22 @@ class NotebookServiceTest {
     @Test
     void getPrivateNoteForStop_shouldReturnExistingNoteIfFound() {
         User user = user("feidafe");
-        TaskProgress task = taskProgress();
+        StopPointProgress stopPoint = stopPointProgress();
 
         PrivateNote note = new PrivateNote();
         note.setUser(user);
-        note.setTaskProgress(task);
+        note.setStopPointProgress(stopPoint);
         note.setTitle("Refleksjon");
         note.setContent("Jeg lærte å sjekke kilder.");
 
-        when(privateNoteRepository.findByUserAndTaskProgress(user, task))
+        when(privateNoteRepository.findByUserAndStopPointProgress(user, stopPoint))
                 .thenReturn(Optional.of(note));
 
-        PrivateNoteResponse result = notebookService.getPrivateNoteForStop(user, task);
+        PrivateNoteResponse result = notebookService.getPrivateNoteForStop(user, stopPoint);
 
         assertNotNull(result);
         assertEquals(user.getUsername(), result.username());
-        assertEquals(task.getId(), result.taskProgress());
+        assertEquals(stopPoint.getId(), result.stopPoint());
         assertEquals("Refleksjon", result.title());
         assertEquals("Jeg lærte å sjekke kilder.", result.content());
     }
@@ -150,17 +158,17 @@ class NotebookServiceTest {
     @Test
     void getPrivateNoteForStop_shouldReturnEmptyDefaultNoteIfNotFound() {
         User user = user("feidafe");
-        TaskProgress task = taskProgress();
+        StopPointProgress stopPoint = stopPointProgress();
 
-        when(privateNoteRepository.findByUserAndTaskProgress(user, task))
+        when(privateNoteRepository.findByUserAndStopPointProgress(user, stopPoint))
         .thenReturn(Optional.empty());
 
-        PrivateNoteResponse result = notebookService.getPrivateNoteForStop(user, task);
+        PrivateNoteResponse result = notebookService.getPrivateNoteForStop(user, stopPoint);
 
         assertNotNull(result);
         assertNull(result.id());
         assertEquals(user.getUsername(), result.username());
-        assertEquals(task.getId(), result.taskProgress());
+        assertEquals(stopPoint.getId(), result.stopPoint());
         assertEquals("Refleksjon", result.title());
         assertEquals("", result.content());
     }
@@ -172,24 +180,24 @@ class NotebookServiceTest {
     void saveOrUpdatePrivateNote_shouldCreateNewNoteIfNotFound() {
         UpdatePrivateNoteRequest request = new UpdatePrivateNoteRequest("Mine tanker", "Ny tekst");
         User user = user("feidafe");
-        TaskProgress task = taskProgress();
+        StopPointProgress stopPoint = stopPointProgress();
 
-        when(privateNoteRepository.findByUserAndTaskProgress(user, task))
+        when(privateNoteRepository.findByUserAndStopPointProgress(user, stopPoint))
         .thenReturn(Optional.empty());
 
         PrivateNote savedNote = new PrivateNote();
         savedNote.setUser(user);
-        savedNote.setTaskProgress(task);
+        savedNote.setStopPointProgress(stopPoint);
         savedNote.setTitle("Mine tanker");
         savedNote.setContent("Ny tekst");
 
         when(privateNoteRepository.save(any(PrivateNote.class))).thenReturn(savedNote);
 
-        PrivateNoteResponse result = notebookService.saveOrUpdatePrivateNote(user, task, request);
+        PrivateNoteResponse result = notebookService.saveOrUpdatePrivateNote(user, stopPoint, request);
 
         assertNotNull(result);
         assertEquals(user.getUsername(), result.username());
-        assertEquals(task.getId(), result.taskProgress());
+        assertEquals(stopPoint.getId(), result.stopPoint());
         assertEquals("Mine tanker", result.title());
         assertEquals("Ny tekst", result.content());
     }
@@ -201,18 +209,18 @@ class NotebookServiceTest {
     void saveOrUpdatePrivateNote_shouldUseDefaultTitleWhenTitleIsBlank() {
         UpdatePrivateNoteRequest request = new UpdatePrivateNoteRequest(" ", "Innhold");
         User user = user("feidafe");
-        TaskProgress task = taskProgress();
-        when(privateNoteRepository.findByUserAndTaskProgress(user, task)).thenReturn(Optional.empty());
+        StopPointProgress stopPoint = stopPointProgress();
+        when(privateNoteRepository.findByUserAndStopPointProgress(user, stopPoint)).thenReturn(Optional.empty());
 
         PrivateNote savedNote = new PrivateNote();
         savedNote.setUser(user);
-        savedNote.setTaskProgress(task);
+        savedNote.setStopPointProgress(stopPoint);
         savedNote.setTitle("Refleksjon");
         savedNote.setContent("Innhold");
 
         when(privateNoteRepository.save(any(PrivateNote.class))).thenReturn(savedNote);
 
-        PrivateNoteResponse result = notebookService.saveOrUpdatePrivateNote(user, task, request);
+        PrivateNoteResponse result = notebookService.saveOrUpdatePrivateNote(user, stopPoint, request);
 
         assertEquals("Refleksjon", result.title());
         assertEquals("Innhold", result.content());
@@ -234,15 +242,15 @@ class NotebookServiceTest {
         teacher.setSchool(school);
         student.setSchool(school);
 
-        TaskProgress task = taskProgress();
+        StopPointProgress stopPoint = stopPointProgress();
 
         PrivateNote note = new PrivateNote();
         note.setUser(student);
-        note.setTaskProgress(task);
+        note.setStopPointProgress(stopPoint);
         note.setTitle("Note");
         note.setContent("Content");
 
-        when(privateNoteRepository.findByUserOrderByTaskProgressAsc(student))
+        when(privateNoteRepository.findByUserOrderByStopPointProgressAsc(student))
                 .thenReturn(List.of(note));
 
         List<PrivateNoteResponse> result =
@@ -286,19 +294,19 @@ class NotebookServiceTest {
     void saveOrUpdatePrivateNote_shouldTrimContent() {
         UpdatePrivateNoteRequest request = new UpdatePrivateNoteRequest("Tittel", "   tekst med mellomrom   ");
         User user = user("feidafe");
-        TaskProgress task = taskProgress();
-        when(privateNoteRepository.findByUserAndTaskProgress(user, task))
+        StopPointProgress stopPoint = stopPointProgress();
+        when(privateNoteRepository.findByUserAndStopPointProgress(user, stopPoint))
         .thenReturn(Optional.empty());
 
         PrivateNote savedNote = new PrivateNote();
         savedNote.setUser(user);
-        savedNote.setTaskProgress(task);
+        savedNote.setStopPointProgress(stopPoint);
         savedNote.setTitle("Tittel");
         savedNote.setContent("tekst med mellomrom");
 
         when(privateNoteRepository.save(any(PrivateNote.class))).thenReturn(savedNote);
 
-        PrivateNoteResponse result = notebookService.saveOrUpdatePrivateNote(user, task, request);
+        PrivateNoteResponse result = notebookService.saveOrUpdatePrivateNote(user, stopPoint, request);
 
         assertEquals("tekst med mellomrom", result.content());
     }
@@ -309,9 +317,9 @@ class NotebookServiceTest {
         return user;
     }
 
-    private TaskProgress taskProgress() {
-        TaskProgress task = new TaskProgress();
-        ReflectionTestUtils.setField(task, "id", UUID.randomUUID());
-        return task;
+    private StopPointProgress stopPointProgress() {
+        StopPointProgress stopPoint = new StopPointProgress();
+        ReflectionTestUtils.setField(stopPoint, "id", UUID.randomUUID());
+        return stopPoint;
     }
 }

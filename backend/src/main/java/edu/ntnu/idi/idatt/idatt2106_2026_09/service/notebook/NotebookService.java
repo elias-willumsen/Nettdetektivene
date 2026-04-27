@@ -2,9 +2,11 @@ package edu.ntnu.idi.idatt.idatt2106_2026_09.service.notebook;
 
 import java.util.List;
 
+import edu.ntnu.idi.idatt.idatt2106_2026_09.model.game.StopPointProgress;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.model.game.TaskProgress;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.model.management.User;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.model.notebook.OfficialNote;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.repository.game.StopPointProgressRepository;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.repository.game.TaskProgressRepository;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.security.AuthorizationService;
 import lombok.RequiredArgsConstructor;
@@ -38,6 +40,7 @@ public class NotebookService {
     private final PrivateNoteRepository privateNoteRepository;
     private final AuthorizationService authorizationService;
     private final TaskProgressRepository taskProgressRepository;
+    private final StopPointProgressRepository stopPointProgressRepository;
 
     /**
      * Returns all unlocked official notes for one student.
@@ -47,10 +50,10 @@ public class NotebookService {
      * @return a list of official notes unlocked by the student
      */
     public List<OfficialNoteResponse> getUnlockedOfficialNotesForStudent(User user) {
+        List<TaskProgress> completedTasks =
+                taskProgressRepository.findByStopPointProgress_GameSession_UserAndCompletedTrue(user);
 
-        List<TaskProgress> unlockedTasks = taskProgressRepository.findByStopPointProgress_GameSession_UserAndCompletedTrue(user);
-
-        return officialNoteRepository.findByTaskProgresses(unlockedTasks)
+        return officialNoteRepository.findByTaskProgresses(completedTasks)
                 .stream()
                 .map(this::mapOfficialNoteToResponse)
                 .toList();
@@ -64,7 +67,7 @@ public class NotebookService {
      * @return a list of private notes belonging to the student
      */
     public List<PrivateNoteResponse> getPrivateNotesForStudent(User user) {
-        return privateNoteRepository.findByUserOrderByTaskProgressAsc(user).stream()
+        return privateNoteRepository.findByUserOrderByStopPointProgressAsc(user).stream()
         .map(this::mapPrivateNoteToResponse).toList();
     }
 
@@ -73,19 +76,19 @@ public class NotebookService {
      * If no note exists yet, an empty note structure is returned.
      * 
      * @param user the student user
-     * @param taskProgress the id of the stop
+     * @param stopPointProgress the id of the stop
      * @return the existing private note, or an empty default note structure
      */
-    public PrivateNoteResponse getPrivateNoteForStop(User user, TaskProgress taskProgress) {
+    public PrivateNoteResponse getPrivateNoteForStop(User user, StopPointProgress stopPointProgress) {
         validateUser(user);
-        validateTaskProgress(taskProgress);
+        validateStopPointProgress(stopPointProgress);
 
-        return privateNoteRepository.findByUserAndTaskProgress(user, taskProgress)
+        return privateNoteRepository.findByUserAndStopPointProgress(user, stopPointProgress)
                 .map(this::mapPrivateNoteToResponse)
                 .orElse(new PrivateNoteResponse(
                         null,
                         user.getUsername(),
-                        taskProgress.getId(),
+                        stopPointProgress.getId(),
                         "Refleksjon",
                         ""
                 ));
@@ -98,24 +101,24 @@ public class NotebookService {
      * title is NOT NULL in private_notes, so it has to provide a safe default title if needed.
      * 
      * @param user the student user
-     * @param taskProgress the id of the stop
+     * @param stopPointProgress the id of the stop
      * @param request request body containing title and content
      * @return the saved private note as a response DTO
      */
     public PrivateNoteResponse saveOrUpdatePrivateNote(
             User user,
-            TaskProgress taskProgress,
+            StopPointProgress stopPointProgress,
             UpdatePrivateNoteRequest request
     ) {
         validateUser(user);
-        validateTaskProgress(taskProgress);
+        validateStopPointProgress(stopPointProgress);
         validateRequest(request);
 
-        PrivateNote note = privateNoteRepository.findByUserAndTaskProgress(user, taskProgress)
+        PrivateNote note = privateNoteRepository.findByUserAndStopPointProgress(user, stopPointProgress)
                 .orElseGet(() -> {
                     PrivateNote newNote = new PrivateNote();
                     newNote.setUser(user);
-                    newNote.setTaskProgress(taskProgress);
+                    newNote.setStopPointProgress(stopPointProgress);
                     return newNote;
                 });
 
@@ -150,7 +153,7 @@ public class NotebookService {
         return new PrivateNoteResponse(
             note.getId(),
             note.getUser().getUsername(),
-            note.getTaskProgress().getId(),
+            note.getStopPointProgress().getId(),
             note.getTitle(),
             note.getContent()
         );
@@ -186,9 +189,9 @@ public class NotebookService {
         }
     }
 
-    private void validateTaskProgress(TaskProgress taskProgress) {
-        if (taskProgress == null || taskProgress.getId() == null) {
-            throw new IllegalArgumentException("taskProgress must not be null");
+    private void validateStopPointProgress(StopPointProgress stopPointProgress) {
+        if (stopPointProgress == null || stopPointProgress.getId() == null) {
+            throw new IllegalArgumentException("stopPointProgress must not be null");
         }
     }
 

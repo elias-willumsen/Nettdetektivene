@@ -3,6 +3,7 @@ package edu.ntnu.idi.idatt.idatt2106_2026_09.model.notebook;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
+import edu.ntnu.idi.idatt.idatt2106_2026_09.model.game.StopPointProgress;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.model.game.TaskProgress;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.model.management.User;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.validation.ValidationConstants;
@@ -32,8 +33,8 @@ public class PrivateNote {
 
     /** The identifier of the stopping point */
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "task_progress_id", nullable = false)
-    private TaskProgress taskProgress;
+    @JoinColumn(name = "stop_point_progress_id", nullable = false)
+    private StopPointProgress stopPointProgress;
 
     /** The title of the note */
     @Column(nullable = false, length = ValidationConstants.NOTE_TITLE_MAX)

@@ -3,9 +3,9 @@ package edu.ntnu.idi.idatt.idatt2106_2026_09.controller.notebook;
 import java.util.List;
 import java.util.UUID;
 
-import edu.ntnu.idi.idatt.idatt2106_2026_09.model.game.TaskProgress;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.model.game.StopPointProgress;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.model.management.User;
-import edu.ntnu.idi.idatt.idatt2106_2026_09.repository.game.TaskProgressRepository;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.repository.game.StopPointProgressRepository;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.repository.managment.UserRepository;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.security.AuthenticatedUserResolver;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.security.RequireTeacher;
@@ -49,7 +49,7 @@ public class NotebookController {
 
     private final NotebookService notebookService;
     private final AuthenticatedUserResolver authenticatedUserResolver;
-    private final TaskProgressRepository taskProgressRepository;
+    private final StopPointProgressRepository stopPointProgressRepository;
     private final UserRepository userRepository;
 
     /**
@@ -94,7 +94,7 @@ public class NotebookController {
     /**
      * Returns one private note for a specific stop.
      * 
-     * @param taskProgressId the id of the stop
+     * @param stopPointProgressId the id of the stop
      * @return the private note for the given stop, or an empty default note
      */
     @Operation(
@@ -106,21 +106,21 @@ public class NotebookController {
             @ApiResponse(responseCode = "401", description = "Unauthorized", content = @Content),
             @ApiResponse(responseCode = "404", description = "Task progress not found", content = @Content)
     })
-    @GetMapping("/me/private-notes/{taskProgressId}")
+    @GetMapping("/me/private-notes/{stopPointProgressId}")
     public PrivateNoteResponse getPrivateNoteForStop(
             Authentication authentication,
-        @PathVariable UUID taskProgressId
+        @PathVariable UUID stopPointProgressId
     ) {
-        TaskProgress taskProgress = taskProgressRepository.findById(taskProgressId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Task progress not found"));
+        StopPointProgress stopPointProgress = stopPointProgressRepository.findById(stopPointProgressId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Stop point progress not found"));
         User user = authenticatedUserResolver.resolve(authentication);
-        return notebookService.getPrivateNoteForStop(user, taskProgress);
+        return notebookService.getPrivateNoteForStop(user, stopPointProgress);
     }
 
     /**
      * Creates or updates a private note for a specific stop.
      * 
-     * @param taskProgressId the id of the stop
+     * @param stopPointProgressId the id of the stop
      * @param request request body containing title and content
      * @return the saved or updated private note
      */
@@ -132,18 +132,18 @@ public class NotebookController {
             @ApiResponse(responseCode = "200", description = "Private note saved"),
             @ApiResponse(responseCode = "400", description = "Invalid request payload", content = @Content),
             @ApiResponse(responseCode = "401", description = "Unauthorized", content = @Content),
-            @ApiResponse(responseCode = "404", description = "Task progress not found", content = @Content)
+            @ApiResponse(responseCode = "404", description = "Stop point progress not found", content = @Content)
     })
-    @PutMapping("/me/private-notes/{taskProgressId}")
+    @PutMapping("/me/private-notes/{stopPointProgressId}")
     public PrivateNoteResponse saveOrUpdatePrivateNote(
             Authentication authentication,
-        @PathVariable UUID taskProgressId,
+        @PathVariable UUID stopPointProgressId,
         @Valid @RequestBody UpdatePrivateNoteRequest request
     ) {
         User user = authenticatedUserResolver.resolve(authentication);
-        TaskProgress taskProgress = taskProgressRepository.findById(taskProgressId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Task progress not found"));
-        return notebookService.saveOrUpdatePrivateNote(user, taskProgress, request);
+        StopPointProgress stopPointProgress = stopPointProgressRepository.findById(stopPointProgressId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Stop point progress not found"));
+        return notebookService.saveOrUpdatePrivateNote(user, stopPointProgress, request);
     }
 
     /**

@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-import edu.ntnu.idi.idatt.idatt2106_2026_09.model.game.TaskProgress;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.model.game.StopPointProgress;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.model.management.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
@@ -23,14 +23,16 @@ public interface PrivateNoteRepository extends JpaRepository<PrivateNote, UUID> 
      * @param user the id of the student/user
      * @return all private notes for the user
      */
-    List<PrivateNote> findByUserOrderByTaskProgressAsc(User user);
+    List<PrivateNote> findByUserOrderByStopPointProgressAsc(User user);
 
     /**
      * Finds the private note for the given user and stop.
      * @param user the id of the student/user
-     * @param taskProgress the id of the stop
+     * @param stopPointProgress the id of the stop
      * @return the matching private note if it exists
      */
-    Optional<PrivateNote> findByUserAndTaskProgress(User user, TaskProgress taskProgress);
-
+    Optional<PrivateNote> findByUserAndStopPointProgress(
+            User user,
+            StopPointProgress stopPointProgress
+    );
 }
