@@ -1,0 +1,86 @@
+package edu.ntnu.idi.idatt.idatt2106_2026_09.controller.game;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.controller.ControllerTestSecurityConfig;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.stopPoint.StopPointResponseStripped;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.GlobalExceptionHandler;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.model.management.User;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.repository.managment.UserRepository;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.security.AuthenticatedUserResolver;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.security.SecurityConfig;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.service.auth.JwtService;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.service.game.StopPointService;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+
+import java.util.List;
+
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@WebMvcTest(StopPointController.class)
+@Import({SecurityConfig.class, ControllerTestSecurityConfig.class, GlobalExceptionHandler.class})
+class StopPointControllerTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    private ObjectMapper objectMapper;
+
+    @MockitoBean
+    private StopPointService stopPointService;
+
+    @MockitoBean
+    private AuthenticatedUserResolver authenticatedUserResolver;
+
+    @MockitoBean
+    private JwtService jwtService;
+
+    @MockitoBean
+    private UserRepository userRepository;
+
+    @Test
+    void availableStops_shouldReturnStopsForAuthenticatedUser() throws Exception {
+        User authenticatedUser = new User();
+        authenticatedUser.setUsername("actual-user");
+        Authentication authentication = UsernamePasswordAuthenticationToken.authenticated(
+                authenticatedUser,
+                null,
+                List.of()
+        );
+
+        List<StopPointResponseStripped> stops = List.of(
+                new StopPointResponseStripped("Stop 1", "/assets/stop-1.png", false)
+        );
+
+        when(authenticatedUserResolver.resolve(authentication)).thenReturn(authenticatedUser);
+        when(stopPointService.getPathStops("actual-user")).thenReturn(stops);
+
+        mockMvc.perform(post("/stop/available")
+                        .with(csrf())
+                        .with(authentication(authentication))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(
+                                java.util.Map.of("username", "posted-user")
+                        )))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].title").value("Stop 1"))
+                .andExpect(jsonPath("$[0].assetUrl").value("/assets/stop-1.png"))
+                .andExpect(jsonPath("$[0].locked").value(false));
+
+        verify(stopPointService).getPathStops("actual-user");
+    }
+}
