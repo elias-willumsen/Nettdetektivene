@@ -20,11 +20,21 @@ export interface Article {
   source?: string;
 }
 
+export interface SuspiciousItem {
+  field: 'sender' | 'title' | 'text' | 'link';
+  reason: string;
+}
+
 export interface EmailContent {
+  emailId: number;
   sender: string;
   title: string;
   text: string;
-  link: string;
+  link?: string;
+  isPhishing: boolean;
+  suspiciousItems: SuspiciousItem[];
+  options: AnswerOption[];
+  explanation: string;
 }
 
 export type IntroNote = {
@@ -32,7 +42,7 @@ export type IntroNote = {
   text: string;
 }
 
-export type LevelContent = Article[] | EmailContent | ImageAuthCard[];
+export type LevelContent = Article[] | EmailContent[] | ImageAuthCard[];
 
 export interface LevelData {
   level: number;
@@ -40,8 +50,6 @@ export interface LevelData {
   description?: string;
   explanation: string;
   content: LevelContent;
-  options?: AnswerOption[];
-
 }
 
 
