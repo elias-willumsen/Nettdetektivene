@@ -14,8 +14,6 @@ type ColorCategory = Exclude<AvatarCategory, 'Objekt'>
 type AccessoryId = string
 type AccessoryOption = AvatarObjectOption & { image?: string }
 
-const detectiveName = 'Detektiv X'
-
 const categories: AvatarCategory[] = ['Hudfarge', 'Hår', 'Øyne', 'Klær', 'Objekt']
 const genders: AvatarGender[] = ['Jente', 'Gutt']
 
@@ -37,10 +35,14 @@ const accessoryImageMap: Record<string, string> = {
   hatt: hatIcon,
 }
 
+const defaultDisplayName = localStorage.getItem('username') || 'Detektiv X'
+
 const selectedCategory = ref<AvatarCategory>('Hudfarge')
 const selectedGender = ref<AvatarGender>('Jente')
 const selectedColors = ref<Record<ColorCategory, string>>({ ...defaultColors })
 const equippedAccessory = ref<AccessoryId | null>(null)
+const displayName = ref(defaultDisplayName)
+const isEditingName = ref(false)
 const accessoryOptions = ref<AccessoryOption[]>([
   { key: 'hatt', name: 'Hatt', unlocked: true, equipped: false, image: hatIcon },
 ])
@@ -65,6 +67,7 @@ function applyAvatarState(avatar: AvatarResponse) {
     Øyne: avatar.eyeColor || defaultColors.Øyne,
     Klær: avatar.clothingColor || defaultColors.Klær,
   }
+  displayName.value = avatar.displayName || defaultDisplayName
   equippedAccessory.value = avatar.equippedObjectKey
   accessoryOptions.value = avatar.objects.map((option) => ({
     ...option,
@@ -119,6 +122,7 @@ async function saveAvatar() {
       hairColor: selectedColors.value.Hår,
       eyeColor: selectedColors.value.Øyne,
       clothingColor: selectedColors.value.Klær,
+      displayName: displayName.value.trim(),
       equippedObjectKey: equippedAccessory.value,
     })
 
@@ -134,6 +138,10 @@ async function saveAvatar() {
 onMounted(() => {
   void loadAvatar()
 })
+
+function startEditingName() {
+  isEditingName.value = true
+}
 </script>
 
 <template>
@@ -234,15 +242,25 @@ onMounted(() => {
                   <img
                     v-if="equippedAccessory === 'hatt'"
                     :src="hatIcon"
-                    alt="Utstyrt hatt"
+                    alt="Hatt"
                     class="avatar-accessory-image avatar-accessory-image-hatt"
                   />
                 </div>
               </div>
             </div>
 
-            <p class="avatar-preview-name">{{ detectiveName }}</p>
-            <p class="avatar-preview-hint">Klikk for å endre navn</p>
+            <p class="avatar-preview-name">{{ displayName }}</p>
+            <button type="button" class="avatar-preview-hint avatar-preview-hint-button" @click="startEditingName">
+              {{ isEditingName ? 'Rediger navnet under og trykk Lagre' : 'Klikk for å endre visningsnavn' }}
+            </button>
+            <input
+              v-if="isEditingName"
+              v-model="displayName"
+              type="text"
+              maxlength="100"
+              class="avatar-display-name-input"
+              placeholder="Skriv inn nytt visningsnavn"
+            />
           </article>
         </div>
       </div>
@@ -445,6 +463,41 @@ onMounted(() => {
   text-align: center;
   font-size: 0.95rem;
   color: var(--color-ink-soft);
+}
+
+.avatar-preview-hint-button {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  min-height: 1.65rem;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 0.45rem;
+  cursor: pointer;
+  font: inherit;
+  line-height: 1.3;
+  padding: 0.32rem 0.6rem;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.avatar-preview-hint-button:hover {
+  background: rgba(255, 255, 255, 0.9);
+  border-color: rgba(0, 0, 0, 0.14);
+}
+
+.avatar-display-name-input {
+  display: block;
+  width: 100%;
+  margin-top: 0.55rem;
+  border: 1px solid var(--color-surface-frame);
+  border-radius: 0.45rem;
+  padding: 0.55rem 0.7rem;
+  font: inherit;
+  color: var(--color-ink-strong);
+  background: var(--color-white);
 }
 
 @media (max-width: 980px) {
