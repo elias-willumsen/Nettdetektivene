@@ -4,123 +4,42 @@ import { useRouter } from 'vue-router'
 import MainLayout from '@/layouts/PupilLayoutPage.vue'
 import TaskResultPopup from '@/components/game/TaskResultPopup.vue'
 import GameHeader from '@/components/game/GameHeader.vue'
-import { gameApi } from '@/api/services'
+import { usePostOfficeStore } from '@/stores/postOfficeStore'
 
 const router = useRouter()
+const postOfficeStore = usePostOfficeStore()
+const currentLevel = ref(1)
+const totalLevels = 3
 
-// temp mock mode
-// set this to false when backend works so we can actually use the api
-const useMockMode = true
-
-interface AnswerOption {
-  text: string
-  correct: boolean
-  feedbackKey?: string
-}
-
-interface EmailTask {
-  taskNumber: number
-  sender: string
-  subject: string
-  body: string[]
-  question: string
-  options: AnswerOption[]
-}
-
-const tasks: EmailTask[] = [
-  {
-    taskNumber: 1,
-    sender: 'giveaway@mrbeast-prize.net',
-    subject: 'MRBEAST GAVEAWAY! Du vant 10 000 kr!!!',
-    body: [
-      'Hei!',
-      'Gratulerer! Du er valgt som vinner av 10 000 kr i vår MrBeast giveaway.',
-      'For å få premien må du trykke på lenken under og fylle inn navn, adresse og telefonnummer i dag.',
-      'https://mrbeast-prize.net/claim-now',
-      'Skynd deg! Tilbudet utløper om 1 time!'
-    ],
-    question: 'Hva er det tryggeste valget?',
-    options: [
-      { text: 'Trykke på lenken for å hente premien', correct: false, feedbackKey: 'CLICKED_SUSPICIOUS_LINK' },
-      { text: 'Vise e-posten til en voksen før jeg gjør noe', correct: true },
-      { text: 'Sende navn og adresse for å få premien', correct: false, feedbackKey: 'SHARED_PERSONAL_INFORMATION' }
-    ]
-  },
-  {
-    taskNumber: 2,
-    sender: 'biblioteket@trondheim.kommune.no',
-    subject: 'Påminnelse: Husk å levere boken din',
-    body: [
-      'Hei!',
-      'Dette er en vennlig påminnelse om at boken du lånte på biblioteket må leveres innen fredag.',
-      'Hvis du allerede har levert boken, kan du se bort fra denne meldingen.',
-      'Med vennlig hilsen',
-      'Trondheim folkebibliotek'
-    ],
-    question: 'Hvordan virker denne e-posten?',
-    options: [
-      { text: 'Denne virker trygg og vanlig', correct: true },
-      { text: 'Denne er farlig fordi alle e-poster er mistenkelige', correct: false, feedbackKey: 'TRUSTED_REAL_EMAIL_IS_FAKE' },
-      { text: 'Jeg burde sende passordet mitt tilbake', correct: false, feedbackKey: 'REPLIED_WITH_PASSWORD' }
-    ]
-  },
-  {
-    taskNumber: 3,
-    sender: 'bestemor.kari.hansen@outlook-help.com',
-    subject: 'Hei vennen, kan du hjelpe meg fort?',
-    body: [
-      'Hei kjære deg.',
-      'Det er bestemor. Jeg har fått ny e-post og ny telefon, så jeg får ikke logget inn på tingene mine.',
-      'Kan du sende meg telefonnummeret ditt og koden du får på mobilen hvis jeg prøver å logge inn?',
-      'Jeg trenger hjelp med en gang, så ikke si det til noen ennå.',
-      'Klem, bestemor'
-    ],
-    question: 'Hva bør du gjøre nå?',
-    options: [
-      { text: 'Svare med en gang, siden det er bestemor', correct: false, feedbackKey: 'TRUSTED_FAKE_SENDER' },
-      { text: 'Ringe bestemor eller spørre en voksen først', correct: true },
-      { text: 'Sende koden hvis hun spør om den', correct: false, feedbackKey: 'SHARED_SECURITY_CODE' }
-    ]
-  }
-]
-
-const sessionId = ref<string | null>(null)
-const currentTaskIndex = ref(0)
+const showPopup = ref(false)
+const showIntroPopup = ref(false)
+const isCorrect = ref(false)
 const selectedOptionIndex = ref<number | null>(null)
-const hasSubmitted = ref(false)
-const isSubmitting = ref(false)
-const backendExplanation = ref('')
-const backendSuccess = ref<boolean | null>(null)
-const stopPointCompleted = ref(false)
-const errorMessage = ref('')
+const task = computed(() => postOfficeStore.currentTask)
 
-const task = computed(() => {
-  const t = tasks[currentTaskIndex.value]
-  return t || tasks[0]
+const selectedOption = computed(() =>
+  selectedOptionIndex.value !== null && task.value
+    ? task.value.options[selectedOptionIndex.value]
+    : null
+)
+
+onMounted(async () => {
+  await postOfficeStore.fetchIntroNote()
+  await postOfficeStore.fetchTask(currentLevel.value)
+  showIntroPopup.value = true
 })
 
-const isLastTask = computed(() => currentTaskIndex.value === tasks.length - 1)
-
-const selectedOption = computed(() => {
-  const currentTask = task.value
-  if (selectedOptionIndex.value !== null && currentTask) {
-    return currentTask.options[selectedOptionIndex.value] || null
-  }
-  return null
-})
-
-const popupTitle = computed(() => {
-  if (!hasSubmitted.value) return ''
-  return backendSuccess.value ? 'Fantastisk!' : 'Ikke helt riktig'
-})
+function closeIntroPopup() {
+  showIntroPopup.value = false
+}
 
 const fallbackFeedbackText = computed(() => {
   const currentTask = task.value
   const option = selectedOption.value
   if (!option || !currentTask) return ''
 
-  if (option.correct) {
-    if (currentTask.taskNumber === 2) {
+  if (selectedOption.value.correct) {
+    if (task.value?.level === 2) {
       return 'Bra jobbet! Ikke alle e-poster er falske. Denne ser vanlig og trygg ut, og ber ikke om passord eller hemmelig informasjon.'
     }
     return 'Bra jobbet! Det tryggeste er å stoppe opp og sjekke med en voksen eller kontakte personen på en annen måte først.'
@@ -144,109 +63,53 @@ const fallbackFeedbackText = computed(() => {
   }
 })
 
-const popupText = computed(() => backendExplanation.value || fallbackFeedbackText.value)
+const popupTitle = computed(() => {
+  if (!showPopup.value || !task.value) return ''
+  return isCorrect.value ? task.value.successTitle : task.value.errorTitle
+})
 
 const popupSubText = computed(() => {
-  const currentTask = task.value
-  if (!hasSubmitted.value || !currentTask) return ''
-  return backendSuccess.value
-      ? `Du klarte oppgave ${currentTask.taskNumber} av ${tasks.length}`
-      : 'Vi trenger deg tilbake på saken, detektiv'
+  if (!showPopup.value || !task.value) return ''
+  return isCorrect.value
+    ? task.value.successSubtitle : task.value.errorSubtitle
 })
 
 const popupMainText = computed(() => {
-  if (!backendSuccess.value) return ''
-  return 'Du avslørte svindelen som en ekte mesterdetektiv!'
+  if (!task.value || !isCorrect.value) return ''
+  return task.value.successMainText
 })
 
 const popupPrimaryButtonText = computed(() => {
-  if (backendSuccess.value) {
-    return isLastTask.value ? 'Tilbake til kartet' : 'Neste oppdrag →'
-  }
-  return 'Prøv på nytt'
-})
-
-onMounted(async () => {
-  if (useMockMode) {
-    sessionId.value = 'mock-session-id'
-    return
-  }
-
-  try {
-    const storedSessionId = sessionStorage.getItem('gameSessionId')
-
-    if (storedSessionId) {
-      sessionId.value = storedSessionId
-      return
-    }
-
-    const res = await gameApi.startSession()
-    sessionId.value = res.data.id
-    sessionStorage.setItem('gameSessionId', res.data.id)
-  } catch (error) {
-    console.error('Could not start game session:', error)
-    errorMessage.value = 'Kunne ikke starte spillsesjonen.'
-  }
+  if (!task.value) return '' 
+    return isCorrect.value ? currentLevel.value < totalLevels ? 'Neste oppdrag' : 'Til kartet'
+  : 'Prøv på nytt'
 })
 
 function selectOption(index: number) {
-  if (hasSubmitted.value || isSubmitting.value || stopPointCompleted.value) return
+  if (showPopup.value) return
   selectedOptionIndex.value = index
 }
 
-async function submitAnswer() {
-  const currentTask = task.value
-  const selected = selectedOption.value
-  if (selectedOptionIndex.value === null || !selected || !sessionId.value || !currentTask) return
-
-  isSubmitting.value = true
-  errorMessage.value = ''
-
-  try {
-    if (useMockMode) {
-      backendSuccess.value = selected.correct
-      backendExplanation.value = fallbackFeedbackText.value
-      stopPointCompleted.value = selected.correct && isLastTask.value
-      hasSubmitted.value = true
-      return
-    }
-
-    const payload = {
-      stopPointIndex: 2,
-      taskNumber: currentTask.taskNumber,
-      correct: selected.correct,
-      ...(selected.correct ? {} : { feedbackKey: selected.feedbackKey })
-    }
-
-    const res = await gameApi.submitTask(sessionId.value, payload)
-    backendSuccess.value = res.data.success
-    backendExplanation.value = res.data.explanation
-    stopPointCompleted.value = res.data.stopPointCompleted
-    hasSubmitted.value = true
-  } catch (error) {
-    console.error('Failed to submit task:', error)
-    errorMessage.value = 'Noe gikk galt da svaret skulle sendes inn.'
-  } finally {
-    isSubmitting.value = false
-  }
+function submitAnswer() {
+  if (selectedOptionIndex.value === null || !selectedOption.value) return
+  isCorrect.value = selectedOption.value.correct
+  showPopup.value = true
 }
 
 function resetPopupState() {
   selectedOptionIndex.value = null
-  hasSubmitted.value = false
-  backendExplanation.value = ''
-  backendSuccess.value = null
-  errorMessage.value = ''
+  showPopup.value = false
+  isCorrect.value = false
 }
 
-function closeWrongPopupAndRetry() {
-  resetPopupState()
-}
-
-function goToNextTask() {
-  if (!backendSuccess.value || isLastTask.value) return
-  currentTaskIndex.value += 1
-  resetPopupState()
+async function goToNextTask() {
+  if (currentLevel.value < totalLevels) {
+    currentLevel.value += 1
+    resetPopupState()
+    await postOfficeStore.fetchTask(currentLevel.value)
+  } else {
+    goToMap()
+  } 
 }
 
 function goToMap() {
@@ -254,15 +117,11 @@ function goToMap() {
 }
 
 function handlePrimaryAction() {
-  if (backendSuccess.value) {
-    if (isLastTask.value) {
-      goToMap()
-    } else {
-      goToNextTask()
-    }
+  if (isCorrect.value) {
+    goToNextTask()
   } else {
-    closeWrongPopupAndRetry()
-  }
+    resetPopupState()
+  } 
 }
 </script>
 
@@ -271,15 +130,15 @@ function handlePrimaryAction() {
     <div class="post-office-view" v-if="task">
       <GameHeader
           title="Postkontoret"
-          :level="task.taskNumber"
-          :total-levels="tasks.length"
-          desc="Les e-posten nøye og velg hva du ville gjort."
+          :level="task.level"
+          :total-levels="totalLevels"
+          :desc="task.description"
           color="var(--color-background-option)"
           variant="post-office"
       />
 
-      <p v-if="errorMessage" class="error-text">
-        {{ errorMessage }}
+      <p v-if="postOfficeStore.error" class="error-text">
+        {{ postOfficeStore.error }}
       </p>
 
       <section class="content-grid">
@@ -317,42 +176,52 @@ function handlePrimaryAction() {
 
           <div class="options">
             <button
-                v-for="(option, index) in task.options"
-                :key="index"
-                class="option-button"
-                :class="{
-                selected: selectedOptionIndex === index,
-                disabled: hasSubmitted || isSubmitting || stopPointCompleted
-              }"
-                :disabled="hasSubmitted || isSubmitting || stopPointCompleted"
-                @click="selectOption(index)"
+              v-for="(option, index) in task.options"
+              :key="index"
+              class="option-button"
+              :class="{ selected: selectedOptionIndex === index }"
+              :disabled="showPopup"
+              @click="selectOption(index)"
             >
               <span>{{ option.text }}</span>
             </button>
           </div>
 
           <button
-              class="submit-button"
-              :disabled="selectedOptionIndex === null || hasSubmitted || isSubmitting || stopPointCompleted"
-              @click="submitAnswer"
+            class="submit-button"
+            :disabled="selectedOptionIndex === null || showPopup"
+            @click="submitAnswer"
           >
-            {{ isSubmitting ? 'Sender...' : 'Sjekk svar' }}
+            Sjekk svar
           </button>
         </section>
       </section>
 
+      <div v-if="showIntroPopup && postOfficeStore.introNote" class="intro-popup-overlay">
+        <div class="intro-popup-card">
+          <h2 class="intro-popup-title">{{ postOfficeStore.introNote.title }}</h2>
+          <p class="intro-popup-text">
+            {{ postOfficeStore.introNote.text }}
+          </p>
+
+          <button class="intro-popup-button" @click="closeIntroPopup">
+            Start oppdrag
+          </button>
+        </div>
+      </div>
+      
       <TaskResultPopup
-          :visible="hasSubmitted"
-          :is-correct="backendSuccess === true"
-          :title="popupTitle"
-          :subtitle="popupSubText"
-          :main-text="popupMainText"
-          :tip-text="backendSuccess ? '' : popupText"
-          note-text="Ny kunnskap er lagt til i notatblokken din!"
-          :primary-button-text="popupPrimaryButtonText"
-          :secondary-button-text="backendSuccess && isLastTask ? undefined : 'Tilbake til kartet'"
-          @primary="handlePrimaryAction"
-          @secondary="goToMap"
+        :visible="showPopup"
+        :is-correct="isCorrect"
+        :title="popupTitle"
+        :subtitle="popupSubText"
+        :main-text="popupMainText"
+        :tip-text="isCorrect ? '' : fallbackFeedbackText"
+        :note-text="task.noteText"
+        :primary-button-text="popupPrimaryButtonText"
+        :secondary-button-text="isCorrect && currentLevel === totalLevels ? undefined : 'Tilbake til kartet'"
+        @primary="handlePrimaryAction"
+        @secondary="goToMap"
       />
     </div>
   </section>
@@ -525,10 +394,6 @@ function handlePrimaryAction() {
   background: var(--color-background-option-selected);
 }
 
-.option-button.disabled {
-  cursor: default;
-}
-
 .submit-button {
   margin-top: 14px;
   padding: 11px 20px;
@@ -547,19 +412,52 @@ function handlePrimaryAction() {
   cursor: not-allowed;
 }
 
-.error-text {
-  max-width: 840px;
-  margin: 0 auto;
-  padding: 10px 14px;
-  border-radius: var(--radius-md);
-  background: var(--color-background-error);
-  color: var(--color-text-danger);
-  font-weight: 600;
-}
-
 .phone-notch,
 .phone-home-indicator {
   display: none;
+}
+
+.intro-popup-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9998;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+.intro-popup-card {
+  background: white;
+  border: 4px solid #837f04;
+  border-radius: 24px;
+  padding: 28px 24px;
+  width: min(700px, 100%);
+  text-align: center;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+}
+
+.intro-popup-title {
+  margin: 0 0 16px;
+  font-size: 2rem;
+}
+
+.intro-popup-text {
+  margin: 0 0 24px;
+  font-size: 1.1rem;
+  line-height: 1.6;
+}
+
+.intro-popup-button {
+  background: #c4ae0e;
+  border: 2px solid #7e7009;
+  color: white;
+  border-radius: 14px;
+  padding: 12px 24px;
+  font-weight: 600;
+  cursor: pointer;
 }
 
 /* Tablet: stacked, but still landscape */

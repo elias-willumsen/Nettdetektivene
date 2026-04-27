@@ -1,15 +1,15 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from "vue";
 import { useRouter } from "vue-router";
-import MainLayout from '@/layouts/PupilLayoutPage.vue'
-import { useLevelStore } from "@/stores/levelStore.ts";
+import { useNewsQuarterStore } from "@/stores/NewsQuarterStore";
 import GameHeader from "@/components/game/GameHeader.vue";
 import TaskResultPopup from "@/components/game/TaskResultPopup.vue";
 
-const levelStore = useLevelStore();
+const newsQuarterStore = useNewsQuarterStore();
 const router = useRouter();
 
 const showPopup = ref(false);
+const showIntroPopup = ref(false);
 const isCorrect = ref(false);
 const selectedArticle = ref<number | null>(null);
 
@@ -17,13 +17,19 @@ const currentLevel = ref(1);
 const totalLevels = 3;
 
 onMounted(async () => {
-  await levelStore.fetchTask(currentLevel.value);
+  await newsQuarterStore.fetchIntroNote();
+  await newsQuarterStore.fetchTask(currentLevel.value);
+  showIntroPopup.value = true;
 });
+
+const closeIntroPopup = () => {
+  showIntroPopup.value = false;
+};
 
 const handleCheckAnswer = () => {
   if (selectedArticle.value === null) return;
 
-  const chosen = levelStore.currentTask?.newsCollection[selectedArticle.value];
+  const chosen = newsQuarterStore.currentTask?.newsCollection[selectedArticle.value];
 
   if (chosen) {
     isCorrect.value = chosen.real;
@@ -37,8 +43,7 @@ const handlePrimaryAction = async () => {
       currentLevel.value++;
       showPopup.value = false;
       selectedArticle.value = null;
-
-      await levelStore.fetchTask(currentLevel.value);
+      await newsQuarterStore.fetchTask(currentLevel.value);
     } else {
       router.push('/pupil/temp-game-map');
     }
@@ -53,25 +58,31 @@ const goToMap = () => {
 };
 
 const chosenArticle = computed(() =>
-    selectedArticle.value !== null ? levelStore.currentTask?.newsCollection[selectedArticle.value] : null
+    selectedArticle.value !== null 
+    ? newsQuarterStore.currentTask?.newsCollection[selectedArticle.value] 
+    : null
 );
 </script>
 
 <template>
   <section class="profile-page newsquarter-view">
-    <template v-if="levelStore.currentTask">
+    <template v-if="newsQuarterStore.currentTask">
       <GameHeader
         title="Nyhetskvartalet"
         :level="currentLevel"
         :totalLevels="totalLevels"
-        color="#8BEB75"
-        :desc="levelStore.currentTask.description"
+        :color="newsQuarterStore.currentTask.color"
+        :desc="newsQuarterStore.currentTask.description"
         stepColor="#3C8F38"
       />
 
+      <p v-if="newsQuarterStore.error" class="error-text">
+        {{ newsQuarterStore.error }}
+      </p>
+
       <div class="articles-grid">
         <div
-            v-for="(article, i) in levelStore.currentTask.newsCollection"
+            v-for="(article, i) in newsQuarterStore.currentTask.newsCollection"
             :key="i"
             class="article-card"
             :class="{ selected: selectedArticle === i }"
@@ -104,16 +115,36 @@ const chosenArticle = computed(() =>
       Laster oppgave...
     </div>
 
+    <div v-if="showIntroPopup && newsQuarterStore.introNote" class="intro-popup-overlay">
+      <div class="intro-popup-card">
+        <h2 class="intro-popup-title">{{ newsQuarterStore.introNote.title }}</h2>
+        <p class="intro-popup-text">
+          {{ newsQuarterStore.introNote.text }}
+        </p>
+      
+        <button class="intro-popup-button" @click="closeIntroPopup">
+          Start oppdrag
+        </button>
+      </div>
+    </div>
+
     <TaskResultPopup
         :visible="showPopup"
         :is-correct="isCorrect"
-        :title="isCorrect ? 'Helt rett!' : 'Ikke helt...'"
-        :subtitle="isCorrect ? 'Du avslørte den ekte nyheten!' : 'Denne nyheten var nok falsk.'"
-        :main-text="isCorrect ? 'Godt jobbet, detektiv!' : ''"
-        :tip-text="!isCorrect ? chosenArticle?.explaination : ''"
-        note-text="Ny kunnskap er lagt til i notatblokken!"
-        :primary-button-text="isCorrect ? (currentLevel < totalLevels ? 'Neste nivå' : 'Til kartet') : 'Prøv på nytt'"
-        secondary-button-text="Tilbake til kartet"
+        :title="isCorrect 
+        ? newsQuarterStore.currentTask?.successTitle ?? '' 
+        : newsQuarterStore.currentTask?.errorTitle ?? ''"
+        :subtitle="isCorrect 
+        ? newsQuarterStore.currentTask?.successSubtitle ?? '' 
+        : newsQuarterStore.currentTask?.errorSubtitle ?? ''"
+        :main-text="isCorrect 
+        ? newsQuarterStore.currentTask?.successMainText ?? '' 
+        : ''"
+        :tip-text="!isCorrect ? newsQuarterStore.currentTask?.errorTipText ?? chosenArticle?.explanation ?? '' : ''"
+        :note-text="newsQuarterStore.currentTask?.noteText ?? ''"
+        :primary-button-text="isCorrect 
+        ? (currentLevel < totalLevels ? 'Neste nivå' : 'Til kartet') : 'Prøv på nytt'"
+        :secondary-button-text="isCorrect && currentLevel === totalLevels ? undefined : 'Tilbake til kartet'"
         @primary="handlePrimaryAction"
         @secondary="goToMap"
     />
@@ -192,6 +223,10 @@ const chosenArticle = computed(() =>
   cursor: pointer;
   transition: var(--transition-fast, 0.2s ease);
 }
+.check-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
 .button-box {
   display: flex;
   justify-content: center;
@@ -248,5 +283,42 @@ const chosenArticle = computed(() =>
     width: 100%;
     max-width: 260px;
   }
+}
+.intro-popup-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9998;
+  padding: 20px;
+  box-sizing: border-box;
+}
+.intro-popup-card {
+  background: white;
+  border: 4px solid #8BEB75;
+  border-radius: 24px;
+  padding: 28px 24px;
+  width: min(700px, 100%);
+  text-align: center;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+}
+.intro-popup-title {
+  margin: 0 0 16px;
+  font-size: 2rem;
+}
+.intro-popup-text {
+  margin: 0 0 24px;
+  font-size: 1.1rem;
+  line-height: 1.6;
+}
+.intro-popup-button {
+  background: #8BEB75;
+  border: 2px solid #5b8e4b;
+  border-radius: 14px;
+  padding: 12px 24px;
+  font-weight: 700;
+  cursor: pointer;
 }
 </style>

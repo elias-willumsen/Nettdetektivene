@@ -24,7 +24,18 @@ export type PhotographerTask = {
   errorSubtitle: string
   errorTipText: string
   noteText: string
+  notebookTip: String
   cards: PhotographerCard[]
+}
+
+export type IntroNote = {
+  title: string
+  text: string
+}
+
+export const photographerIntroNote: IntroNote = {
+  title: 'Lær å oppdage ekte, KI, manipulerte bilder',
+  text: 'På nettet finnes både ekte bilder og bilder laget av kunstig intelligens (KI). Se nøye etter små feil i bildene, det er som en morsom detektivjobb.'
 }
 
 export const photographerTasks: PhotographerTask[] = [
@@ -39,6 +50,7 @@ export const photographerTasks: PhotographerTask[] = [
     errorSubtitle: 'Se nøye på ansikt, hender og bakgrunn.',
     errorTipText: 'KI-bilder har ofte små detaljer som ser unaturlige ut.',
     noteText: 'Ny kunnskap er lagt til i notatblokken!',
+    notebookTip: 'KI lager bilder ved å analysere store mengder bilder fra internett.',
     cards: [
       {
         id: 'left',
@@ -55,7 +67,7 @@ export const photographerTasks: PhotographerTask[] = [
         imageUrl: step1Real,
         options: [
           'Ekte fordi ansiktet ser naturlig ut',
-          'Ekte fordi lys og bakgrunn ser naturlige ut',
+          'KI fordi lys og bakgrunn ser unaturlige ut',
           'KI fordi noe i bildet ser kunstig ut'
         ],
         correctOption: 'Ekte fordi ansiktet ser naturlig ut'
@@ -68,12 +80,13 @@ export const photographerTasks: PhotographerTask[] = [
       'Finn det manipulerte bildet og det ekte bildet. Velg riktige begrunnelser.',
     color: '#4F86C6',
     successTitle: 'Helt rett!',
-    successSubtitle: 'Du fant det manipulerte bildet!',
+    successSubtitle: 'Du fant både det manipulerte og ekte bildet!',
     successMainText: 'Bra jobbet!',
     errorTitle: 'Ikke helt...',
     errorSubtitle: 'Se etter ting som virker lagt til eller endret.',
     errorTipText: 'Et manipulert bilde kan være ekte i bunnen, men noen deler kan være endret.',
     noteText: 'Ny kunnskap er lagt til i notatblokken!',
+    notebookTip: 'Et manipulert bilde blir laget ved å flytte på deler av et bilde, endre størrelse eller farger.',
     cards: [
       {
         id: 'left',
@@ -108,6 +121,7 @@ export const photographerTasks: PhotographerTask[] = [
     errorSubtitle: 'Prøv igjen og bruk detaljene i bildet.',
     errorTipText: 'Sjekk lys, bakgrunn og andre detaljene.',
     noteText: 'Ny kunnskap er lagt til i notatblokken!',
+    notebookTip: 'KI kan gjøre små feil i detaljer, proporsjoner og bakgrunnen.',
     cards: [
       {
         id: 'left',
