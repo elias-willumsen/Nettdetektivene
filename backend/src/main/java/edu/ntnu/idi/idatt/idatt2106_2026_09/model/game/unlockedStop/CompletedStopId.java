@@ -16,8 +16,8 @@ import java.util.UUID;
 @NoArgsConstructor
 public class CompletedStopId implements Serializable {
   @Column(name = "username")
-  private UUID username;
+  private String username;
 
   @Column(name = "stop_id", columnDefinition = "BINARY(16)")
-  private String stopId;
+  private UUID stopId;
 }

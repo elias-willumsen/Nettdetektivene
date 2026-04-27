@@ -19,6 +19,7 @@ import lombok.*;
 @NoArgsConstructor
 @Builder
 @AllArgsConstructor
+@EqualsAndHashCode
 public class CompletedStopPointStripped {
 
   @EmbeddedId

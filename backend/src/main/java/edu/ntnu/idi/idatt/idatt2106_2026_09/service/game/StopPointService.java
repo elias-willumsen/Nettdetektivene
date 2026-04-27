@@ -19,7 +19,7 @@ public class StopPointService {
   private final CompletedStopRepository completedStopRepository;
 
   public List<StopPointResponseStripped> getPathStops(String username) {
-    Set<UUID> completedStopIds = completedStopRepository.findByUsername(username)
+    Set<UUID> completedStopIds = completedStopRepository.findByIdUsername(username)
             .stream()
             .map(completedStop -> completedStop.getStop().getId())
             .collect(Collectors.toSet());
