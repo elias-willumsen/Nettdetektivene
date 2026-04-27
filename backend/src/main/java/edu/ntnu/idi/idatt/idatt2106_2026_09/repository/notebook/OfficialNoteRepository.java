@@ -41,6 +41,6 @@ public interface OfficialNoteRepository extends JpaRepository<OfficialNote, UUID
     order by o.taskProgress.id, o.sortOrder
 """)
     List<OfficialNote> findByTaskProgresses(
-            @Param("taskProgress") List<TaskProgress> taskProgresses
+            @Param("taskProgresses") List<TaskProgress> taskProgresses
     );
 }
