@@ -8,6 +8,7 @@ package edu.ntnu.idi.idatt.idatt2106_2026_09.dto.avatar;
  * @param hairColor selected hair color
  * @param eyeColor selected eye color
  * @param clothingColor selected clothing color
+ * @param displayName selected display name
  * @param equippedObjectKey equipped object key, or null to unequip
  */
 public record UpdateAvatarRequest(
@@ -16,6 +17,7 @@ public record UpdateAvatarRequest(
         String hairColor,
         String eyeColor,
         String clothingColor,
+        String displayName,
         String equippedObjectKey
 ) {
 }
