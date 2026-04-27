@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia';
+import { levelApi } from '@/api/services.ts'
 
 export interface AnswerOption {
   text: string;
@@ -62,43 +63,25 @@ export const useLevelStore = defineStore('levelStore', {
   }),
 
   actions: {
-    async fetchLevel(locationId: number, levelNumber: number) {
+    async fetchIntroNote(locationId: number) {
       this.isLoading = true;
-      this.error = null;
-
       try {
-        const response = await fetch(`http://localhost:8080/api/locations/${locationId}/level/${levelNumber}`);
-
-        if (!response.ok) {
-          throw new Error(`Server answered with status: ${response.status}`);
-        }
-
-        const data = (await response.json()) as LevelData;
-        this.currentLevel = data;
-      } catch (err) {
-        this.error = "Could not fetch task from server.";
-        console.error("Fetch error:", err);
+        const response = await levelApi.fetchIntro(locationId);
+        this.introNote = response.data;
+      } catch (error) {
+        this.error = "Kunne ikke hente intro.";
       } finally {
         this.isLoading = false;
       }
     },
-    async fetchIntroNote(locationId: number) {
+
+    async fetchLevel(locationId: number, levelNumber: number) {
       this.isLoading = true;
-      this.introNote = null;
-
       try {
-        const response = await fetch(`http://localhost:8080/api/locations/${locationId}/intro`);
-
-        if (!response.ok) throw new Error("Could not fetch intro");
-
-        const data = await response.json();
-        this.introNote = {
-          title: data.title,
-          text: data.text
-        };
+        const response = await levelApi.fetchLevel(locationId, levelNumber);
+        this.currentLevel = response.data;
       } catch (error) {
-        console.error('Fetch error:', error);
-        this.error = 'Could not load introduction.';
+        this.error = "Kunne ikke hente nivået.";
       } finally {
         this.isLoading = false;
       }
