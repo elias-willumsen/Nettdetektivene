@@ -3,7 +3,8 @@
     {
       "stopId": 0,
       "name": "Nyhetskvartalet",
-      "description": "Klarer du å skille mellom ekte nyheter og lure-overskrifter? Lær deg triksene som nettavisene bruker for å få deg til å klikke.",
+      "title": "Lær å kjenne igjen ekte og falske nyheter",
+      "text": "Ikke alt du leser på nettet er sant. Noen nyheter er laget for å lure deg eller få deg til å reagere raskt. I dette oppdraget skal du øve på å skille mellom troverdige og useriøse nyheter.",
       "levels": [
         {
           "level": 1,
@@ -74,7 +75,8 @@
     {
       "stopId": 1,
       "name": "Postkontoret",
-      "description": "Innboksen er full av mystiske meldinger! Finn ut hvilke e-poster du kan stole på, og hvilke som prøver å lure fra deg passord og informasjon.",
+      "title": "Lær å oppdage falske og mistenkelige e-poster",
+      "text": "Noen e-poster er laget for å lure deg til å trykke på lenker eller dele informasjon. I dette oppdraget skal du lære å kjenne igjen tegn på at en e-post ikke er trygg.",
       "levels": [
         {
           "level": 1,
@@ -144,7 +146,8 @@
     {
       "stopId": 2,
       "name": "Fotografen",
-      "description": "Vurder om bildene er ekte, KI-genererte eller manipulerte. Vi trenger deg på saken, detektiv!",
+      "title": "Lær å oppdage ekte, KI og manipulerte bilder",
+      "text": "På nettet finnes både ekte bilder og bilder laget av kunstig intelligens (KI). Se nøye etter små feil i bildene, det er som en morsom detektivjobb.",
       "levels": [
         {
           "level": 1,

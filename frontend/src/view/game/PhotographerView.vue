@@ -177,7 +177,7 @@ const goToMap = () => {
       <TaskResultPopup
           :visible="showPopup"
           :is-correct="isCorrect"
-          :title="isCorrect ? 'Helt konge!' : 'Noe er feil...'"
+          :title="isCorrect ? 'Riktig!' : 'Noe er feil...'"
           :subtitle="isCorrect ? 'Du har et falkeblikk for detaljer!' : 'Ta en nærmere kikk på bildene en gang til.'"
           :tip-text="!isCorrect ? levelStore.currentLevel?.explanation : ''"
           :primary-button-text="isCorrect ? (currentLevelNumber < totalLevels ? 'Neste nivå' : 'Til kartet') : 'Prøv på nytt'"
@@ -284,34 +284,90 @@ const goToMap = () => {
 .intro-popup-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.5);
+  background: rgba(0, 0, 0, 0.35);
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 999;
+  z-index: 9998;
+  padding: 20px;
+  box-sizing: border-box;
 }
 
 .intro-popup-card {
   background: white;
-  padding: 40px;
-  border-radius: 30px;
+  border: 4px solid var(--color-primary-blue);
+  border-radius: 24px;
+  padding: 28px 24px;
+  width: min(700px, 100%);
   text-align: center;
-  max-width: 500px;
-  border: 4px solid #3498db;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
 }
 
-.spinner {
-  width: 40px;
-  height: 40px;
-  border: 4px solid #f3f3f3;
-  border-top: 4px solid #3498db;
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
-  margin: 20px auto;
+.intro-popup-title {
+  margin: 0 0 16px;
+  font-size: 2rem;
 }
 
-@keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
+.intro-popup-text {
+  margin: 0 0 24px;
+  font-size: 1.1rem;
+  line-height: 1.6;
+}
+
+.intro-popup-button {
+  background: var(--color-primary-blue);
+  border: 2px solid var(--color-primary-blue-dark);
+  color: white;
+  border-radius: 14px;
+  padding: 12px 24px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+@media (max-width: 1100px) {
+  .cards-grid.three-cards {
+    grid-template-columns: repeat(2, minmax(220px, 280px));
+  }
+}
+
+@media (max-width: 850px) {
+  .cards-grid.two-cards,
+  .cards-grid.three-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .photo-card {
+    max-width: 360px;
+    margin: 0 auto;
+  }
+}
+
+@media (max-width: 600px) {
+  .game-page {
+    padding: 8px 12px 130px;
+  }
+
+  .cards-grid {
+    gap: 20px;
+    padding: 0 0 12px;
+  }
+
+  .photo-card {
+    max-width: 300px;
+  }
+
+  .photo-image {
+    max-width: 180px;
+  }
+
+  .option-button {
+    font-size: 14px;
+    padding: 10px 12px;
+  }
+
+  .check-button {
+    width: 100%;
+    max-width: 260px;
+  }
 }
 </style>

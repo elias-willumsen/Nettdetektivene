@@ -40,8 +40,8 @@ public class LevelController {
             if (stop.get("stopId").asInt() == locationId) {
                 ObjectMapper mapper = new ObjectMapper();
                 com.fasterxml.jackson.databind.node.ObjectNode intro = mapper.createObjectNode();
-                intro.put("title", stop.get("name").asText());
-                intro.put("text", stop.get("description").asText());
+                intro.put("title", stop.get("title").asText());
+                intro.put("text", stop.get("text").asText());
                 return intro;
             }
         }
