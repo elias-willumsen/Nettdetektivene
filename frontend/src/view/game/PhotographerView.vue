@@ -96,6 +96,14 @@ const handlePrimaryAction = async () => {
 const goToMap = () => {
   router.push('/pupil/temp-game-map');
 }
+const popupSubtitle = computed(() => {
+  if (isCorrect.value) {
+    return currentLevelNumber.value === totalLevels
+        ? 'Du har falkeblikk for detaljer!'
+        : `Du fullførte nivå ${currentLevelNumber.value} av ${totalLevels}.`;
+  }
+  return 'Dette ser ut som en mistenkelig e-post.';
+});
 </script>
 
 <template>
@@ -178,7 +186,7 @@ const goToMap = () => {
           :visible="showPopup"
           :is-correct="isCorrect"
           :title="isCorrect ? 'Riktig!' : 'Noe er feil...'"
-          :subtitle="isCorrect ? 'Du har et falkeblikk for detaljer!' : 'Ta en nærmere kikk på bildene en gang til.'"
+          :subtitle="popupSubtitle"
           :tip-text="!isCorrect ? levelStore.currentLevel?.explanation : ''"
           :primary-button-text="isCorrect ? (currentLevelNumber < totalLevels ? 'Neste nivå' : 'Til kartet') : 'Prøv på nytt'"
           :secondary-button-text="'Til kartet'"

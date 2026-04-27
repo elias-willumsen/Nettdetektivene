@@ -89,7 +89,6 @@ function goToMap() {
   router.push('/pupil/temp-game-map');
 }
 
-const popupTitle = computed(() => isCorrect.value ? 'Bra jobbet!' : 'Vær forsiktig...');
 const popupSubtitle = computed(() => {
   if (isCorrect.value) {
     return currentLevelNumber.value === TOTAL_LEVELS
@@ -180,7 +179,7 @@ const popupSubtitle = computed(() => {
       <TaskResultPopup
           :visible="showPopup"
           :is-correct="isCorrect ?? false"
-          :title="popupTitle"
+          :title="isCorrect ? 'Helt rett!' : 'Ikke helt...'"
           :subtitle="popupSubtitle"
           :tip-text="!isCorrect ? levelStore.currentLevel?.explanation : ''"
           :primary-button-text="isCorrect ? (currentLevelNumber < TOTAL_LEVELS ? 'Neste' : 'Ferdig') : 'Prøv igjen'"
