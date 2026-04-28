@@ -257,7 +257,7 @@ function startEditingName() {
               v-if="isEditingName"
               v-model="displayName"
               type="text"
-              maxlength="100"
+              maxlength="31"
               class="avatar-display-name-input"
               placeholder="Skriv inn nytt visningsnavn"
             />
