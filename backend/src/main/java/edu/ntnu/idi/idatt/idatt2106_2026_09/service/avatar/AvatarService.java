@@ -76,6 +76,7 @@ public class AvatarService {
         avatar.setHairColor(normalizeColor(request.hairColor(), "hairColor"));
         avatar.setEyeColor(normalizeColor(request.eyeColor(), "eyeColor"));
         avatar.setClothingColor(normalizeColor(request.clothingColor(), "clothingColor"));
+        avatar.setDisplayName(normalizeDisplayName(request.displayName()));
         saveEquippedObject(user, avatar, normalizeOptionalObjectKey(request.equippedObjectKey()));
 
         userAvatarRepository.save(avatar);
@@ -143,6 +144,7 @@ public class AvatarService {
                 fallback(avatar.getHairColor(), DEFAULT_HAIR_COLOR),
                 fallback(avatar.getEyeColor(), DEFAULT_EYE_COLOR),
                 fallback(avatar.getClothingColor(), DEFAULT_CLOTHING_COLOR),
+                fallback(avatar.getDisplayName(), user.getUsername()),
                 equippedObjectKey,
                 objectResponses
         );
@@ -155,6 +157,7 @@ public class AvatarService {
                 .orElseGet(() -> {
                     UserAvatar avatar = new UserAvatar();
                     avatar.setUser(user);
+                    avatar.setDisplayName(user.getUsername());
                     return userAvatarRepository.save(avatar);
                 });
     }
@@ -239,6 +242,14 @@ public class AvatarService {
 
     private String normalizeColor(String color, String fieldName) {
         return normalizeRequiredField(color, fieldName);
+    }
+
+    private String normalizeDisplayName(String displayName) {
+        String normalizedDisplayName = normalizeRequiredField(displayName, "displayName");
+        if (normalizedDisplayName.length() > 100) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "displayName kan ikke være lengre enn 31 tegn");
+        }
+        return normalizedDisplayName;
     }
 
     private String normalizeRequiredField(String value, String fieldName) {

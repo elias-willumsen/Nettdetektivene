@@ -9,11 +9,11 @@ import jakarta.validation.constraints.NotNull;
  *
  * @param stopPointIndex zero-based index of the stop point being attempted
  * @param taskNumber     one-based task number within the stop point
- * @param correct        whether the student's answer was correct
+ * @param correct        whether the pupil's answer was correct
  * @param feedbackKey    identifier for the specific wrong answer chosen,
  *                       used to look up a tailored error explanation
  */
-@Schema(description = "Payload for submitting a student's answer to a task.")
+@Schema(description = "Payload for submitting a pupil's answer to a task.")
 public record TaskAttemptRequest(
 
         @NotNull(message = "stopPointIndex must not be null")
@@ -27,7 +27,7 @@ public record TaskAttemptRequest(
         Integer taskNumber,
 
         @NotNull(message = "correct must not be null")
-        @Schema(description = "Whether the student answered correctly.", example = "false")
+        @Schema(description = "Whether the pupil answered correctly.", example = "false")
         Boolean correct,
 
         @Schema(description = "Optional key identifying the wrong answer chosen, used to return a tailored explanation.", example = "CLICKED_SUSPICIOUS_LINK")
