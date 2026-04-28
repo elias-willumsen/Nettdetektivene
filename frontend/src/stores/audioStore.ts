@@ -56,8 +56,7 @@ export const useAudioStore = defineStore('audio', () => {
   // ── Text-to-speech ─────────────────────────────────────────────────────────
 
   /**
-   * Try to find the best Norwegian voice available on this device.
-   * Chrome populates voices asynchronously, so we listen for voiceschanged.
+   * Try to find the best Norwegian voice available on the device
    */
   function loadVoice() {
     if (!window.speechSynthesis) return

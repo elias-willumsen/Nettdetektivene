@@ -69,7 +69,7 @@
           </button>
 
           <!--
-            Volume slider – slides in HORIZONTALLY next to the button.
+            Volume slider, slides in HORIZONTALLY next to the button, no space upwards.
             Stays entirely inside the bottom bar; no clipping issues.
           -->
           <div class="volume-tray" :class="{ open: showVolume }" aria-label="Volum">
@@ -138,7 +138,7 @@ const layoutStyle = computed(() => props.bgImage ? { '--page-bg': `url(${props.b
 
 onMounted(() => {
   audio.init(backgroundMusic)
-  // Browsers block autoplay until the user interacts – start on first click/keypress
+  // Browsers block autoplay until the user interacts, start on first click/keypress
   const start = () => { audio.play() }
   window.addEventListener('click',   start, { once: true })
   window.addEventListener('keydown', start, { once: true })
@@ -249,7 +249,7 @@ function onVolumeInput(e: Event) {
 /* ── Music control + inline volume tray ───────────────────────────────────── */
 /*
   The entire hover group sits in .music-control.
-  .volume-tray expands horizontally when .open – completely inside bottom-bar,
+  .volume-tray expands horizontally when .open, completely inside bottom-bar,
   so overflow:hidden on .page-container never clips it.
 */
 .music-control {
