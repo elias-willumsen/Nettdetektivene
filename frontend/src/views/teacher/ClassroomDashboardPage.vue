@@ -38,7 +38,7 @@ onMounted(() => {
 
     <div class="header">
       <h1>My Classrooms</h1>
-      <p class="subtitle">Manage your classrooms and students</p>
+      <p class="subtitle">Manage your classrooms and pupils</p>
     </div>
 
     <div v-if="error" class="error-message">{{ error }}</div>

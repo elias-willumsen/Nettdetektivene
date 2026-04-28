@@ -7,14 +7,14 @@ import java.util.Map;
 /**
  * Provides human-readable explanations for incorrect task answers.
  *
- * <p>When a student answers incorrectly, the frontend can supply a
+ * <p>When a pupil answers incorrectly, the frontend can supply a
  * {@code feedbackKey} identifying what wrong option was chosen.
  * This component maps those keys to our Norwegian explanations that are
- * shown directly to the student, fulfilling the acceptance criterion:
- * "The student should be informed about the error and why."</p>
+ * shown directly to the pupil, fulfilling the acceptance criterion:
+ * "The pupil should be informed about the error and why."</p>
  *
  * <p>If no matching key is found, a generic fallback explanation is
- * returned so the student always receives useful feedback.</p>
+ * returned so the pupil always receives useful feedback.</p>
  */
 @Component
 public class TaskFeedbackProvider {
@@ -94,10 +94,10 @@ public class TaskFeedbackProvider {
      * Returns an explanation for the given feedback key.
      *
      * <p>If the key is {@code null}, blank, or not recognised, a generic
-     * fallback explanation is returned so the student always receives
+     * fallback explanation is returned so the pupil always receives
      * actionable feedback.</p>
      *
-     * @param feedbackKey key identifying the wrong answer chosen by the student
+     * @param feedbackKey key identifying the wrong answer chosen by the pupil
      * @return human-readable explanation of the error
      */
     public String getExplanation(String feedbackKey) {

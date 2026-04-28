@@ -14,11 +14,14 @@ export interface Classroom {
   id: string
   title: string
   description?: string
-  createdBy: string
+  createdBy?: string
+  teacherUsernames: string[]
+  pupilUsernames: string[]
   createdAt: string
+  updatedAt: string
 }
 
-export interface AddStudentPayload {
+export interface AddPupilPayload {
   username: string
 }
 
@@ -40,13 +43,13 @@ export const classroomApi = {
   update: (classroomId: string, payload: UpdateClassroomPayload) =>
     api.put<Classroom>(`/classrooms/${classroomId}`, payload),
 
-  // Add student by username
-  addStudent: (classroomId: string, payload: AddStudentPayload) =>
-    api.post(`/classrooms/${classroomId}/students`, payload),
+  // Add pupil by username
+  addPupil: (classroomId: string, payload: AddPupilPayload) =>
+    api.post(`/classrooms/${classroomId}/pupils`, payload),
 
-  // Remove student
-  removeStudent: (classroomId: string, username: string) =>
-    api.delete(`/classrooms/${classroomId}/students/${username}`),
+  // Remove pupil
+  removePupil: (classroomId: string, username: string) =>
+    api.delete(`/classrooms/${classroomId}/pupils/${username}`),
 
   // Add co-teacher
   addTeacher: (classroomId: string, payload: AddTeacherPayload) =>
