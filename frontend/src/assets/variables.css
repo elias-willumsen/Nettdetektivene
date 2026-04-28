@@ -1,32 +1,46 @@
 :root {
   /* Colors */
   --color-text: #292929;
+
   --color-background-win: #d5d2ff;
-  --color-background-fail: #ffd8c2;
   --color-border-win: #5d55d2;
-  --color-border-fail: #cf6500;
   --color-btn-win: #958dff;
+
+  --color-background-fail: #ffd8c2;
+  --color-border-fail: #cf6500;
   --color-btn-fail: #ffab56;
+
+  --color-background-teacher: #eaf0f7;
+  --color-accent-teacher: #3b61d6;
+  --color-accent-teacher-strong: #3455c0;
+  --color-card-teacher: #eef6ff;
+  --color-card-border-teacher: rgba(52, 85, 160, 0.12);
+  --color-card-shadow-teacher: 0 6px 18px rgba(52, 85, 160, 0.08);
+
   --color-ink-strong: #17130f;
   --color-ink-soft: #25201b;
+
   --color-paper-surface: rgba(255, 246, 227, 0.95);
   --color-paper-border: rgba(156, 125, 77, 0.18);
   --color-paper-frame: rgba(255, 255, 255, 0.44);
   --color-paper-frame-border: rgba(125, 132, 144, 0.45);
+
   --color-tape: rgba(199, 180, 101, 0.95);
   --color-accent-primary: #456cff;
   --color-accent-primary-strong: #4d75ff;
   --color-progress-track: #f0f2f7;
   --color-footer-overlay: rgba(101, 101, 101, 0.4);
-  --color-modal-backdrop: rgba(12, 18, 32, 0.35);
+  
   --color-editor-surface: #d5d5d5;
-  --color-editor-tab: #cccccc;
   --color-editor-tab-active: #e8e8e8;
   --color-editor-border: #6f6f6f;
+
   --color-cta-warm: #ffa11c;
   --color-cta-warm-hover: #f19209;
   --color-white: #ffffff;
-  --blur-modal-backdrop: 12px;
+  --color-border: #2b2b2b;
+
+  --color-modal-backdrop: rgba(12, 18, 32, 0.35);
 
   /* Shadows */
   --shadow-paper: 0 3px 10px rgba(111, 85, 42, 0.16);
@@ -68,6 +82,9 @@
     --color-option-selected: #5C92D1;
     --color-card-border-blue: #5C92D1;
     --color-card-background: #F4F6FB;
+
+  /* Blurs */
+  --blur-normal: 8px;
 
   /* Spacing & Radius */
   --btn-radius: 0.8rem;

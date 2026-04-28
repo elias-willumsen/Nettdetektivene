@@ -1,49 +1,85 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
-import { useRoute } from 'vue-router'
-import { classroomApi, type Classroom } from '@/api/classroomService'
+import { onMounted, ref } from 'vue'
+import { useRouter, useRoute } from 'vue-router'
+import BackButton from '@/components/BackButton.vue'
+import BlurModal from '@/components/BlurModal.vue'
+import { classroomApi, type Classroom, type ClassroomMember } from '@/api/classroomService'
+import { useNotificationStore } from '@/stores/notification'
+import { useModalStore } from '@/stores/modal'
 
 const route = useRoute()
+const router = useRouter()
 const classroomId = route.params.classroomId as string
+const notification = useNotificationStore()
+const modalStore = useModalStore()
+const notesModalId = 'pupil-notes-modal'
 
 const classroom = ref<Classroom | null>(null)
+const teacherMembers = ref<ClassroomMember[]>([])
+const pupilMembers = ref<ClassroomMember[]>([])
 const isLoading = ref(false)
 const isSubmitting = ref(false)
-const error = ref<string | null>(null)
-const submitError = ref<string | null>(null)
-const submitSuccess = ref<string | null>(null)
-const username = ref('')
+const selectedPupil = ref<ClassroomMember | null>(null)
+const teacherUsername = ref('')
+const pupilUsername = ref('')
+const title = ref('')
 
-const pupils = computed(() => {
-  if (!classroom.value?.pupilUsernames) {
-    return []
+function handleBack() {
+  if (window.history.length > 1) {
+    router.back()
+    return
   }
 
-  return [...classroom.value.pupilUsernames].sort((a, b) => a.localeCompare(b))
-})
+  router.push('/teacher/dashboard')
+}
+
+function formatFullName(member: ClassroomMember) {
+  const fullName = `${member.firstName} ${member.lastName}`.trim()
+  return fullName || member.username
+}
+
+async function fetchMembers() {
+  const [teachersResponse, pupilsResponse] = await Promise.all([
+    classroomApi.listTeachers(classroomId),
+    classroomApi.listPupils(classroomId),
+  ])
+  teacherMembers.value = teachersResponse.data
+  pupilMembers.value = pupilsResponse.data
+}
+
+function openPupilNotes(pupil: ClassroomMember) {
+  selectedPupil.value = pupil
+  modalStore.open(notesModalId)
+}
+
+function closePupilNotes() {
+  modalStore.close(notesModalId)
+  selectedPupil.value = null
+}
 
 async function fetchClassroom() {
   isLoading.value = true
-  error.value = null
 
   try {
-    const response = await classroomApi.getById(classroomId)
-    classroom.value = response.data
+    const [classroomResponse] = await Promise.all([
+      classroomApi.getById(classroomId),
+      fetchMembers(),
+    ])
+    classroom.value = classroomResponse.data
+    title.value = classroom.value?.title || 'Administrer klasserom'
   } catch (err) {
-    error.value = 'Failed to load classroom details'
-    console.error('Error loading classroom:', err)
+    notification.showNotification('Kunne ikke laste klasseromdetaljer', 5000)
+    console.error('Feil ved lasting av klasserom:', err)
   } finally {
     isLoading.value = false
   }
 }
 
 async function handleAddPupil() {
-  const trimmedUsername = username.value.trim()
-  submitError.value = null
-  submitSuccess.value = null
+  const trimmedUsername = pupilUsername.value.trim()
 
   if (!trimmedUsername) {
-    submitError.value = 'Username is required'
+    notification.showNotification('Brukernavn er påkrevd', 3000)
     return
   }
 
@@ -52,11 +88,36 @@ async function handleAddPupil() {
   try {
     const response = await classroomApi.addPupil(classroomId, { username: trimmedUsername })
     classroom.value = response.data as Classroom
-    username.value = ''
-    submitSuccess.value = `${trimmedUsername} added to classroom`
+    await fetchMembers()
+    pupilUsername.value = ''
+    notification.showNotification(`${trimmedUsername} lagt til i klasserommet`, 3000)
   } catch (err) {
-    submitError.value = 'Failed to add pupil. Make sure the username exists.'
-    console.error('Error adding pupil:', err)
+    notification.showNotification('Kunne ikke legge til elev. Sjekk at brukernavnet finnes.', 5000)
+    console.error('Feil ved å legge til elev:', err)
+  } finally {
+    isSubmitting.value = false
+  }
+}
+
+async function handleAddTeacher() {
+  const trimmedUsername = teacherUsername.value.trim()
+
+  if (!trimmedUsername) {
+    notification.showNotification('Brukernavn er påkrevd', 3000)
+    return
+  }
+
+  isSubmitting.value = true
+
+  try {
+    const response = await classroomApi.addTeacher(classroomId, { username: trimmedUsername })
+    classroom.value = response.data as Classroom
+    await fetchMembers()
+    teacherUsername.value = ''
+    notification.showNotification(`${trimmedUsername} lagt til som medlærer`, 3000)
+  } catch (err) {
+    notification.showNotification('Kunne ikke legge til medlærer. Sjekk at brukernavnet finnes.', 5000)
+    console.error('Feil ved å legge til medlærer:', err)
   } finally {
     isSubmitting.value = false
   }
@@ -69,112 +130,139 @@ onMounted(() => {
 
 <template>
   <div class="manage-classroom-page">
-    <h1>Manage Classroom</h1>
+    <header class="page-header">
+      <h1 v-if="title" class="page-title">{{ title }}</h1>
+      <BackButton :onClick="handleBack" />
+    </header>
 
-    <p v-if="classroom">Classroom: {{ classroom.title }}</p>
-    <p class="classroom-id">Classroom ID: {{ classroomId }}</p>
+    <div v-if="isLoading" class="loading">Laster klasserom...</div>
 
-    <div v-if="error" class="error-message">{{ error }}</div>
+    <div v-else>
+      <section class="teacher-section">
+        <h2>Lærere</h2>
 
-    <div v-if="isLoading" class="loading">Loading classroom...</div>
+        <p v-if="teacherMembers.length === 0" class="empty-state">
+          Ingen medlærere er lagt til i dette klasserommet ennå.
+        </p>
 
-    <section v-else class="pupil-section">
-      <h2>Pupils</h2>
+        <table class="teacher-table">
+          <thead>
+            <tr>
+              <th>Navn</th>
+              <th>Brukernavn</th>
+              <th>Kolonne 1</th>
+              <th>Kolonne 2</th>
+              <th>Kolonne 3</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="teacher in teacherMembers" :key="teacher.username" class="teacher-row">
+              <td>{{ formatFullName(teacher) }}</td>
+              <td>{{ teacher.username }}</td>
+              <td>--</td>
+              <td>--</td>
+              <td>--</td>
+            </tr>
+            <tr class="teacher-row">
+              <td colspan="5">
+                <form class="add-teacher-form" @submit.prevent="handleAddTeacher">
+                  <label for="teacher-username">Brukernavn</label>
+                  <input
+                    id="teacher-username"
+                    v-model="teacherUsername"
+                    type="text"
+                    placeholder="Skriv inn lærerbrukernavn"
+                    :disabled="isSubmitting"
+                  />
 
-      <p v-if="pupils.length === 0" class="empty-state">
-        No pupils have been added to this classroom yet.
-      </p>
+                  <button type="submit" :disabled="isSubmitting">
+                    {{ isSubmitting ? 'Legger til...' : 'Legg til medlærer' }}
+                  </button>
+                </form>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
 
-      <ul v-else class="pupil-list">
-        <li v-for="pupil in pupils" :key="pupil" class="pupil-item">
-          {{ pupil }}
-        </li>
-      </ul>
-    </section>
+      <section class="pupil-section">
+        <h2>Elever</h2>
 
-    <section class="add-pupil-section">
-      <h2>Add Pupil</h2>
+        <p v-if="pupilMembers.length === 0" class="empty-state">
+          Ingen elever er lagt til i dette klasserommet ennå.
+        </p>
 
-      <form class="add-pupil-form" @submit.prevent="handleAddPupil">
-        <label for="username">Username</label>
-        <input
-          id="username"
-          v-model="username"
-          type="text"
-          placeholder="Enter pupil username"
-          :disabled="isSubmitting"
-        />
+        <table class="pupil-table">
+          <thead>
+            <tr>
+              <th>Navn</th>
+              <th>Brukernavn</th>
+              <th>Notatblokk</th>
+              <th>Kolonne 1</th>
+              <th>Kolonne 2</th>
+              <th>Kolonne 3</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="pupil in pupilMembers" :key="pupil.username" class="pupil-row">
+              <td>{{ formatFullName(pupil) }}</td>
+              <td>{{ pupil.username }}</td>
+              <td>
+                <button type="button" @click="openPupilNotes(pupil)">Notater</button>
+              </td>
+              <td>--</td>
+              <td>--</td>
+              <td>--</td>
+            </tr>
+            <tr class="pupil-row">
+              <td colspan="6">
+                <form class="add-pupil-form" @submit.prevent="handleAddPupil">
+                  <label for="pupil-username">Brukernavn</label>
+                  <input
+                    id="pupil-username"
+                    v-model="pupilUsername"
+                    type="text"
+                    placeholder="Skriv inn elevbrukernavn"
+                    :disabled="isSubmitting"
+                  />
 
-        <div v-if="submitError" class="error-message">{{ submitError }}</div>
-        <div v-if="submitSuccess" class="success-message">{{ submitSuccess }}</div>
+                  <button type="submit" :disabled="isSubmitting">
+                    {{ isSubmitting ? 'Legger til...' : 'Legg til elev' }}
+                  </button>
+                </form>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
 
-        <button type="submit" :disabled="isSubmitting">
-          {{ isSubmitting ? 'Adding...' : 'Add Pupil' }}
-        </button>
-      </form>
-    </section>
+    <BlurModal :modal-id="notesModalId">
+      <section class="modal">
+        <header class="modal-header">
+          <h3>Notatblokk</h3>
+          <button type="button" @click="closePupilNotes">Lukk</button>
+        </header>
+        <div class="modal-body">
+          <p v-if="selectedPupil">
+            Notater for {{ formatFullName(selectedPupil) }} ({{ selectedPupil.username }})
+          </p>
+          <p>Notater blir tilgjengelig her.</p>
+        </div>
+      </section>
+    </BlurModal>
   </div>
 </template>
 
 <style scoped>
-.manage-classroom-page {
-  padding: 24px;
-  max-width: 900px;
-  margin: 0 auto;
+.page-header {
+  margin-bottom: 1rem;
 }
 
-h1 {
-  margin-top: 0;
-}
-
-h2 {
-  margin: 0 0 12px 0;
-}
-
-.classroom-id {
-  margin-top: 0;
-}
-
-.pupil-section,
-.add-pupil-section {
-  margin-top: 24px;
-}
-
-.loading,
-.empty-state {
-  padding: 12px 0;
-}
-
-.pupil-list {
+.page-title {
+  font-size: 28px;
+  font-weight: 700;
   margin: 0;
-  padding-left: 20px;
-}
-
-.pupil-item {
-  margin-bottom: 8px;
-}
-
-.add-pupil-form {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  max-width: 360px;
-}
-
-.add-pupil-form input {
-  padding: 8px;
-}
-
-.add-pupil-form button {
-  padding: 10px 16px;
-  width: fit-content;
-}
-
-.error-message {
-  padding: 10px 12px;
-}
-
-.success-message {
-  padding: 10px 12px;
+  color: var(--color-text);
 }
 </style>

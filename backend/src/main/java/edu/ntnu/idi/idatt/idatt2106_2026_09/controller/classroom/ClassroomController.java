@@ -20,6 +20,7 @@ import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.classroom.ClassroomResponse;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.classroom.CreateClassroomRequest;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.classroom.UpdateClassroomRequest;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.common.ApiErrorResponse;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.management.UserResponse;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.model.management.User;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.security.AuthenticatedUserResolver;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.security.RequireTeacher;
@@ -49,7 +50,9 @@ import lombok.RequiredArgsConstructor;
  *   PUT    /classrooms/{id}                     – edit title/description
  *   POST   /classrooms/{id}/pupils/{username}   – add pupil by username
  *   DELETE /classrooms/{id}/pupils/{username}   – remove pupil
+ *   GET    /classrooms/{id}/pupils              – list pupils
  *   POST   /classrooms/{id}/teachers            – add co-teacher
+ *   GET    /classrooms/{id}/teachers            – list teachers
  *   DELETE /classrooms/{id}/leave               – leave classroom
  *   DELETE /classrooms/{id}                     – delete classroom
  * </pre>
@@ -187,6 +190,28 @@ public class ClassroomController {
         return ResponseEntity.ok(classroomService.removePupil(classroomId, username, teacher));
     }
 
+    @Operation(summary = "List pupils",
+            description = "Returns all pupils in the classroom. The teacher must be a member of the classroom.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Pupils returned"),
+            @ApiResponse(responseCode = "401", description = "Authentication required", content = @Content),
+            @ApiResponse(responseCode = "403", description = "Not a teacher in this classroom", content = @Content),
+            @ApiResponse(responseCode = "404", description = "Classroom not found",
+                    content = @Content(schema = @Schema(implementation = ApiErrorResponse.class)))
+    })
+    @GetMapping("/{classroomId}/pupils")
+    public ResponseEntity<List<UserResponse>> listPupils(
+            @PathVariable UUID classroomId,
+            Authentication authentication
+    ) {
+        User teacher = userResolver.resolve(authentication);
+        return ResponseEntity.ok(
+                classroomService.getPupils(classroomId, teacher).stream()
+                        .map(this::toUserResponse)
+                        .toList()
+        );
+    }
+
     // -- Co-teachers -----------------------------------------------------------
 
     @Operation(summary = "Add a co-teacher",
@@ -211,6 +236,28 @@ public class ClassroomController {
     ) {
         User teacher = userResolver.resolve(authentication);
         return ResponseEntity.ok(classroomService.addTeacher(classroomId, request, teacher));
+    }
+
+    @Operation(summary = "List teachers",
+            description = "Returns all teachers in the classroom. The teacher must be a member of the classroom.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Teachers returned"),
+            @ApiResponse(responseCode = "401", description = "Authentication required", content = @Content),
+            @ApiResponse(responseCode = "403", description = "Not a teacher in this classroom", content = @Content),
+            @ApiResponse(responseCode = "404", description = "Classroom not found",
+                    content = @Content(schema = @Schema(implementation = ApiErrorResponse.class)))
+    })
+    @GetMapping("/{classroomId}/teachers")
+    public ResponseEntity<List<UserResponse>> listTeachers(
+            @PathVariable UUID classroomId,
+            Authentication authentication
+    ) {
+        User teacher = userResolver.resolve(authentication);
+        return ResponseEntity.ok(
+                classroomService.getTeachers(classroomId, teacher).stream()
+                        .map(this::toUserResponse)
+                        .toList()
+        );
     }
 
     // -- Leave / Delete --------------------------------------------------------
@@ -254,5 +301,17 @@ public class ClassroomController {
         User teacher = userResolver.resolve(authentication);
         classroomService.deleteClassroom(classroomId, teacher);
         return ResponseEntity.noContent().build();
+    }
+
+    private UserResponse toUserResponse(User user) {
+        return new UserResponse(
+                user.getFirstName(),
+                user.getLastName(),
+                user.getUsername(),
+                user.isActive(),
+                user.getSchool().getSchoolId(),
+                user.getRole(),
+                user.getCreatedAt()
+        );
     }
 }

@@ -3,6 +3,7 @@ import { createRouter, createWebHistory, RouterView } from 'vue-router'
 import PageNotFoundPage from '@/views/common/PageNotFoundPage.vue'
 import LoginPage from '@/views/common/LoginPage.vue'
 import PupilLayoutPage from '@/layouts/PupilLayoutPage.vue'
+import TeacherLayoutPage from '@/layouts/TeacherLayoutPage.vue'
 import MainMenuPage from '@/views/pupil/MainMenuPage.vue'
 import ProfilePage from '@/views/pupil/ProfilePage.vue'
 import MedalPage from '@/views/pupil/MedalPage.vue'
@@ -61,14 +62,25 @@ const routes = [
   },
   {
     path: '/teacher',
-    component: RouterView,
+    component: TeacherLayoutPage,
     meta: {
       allowedRoles: [SystemRole.TEACHER],
     },
     children: [
-      { path: '', redirect: { name: 'dashboard' } },
-      { path: 'dashboard', name: 'dashboard', component: ClassroomDashboardPage },
-      { path: 'classroom/:classroomId', name: 'manageClassroom', component: ManageClassroomPage },
+      {
+        path: '',
+        redirect: { name: 'dashboard' },
+      },
+      {
+        path: 'dashboard',
+        name: 'dashboard',
+        component: ClassroomDashboardPage,
+      },
+      {
+        path: 'classroom/:classroomId',
+        name: 'manageClassroom',
+        component: ManageClassroomPage,
+      },
     ],
   },
   {

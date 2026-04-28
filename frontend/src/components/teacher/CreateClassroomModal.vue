@@ -1,29 +1,29 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useModalStore } from '@/stores/modal'
+import { useNotificationStore } from '@/stores/notification'
 import BlurModal from '@/components/BlurModal.vue'
 import { classroomApi } from '@/api/classroomService'
 
 const modalId = 'create-classroom-modal'
 const modalStore = useModalStore()
+const notification = useNotificationStore()
 
 const formData = ref({
   title: '',
   description: '',
 })
 const isSubmitting = ref(false)
-const error = ref<string | null>(null)
 
 const isOpen = computed(() => modalStore.isOpen(modalId))
 
 async function handleSubmit() {
   if (!formData.value.title.trim()) {
-    error.value = 'Classroom title is required'
+    notification.showNotification('Classroom title is required', 3000)
     return
   }
 
   isSubmitting.value = true
-  error.value = null
 
   try {
     await classroomApi.create({
@@ -34,7 +34,7 @@ async function handleSubmit() {
     const event = new CustomEvent('classroomCreated')
     window.dispatchEvent(event)
   } catch (err) {
-    error.value = 'Failed to create classroom'
+    notification.showNotification('Failed to create classroom', 5000)
     console.error('Error creating classroom:', err)
   } finally {
     isSubmitting.value = false
@@ -44,7 +44,6 @@ async function handleSubmit() {
 function closeModal() {
   modalStore.close(modalId)
   formData.value = { title: '', description: '' }
-  error.value = null
 }
 
 function openModal() {
@@ -79,8 +78,6 @@ defineExpose({ openModal })
           ></textarea>
         </div>
 
-        <div v-if="error" class="error">{{ error }}</div>
-
         <div class="form-actions">
           <button type="button" @click="closeModal">Cancel</button>
           <button type="submit" :disabled="isSubmitting">
@@ -93,44 +90,4 @@ defineExpose({ openModal })
 </template>
 
 <style scoped>
-.modal-content {
-  padding: 24px;
-  max-width: 500px;
-}
-
-h2 {
-  margin: 0 0 20px 0;
-}
-
-.form-group {
-  margin-bottom: 16px;
-}
-
-.form-group label {
-  display: block;
-  margin-bottom: 8px;
-}
-
-.form-group input,
-.form-group textarea {
-  width: 100%;
-  padding: 8px;
-  box-sizing: border-box;
-}
-
-.error {
-  padding: 12px;
-  margin-bottom: 16px;
-}
-
-.form-actions {
-  display: flex;
-  gap: 8px;
-  justify-content: flex-end;
-  margin-top: 24px;
-}
-
-.form-actions button {
-  padding: 8px 16px;
-}
 </style>

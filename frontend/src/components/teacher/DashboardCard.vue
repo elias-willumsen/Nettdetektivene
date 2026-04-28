@@ -6,18 +6,18 @@ interface Props {
   id?: string
   title: string
   description?: string
-  isCreateButton?: boolean
+  cardAction?: 'navigate' | 'createClassroom'
 }
 
 const props = withDefaults(defineProps<Props>(), {
-  isCreateButton: false,
+  cardAction: 'navigate',
 })
 
 const router = useRouter()
 const modalStore = useModalStore()
 
 function handleClick() {
-  if (props.isCreateButton) {
+  if (props.cardAction === 'createClassroom') {
     modalStore.open('create-classroom-modal')
     return
   }
@@ -25,7 +25,10 @@ function handleClick() {
   if (props.id) {
     router.push({
       name: 'manageClassroom',
-      params: { classroomId: props.id },
+      params: {
+        classroomId: props.id,
+        classroomName: props.title,
+      },
     })
   }
 }
@@ -35,35 +38,49 @@ function handleClick() {
   <div class="dashboard-card" @click="handleClick">
     <div class="card-content">
       <h3 class="card-title">{{ title }}</h3>
-      <p v-if="description && !isCreateButton" class="card-description">{{ description }}</p>
-      <div v-if="isCreateButton" class="create-icon">+</div>
+      <p v-if="description" class="card-description">{{ description }}</p>
     </div>
   </div>
 </template>
 
 <style scoped>
 .dashboard-card {
+  border: 1px solid var(--color-card-border-teacher);
+  border-radius: var(--div-radius);
+  padding: 20px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  min-height: 150px;
   display: flex;
-  align-items: center;
+  flex-direction: column;
   justify-content: center;
-  min-height: 200px;
+  background-color: var(--color-card-teacher);
+}
+
+.dashboard-card:hover {
+  border-color: var(--color-accent-teacher);
+  box-shadow: var(--color-card-shadow-teacher);
 }
 
 .card-content {
-  width: 100%;
-  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .card-title {
-  margin: 0 0 12px 0;
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0;
+  color: var(--color-text);
+  text-align: center;
 }
 
 .card-description {
+  font-size: 14px;
+  color: var(--color-ink-soft);
   margin: 0;
   line-height: 1.4;
-}
-
-.create-icon {
-  line-height: 1;
+  text-align: center;
 }
 </style>

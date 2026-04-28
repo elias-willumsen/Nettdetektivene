@@ -45,7 +45,7 @@ function closeModal() {
   position: absolute;
   inset: 0;
   background: var(--color-modal-backdrop);
-  backdrop-filter: blur(var(--blur-modal-backdrop));
+  backdrop-filter: blur(var(--blur-normal));
 }
 
 .blur-modal-panel {
@@ -55,6 +55,6 @@ function closeModal() {
 }
 
 .blur-modal-content {
-  color: #000;
+  border-radius: var(--div-radius);
 }
 </style>
