@@ -334,6 +334,139 @@
           ]
         }
       ]
+    },
+    {
+      "stopId": 3,
+      "name":"DataSenteret",
+      "title": "Final boss: Datasentret",
+      "text": "Detektiv, du har vært en verdig motstander... \n\nMen jeg går ikke ned så lett! \nMoahahaha!",
+      "levels": [
+        {
+          "level": 1,
+          "taskType": "FINAL_BOSS",
+          "description": "Datatyven prøver å lure deg med en falsk premie.",
+          "explanation": "Meldinger som haster og lover premier kan være svindel. Det tryggeste er å stoppe opp og spørre en voksen før du gjør noe.",
+          "content": {
+            "scenarioTitle": "Mistenkelig premie",
+            "scenarioText": "Du får en melding om at du har vunnet en premie og må trykke på en lenke med en gang for å hente gevinsten.",
+            "bossProgressText": "Datatyven tester om du klikker uten å tenke."
+          },
+          "options": [
+            {
+              "text": "Jeg klikker raskt på lenken for å sikre premien",
+              "isCorrect": false
+            },
+            {
+              "text": "Jeg spør en voksen før jeg gjør noe",
+              "isCorrect": true
+            },
+            {
+              "text": "Jeg sender fra meg informasjon for å få premien",
+              "isCorrect": false
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "taskType": "FINAL_BOSS",
+          "description": "Datatyven prøver å spre falsk informasjon.",
+          "explanation": "Når en nyhet virker veldig dramatisk eller for god til å være sann, bør du sjekke om kilden er troverdig og om innholdet virker realistisk.",
+          "content": {
+            "scenarioTitle": "For godt til å være sant",
+            "scenarioText": "Du leser en artikkel som sier at en vanlig matvare gir superkrefter. Kilden er ukjent, og overskriften virker veldig dramatisk.",
+            "bossProgressText": "Nå må du bruke kildekritikk."
+          },
+          "options": [
+            {
+              "text": "Jeg tror på det med en gang siden det høres spennende ut",
+              "isCorrect": false
+            },
+            {
+              "text": "Jeg sjekker kilden og om påstanden virker troverdig",
+              "isCorrect": true
+            },
+            {
+              "text": "Jeg deler artikkelen videre før jeg undersøker den",
+              "isCorrect": false
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "taskType": "FINAL_BOSS",
+          "description": "Datatyven bruker bilder for å lure deg.",
+          "explanation": "Bilder på nettet er ikke alltid ekte. Se nøye etter feil i ansikt, lys, bakgrunn og proporsjoner før du stoler på det du ser.",
+          "content": {
+            "scenarioTitle": "Det rare bildet",
+            "scenarioText": "Du ser et bilde på nettet som virker ekte ved første blikk, men ansikt, lys og detaljer ser litt unaturlige ut.",
+            "bossProgressText": "Nå må du se etter små detaljer."
+          },
+          "options": [
+            {
+              "text": "Jeg antar at bildet er ekte fordi det ser fint ut",
+              "isCorrect": false
+            },
+            {
+              "text": "Jeg ser nøye etter unaturlige detaljer før jeg stoler på bildet",
+              "isCorrect": true
+            },
+            {
+              "text": "Jeg deler bildet videre uten å undersøke det",
+              "isCorrect": false
+            }
+          ]
+        },
+        {
+          "level": 4,
+          "taskType": "FINAL_BOSS",
+          "description": "Datatyven prøver å få tak i personopplysningene dine.",
+          "explanation": "Du skal være forsiktig med å dele personopplysninger, og du skal aldri gi fra deg passord eller sensitiv informasjon til ukjente tjenester.",
+          "content": {
+            "scenarioTitle": "For mye informasjon",
+            "scenarioText": "Et nettsted sier at du må skrive inn fullt navn, adresse, telefonnummer og passord for å få tilgang til et gratis spill.",
+            "bossProgressText": "Nå blir valgene vanskeligere."
+          },
+          "options": [
+            {
+              "text": "Jeg fyller inn alt for å få tilgang til spillet",
+              "isCorrect": false
+            },
+            {
+              "text": "Jeg stopper opp og deler ikke sensitiv informasjon",
+              "isCorrect": true
+            },
+            {
+              "text": "Jeg gir bare litt informasjon, så det er sikkert trygt",
+              "isCorrect": false
+            }
+          ]
+        },
+        {
+          "level": 5,
+          "taskType": "FINAL_BOSS",
+          "description": "Siste angrep: Datatyven kombinerer alle triksene sine.",
+          "explanation": "Når både lenke, bilde og innhold virker mistenkelig samtidig, må du bruke alt du har lært og undersøke før du handler.",
+          "content": {
+            "scenarioTitle": "Datatyvens siste angrep",
+            "scenarioText": "Du får en melding med en dramatisk nyhet, et mistenkelig bilde og en lenke som lover en rask belønning. Flere ting virker rare samtidig.",
+            "bossProgressText": "Siste kamp. Nå må du bruke alt du har lært."
+          },
+          "options": [
+            {
+              "text": "Jeg klikker raskt før tilbudet forsvinner",
+              "isCorrect": false
+            },
+            {
+              "text": "Jeg bruker det jeg har lært og sjekker alt før jeg gjør noe",
+              "isCorrect": true
+            },
+            {
+              "text": "Jeg sender meldingen videre for å høre hva andre tror",
+              "isCorrect": false
+            }
+          ]
+        }
+      ]
     }
   ]
 }

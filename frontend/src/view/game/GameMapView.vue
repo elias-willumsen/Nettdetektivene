@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import MainLayout from '@/layouts/PupilLayoutPage.vue'
+
 </script>
 
 <template>
@@ -26,6 +26,13 @@ import MainLayout from '@/layouts/PupilLayoutPage.vue'
             @click="$router.push('/gamePhotographer')"
         >
           Gå til Fotografen
+        </button>
+
+        <button
+          class="stop-point-button"
+          @click="$router.push('/gameDataCenter')"
+        >
+          Gå til Datasenteret
         </button>
       </div>
     </div>
