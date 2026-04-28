@@ -156,7 +156,9 @@ function startEditingName() {
         >
           {{ isSaving ? 'Lagrer...' : 'Lagre' }}
         </button>
-        <p v-if="successMessage" class="avatar-feedback avatar-feedback-success">{{ successMessage }}</p>
+        <p v-if="successMessage" class="avatar-feedback avatar-feedback-success">
+          {{ successMessage }}
+        </p>
         <p v-if="errorMessage" class="avatar-feedback avatar-feedback-error">{{ errorMessage }}</p>
       </div>
 
@@ -250,8 +252,16 @@ function startEditingName() {
             </div>
 
             <p class="avatar-preview-name">{{ displayName }}</p>
-            <button type="button" class="avatar-preview-hint avatar-preview-hint-button" @click="startEditingName">
-              {{ isEditingName ? 'Rediger navnet under og trykk Lagre' : 'Klikk for å endre visningsnavn' }}
+            <button
+              type="button"
+              class="avatar-preview-hint avatar-preview-hint-button"
+              @click="startEditingName"
+            >
+              {{
+                isEditingName
+                  ? 'Rediger navnet under og trykk Lagre'
+                  : 'Klikk for å endre visningsnavn'
+              }}
             </button>
             <input
               v-if="isEditingName"

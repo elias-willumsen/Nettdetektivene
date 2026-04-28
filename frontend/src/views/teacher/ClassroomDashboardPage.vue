@@ -55,6 +55,11 @@ onMounted(() => {
 </template>
 
 <style scoped>
+.dashboard-page {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
 .page-header {
   margin-bottom: 1rem;
 }
@@ -63,12 +68,19 @@ onMounted(() => {
   font-size: 28px;
   font-weight: 700;
   margin: 0;
-  color: var(--color-text);
+  color: var(--teacher-text-primary);
 }
 
 .classroom-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
   gap: 20px;
+}
+
+.loading {
+  text-align: center;
+  padding: 2rem;
+  color: var(--teacher-text-secondary);
+  font-size: 1.1rem;
 }
 </style>

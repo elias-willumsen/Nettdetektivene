@@ -52,9 +52,11 @@ function closeModal() {
   position: relative;
   z-index: 1;
   background: #fff;
+  border-radius: var(--teacher-card-radius);
+  overflow: hidden;
 }
 
 .blur-modal-content {
-  border-radius: var(--div-radius);
+  border-radius: 0;
 }
 </style>

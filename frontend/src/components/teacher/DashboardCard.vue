@@ -45,8 +45,8 @@ function handleClick() {
 
 <style scoped>
 .dashboard-card {
-  border: 1px solid var(--color-card-border-teacher);
-  border-radius: var(--div-radius);
+  border: 1px solid var(--teacher-border-card);
+  border-radius: var(--teacher-card-radius);
   padding: 20px;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -54,12 +54,14 @@ function handleClick() {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  background-color: var(--color-card-teacher);
+  background-color: var(--teacher-bg-card);
+  box-shadow: var(--teacher-card-shadow);
 }
 
 .dashboard-card:hover {
-  border-color: var(--color-accent-teacher);
-  box-shadow: var(--color-card-shadow-teacher);
+  border-color: var(--teacher-primary);
+  box-shadow: var(--teacher-card-shadow-hover);
+  transform: translateY(-2px);
 }
 
 .card-content {
@@ -72,13 +74,13 @@ function handleClick() {
   font-size: 18px;
   font-weight: 600;
   margin: 0;
-  color: var(--color-text);
+  color: var(--teacher-text-primary);
   text-align: center;
 }
 
 .card-description {
   font-size: 14px;
-  color: var(--color-ink-soft);
+  color: var(--teacher-text-secondary);
   margin: 0;
   line-height: 1.4;
   text-align: center;

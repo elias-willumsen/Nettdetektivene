@@ -2,20 +2,19 @@ import { defineStore } from 'pinia'
 import { ref, watch } from 'vue'
 
 const VOLUME_KEY = 'nettdetektivene_music_volume'
-const MUTED_KEY  = 'nettdetektivene_music_muted'
-const TTS_KEY    = 'nettdetektivene_tts_enabled'
+const MUTED_KEY = 'nettdetektivene_music_muted'
+const TTS_KEY = 'nettdetektivene_tts_enabled'
 
 export const useAudioStore = defineStore('audio', () => {
-
   // Persisted preferences
   const savedVolume = parseFloat(localStorage.getItem(VOLUME_KEY) ?? '0.3')
-  const savedMuted  = localStorage.getItem(MUTED_KEY) === 'true'
-  const savedTts    = localStorage.getItem(TTS_KEY) !== 'false' // default ON
+  const savedMuted = localStorage.getItem(MUTED_KEY) === 'true'
+  const savedTts = localStorage.getItem(TTS_KEY) !== 'false' // default ON
 
-  const volume       = ref<number>(isNaN(savedVolume) ? 0.3 : savedVolume)
-  const isMuted      = ref<boolean>(savedMuted)
+  const volume = ref<number>(isNaN(savedVolume) ? 0.3 : savedVolume)
+  const isMuted = ref<boolean>(savedMuted)
   const isTtsEnabled = ref<boolean>(savedTts)
-  const isReady      = ref<boolean>(false)
+  const isReady = ref<boolean>(false)
 
   let audio: HTMLAudioElement | null = null
   let preferredVoice: SpeechSynthesisVoice | null = null
@@ -25,13 +24,15 @@ export const useAudioStore = defineStore('audio', () => {
   function init(src: string) {
     if (audio) return
     audio = new Audio(src)
-    audio.loop   = true
+    audio.loop = true
     audio.volume = isMuted.value ? 0 : volume.value
     isReady.value = true
   }
 
   function play() {
-    audio?.play().catch(() => { /* autoplay blocked until user interaction */ })
+    audio?.play().catch(() => {
+      /* autoplay blocked until user interaction */
+    })
   }
 
   function toggleMute() {
@@ -51,7 +52,9 @@ export const useAudioStore = defineStore('audio', () => {
     }
   }
 
-  watch(volume, (v) => { if (audio && !isMuted.value) audio.volume = v })
+  watch(volume, (v) => {
+    if (audio && !isMuted.value) audio.volume = v
+  })
 
   // Text-to-speech
 
@@ -64,8 +67,8 @@ export const useAudioStore = defineStore('audio', () => {
       const voices = window.speechSynthesis.getVoices()
       // Prefer a local (offline) Norwegian voice, then any Norwegian voice
       preferredVoice =
-        voices.find(v => (v.lang === 'nb-NO' || v.lang === 'no-NO') && v.localService) ??
-        voices.find(v =>  v.lang === 'nb-NO' || v.lang === 'no-NO') ??
+        voices.find((v) => (v.lang === 'nb-NO' || v.lang === 'no-NO') && v.localService) ??
+        voices.find((v) => v.lang === 'nb-NO' || v.lang === 'no-NO') ??
         null
     }
     pick()
@@ -94,24 +97,35 @@ export const useAudioStore = defineStore('audio', () => {
     cancelSpeak()
     ttsTimeout = setTimeout(() => {
       window.speechSynthesis.cancel()
-      const utt    = new SpeechSynthesisUtterance(text)
-      utt.lang     = 'nb-NO'
-      utt.rate     = 0.92
-      utt.pitch    = 1.05
-      utt.volume   = 1
+      const utt = new SpeechSynthesisUtterance(text)
+      utt.lang = 'nb-NO'
+      utt.rate = 0.92
+      utt.pitch = 1.05
+      utt.volume = 1
       if (preferredVoice) utt.voice = preferredVoice
       window.speechSynthesis.speak(utt)
     }, delay)
   }
 
   function cancelSpeak() {
-    if (ttsTimeout !== null) { clearTimeout(ttsTimeout); ttsTimeout = null }
+    if (ttsTimeout !== null) {
+      clearTimeout(ttsTimeout)
+      ttsTimeout = null
+    }
     window.speechSynthesis?.cancel()
   }
 
   return {
-    volume, isMuted, isTtsEnabled, isReady,
-    init, play, toggleMute, setVolume,
-    speak, cancelSpeak, toggleTts,
+    volume,
+    isMuted,
+    isTtsEnabled,
+    isReady,
+    init,
+    play,
+    toggleMute,
+    setVolume,
+    speak,
+    cancelSpeak,
+    toggleTts,
   }
 })

@@ -32,8 +32,8 @@ const rainPieces = computed(() =>
     rotateEnd: `${540 + Math.random() * 720}deg`,
     width: `${6 + Math.random() * 10}px`,
     height: `${10 + Math.random() * 18}px`,
-    radius: Math.random() > 0.7 ? '50%' : '2px'
-  }))
+    radius: Math.random() > 0.7 ? '50%' : '2px',
+  })),
 )
 
 const burstPieces = computed(() =>
@@ -51,15 +51,15 @@ const burstPieces = computed(() =>
     width: `${8 + Math.random() * 12}px`,
     height: `${10 + Math.random() * 18}px`,
     radius: Math.random() > 0.72 ? '50%' : '2px',
-    shape: i % 9 === 0 ? 'star' : 'rect'
-  }))
-) 
+    shape: i % 9 === 0 ? 'star' : 'rect',
+  })),
+)
 </script>
 
 <template>
   <div v-if="visible" class="popup-overlay">
     <template v-if="isCorrect">
-            <div class="confetti-layer" aria-hidden="true">
+      <div class="confetti-layer" aria-hidden="true">
         <span
           v-for="piece in rainPieces"
           :key="`rain-${piece.id}`"
@@ -74,7 +74,7 @@ const burstPieces = computed(() =>
             animationDuration: piece.duration,
             '--drift-x': piece.driftX,
             '--rotate-start': piece.rotateStart,
-            '--rotate-end': piece.rotateEnd
+            '--rotate-end': piece.rotateEnd,
           }"
         />
       </div>
@@ -96,17 +96,14 @@ const burstPieces = computed(() =>
             '--drift-y': piece.driftY,
             '--fall-y': piece.fallY,
             '--rotate-start': piece.rotateStart,
-            '--rotate-end': piece.rotateEnd
+            '--rotate-end': piece.rotateEnd,
           }"
         />
       </div>
       <div class="flash-ring" aria-hidden="true"></div>
     </template>
 
-    <div
-      class="popup-card"
-      :class="isCorrect ? 'popup-correct' : 'popup-wrong'"
-    >
+    <div class="popup-card" :class="isCorrect ? 'popup-correct' : 'popup-wrong'">
       <h2 class="popup-title">{{ title }}</h2>
 
       <p v-if="subtitle" class="popup-subtitle">
@@ -136,11 +133,7 @@ const burstPieces = computed(() =>
         {{ primaryButtonText }}
       </button>
 
-      <button
-        v-if="secondaryButtonText"
-        class="popup-secondary-button"
-        @click="emit('secondary')"
-      >
+      <button v-if="secondaryButtonText" class="popup-secondary-button" @click="emit('secondary')">
         {{ secondaryButtonText }}
       </button>
     </div>
@@ -323,17 +316,12 @@ const burstPieces = computed(() =>
     opacity: 1;
   }
   22% {
-    transform:
-      translate3d(calc(var(--drift-x) * 0.55), calc(var(--drift-y) * 0.55), 0)
-      scale(1.15)
+    transform: translate3d(calc(var(--drift-x) * 0.55), calc(var(--drift-y) * 0.55), 0) scale(1.15)
       rotate(calc(var(--rotate-end) * 0.45));
     opacity: 1;
   }
   100% {
-    transform:
-      translate3d(var(--drift-x), var(--fall-y), 0)
-      scale(0.95)
-      rotate(var(--rotate-end));
+    transform: translate3d(var(--drift-x), var(--fall-y), 0) scale(0.95) rotate(var(--rotate-end));
     opacity: 0;
   }
 }

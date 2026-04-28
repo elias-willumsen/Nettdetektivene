@@ -1,6 +1,4 @@
-<script setup lang="ts">
-
-</script>
+<script setup lang="ts"></script>
 
 <template>
   <section class="profile-page">
@@ -9,29 +7,17 @@
       <p>Midlertidig spill kart for ruting</p>
 
       <div class="stop-points">
-        <button
-          class="stop-point-button"
-          @click="$router.push('/gamePostOffice')"
-        >
+        <button class="stop-point-button" @click="$router.push('/gamePostOffice')">
           Gå til Postkontoret
         </button>
-        <button
-            class="stop-point-button"
-            @click="$router.push('/gameNewsQuarter')"
-        >
+        <button class="stop-point-button" @click="$router.push('/gameNewsQuarter')">
           Gå til Nyhetskvartalet
         </button>
-        <button
-            class="stop-point-button"
-            @click="$router.push('/gamePhotographer')"
-        >
+        <button class="stop-point-button" @click="$router.push('/gamePhotographer')">
           Gå til Fotografen
         </button>
 
-        <button
-          class="stop-point-button"
-          @click="$router.push('/gameDataCenter')"
-        >
+        <button class="stop-point-button" @click="$router.push('/gameDataCenter')">
           Gå til Datasenteret
         </button>
       </div>
