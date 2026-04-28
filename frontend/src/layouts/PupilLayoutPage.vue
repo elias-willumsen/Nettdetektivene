@@ -150,7 +150,7 @@ function onVolumeInput(e: Event) {
 </script>
 
 <style scoped>
-/* ── Layout shell ─────────────────────────────────────────────────────────── */
+/* Layout shell */
 .page-container {
   position: relative;
   height: 100vh;
@@ -174,7 +174,7 @@ function onVolumeInput(e: Event) {
   -webkit-overflow-scrolling: touch;
 }
 
-/* ── Back button ──────────────────────────────────────────────────────────── */
+/* Back button */
 .btn-return {
   pointer-events: auto;
   padding: 10px 18px;
@@ -204,7 +204,7 @@ function onVolumeInput(e: Event) {
   font-size: 1.5rem;
 }
 
-/* ── Bottom bar ───────────────────────────────────────────────────────────── */
+/* Bottom bar */
 .bottom-bar {
   position: absolute;
   left: 0; right: 0; bottom: 0;
@@ -228,7 +228,7 @@ function onVolumeInput(e: Event) {
   padding-right: 40px;
 }
 
-/* ── Icon buttons ─────────────────────────────────────────────────────────── */
+/* Icon buttons */
 .icon-btn {
   height: 30px;
   width: auto;
@@ -246,7 +246,7 @@ function onVolumeInput(e: Event) {
   filter: grayscale(0.7);
 }
 
-/* ── Music control + inline volume tray ───────────────────────────────────── */
+/* Music control + inline volume tray */
 /*
   The entire hover group sits in .music-control.
   .volume-tray expands horizontally when .open, completely inside bottom-bar,
@@ -318,14 +318,14 @@ function onVolumeInput(e: Event) {
   border: none;
 }
 
-/* ── Individual icon sizes ────────────────────────────────────────────────── */
+/* Individual icon sizes */
 .avatar-img   { width: 90px;  border-radius: 50%; }
 .speaker-icon { height: 50px; }
 .music-icon   { height: 30px; }
 .notebook-img { width: 60px;  }
 .help-img     { width: 30px;  }
 
-/* ── Responsive ───────────────────────────────────────────────────────────── */
+/* Responsive */
 @media (max-width: 700px) {
   .header { padding: 0.75rem 0 0 0.75rem; }
 

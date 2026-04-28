@@ -7,7 +7,7 @@ const TTS_KEY    = 'nettdetektivene_tts_enabled'
 
 export const useAudioStore = defineStore('audio', () => {
 
-  // ── Persisted preferences ──────────────────────────────────────────────────
+  // Persisted preferences
   const savedVolume = parseFloat(localStorage.getItem(VOLUME_KEY) ?? '0.3')
   const savedMuted  = localStorage.getItem(MUTED_KEY) === 'true'
   const savedTts    = localStorage.getItem(TTS_KEY) !== 'false' // default ON
@@ -20,7 +20,7 @@ export const useAudioStore = defineStore('audio', () => {
   let audio: HTMLAudioElement | null = null
   let preferredVoice: SpeechSynthesisVoice | null = null
 
-  // ── Background music ───────────────────────────────────────────────────────
+  // Background music
 
   function init(src: string) {
     if (audio) return
@@ -53,7 +53,7 @@ export const useAudioStore = defineStore('audio', () => {
 
   watch(volume, (v) => { if (audio && !isMuted.value) audio.volume = v })
 
-  // ── Text-to-speech ─────────────────────────────────────────────────────────
+  // Text-to-speech
 
   /**
    * Try to find the best Norwegian voice available on the device
