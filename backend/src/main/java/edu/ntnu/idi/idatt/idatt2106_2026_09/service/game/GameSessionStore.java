@@ -11,9 +11,9 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * In-memory store for active game sessions.
  *
- * <p>Each student gets exactly one active session identified by a UUID.
+ * <p>Each pupil gets exactly one active session identified by a UUID.
  * The store uses a {@link ConcurrentHashMap} to safely handle concurrent
- * requests from multiple students.</p>
+ * requests from multiple pupils.</p>
  *
  * <p>This implementation is INTENTIONALLY SIMPLE for the MVP sprint.
  * It can be replaced with a JPA-backed repository in a future sprint

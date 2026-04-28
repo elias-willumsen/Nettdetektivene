@@ -172,52 +172,52 @@ class ClassroomControllerTest {
                 .andExpect(status().isBadRequest());
     }
 
-    // -- POST /classrooms/{id}/students ----------------------------------------
+    // -- POST /classrooms/{id}/pupils ----------------------------------------
 
     @Test
-    void addStudent_shouldReturn200() throws Exception {
-        ClassroomResponse withStudent = new ClassroomResponse(
+    void addPupil_shouldReturn200() throws Exception {
+        ClassroomResponse withPupil = new ClassroomResponse(
                 CLASSROOM_ID, "Klasse 3b", null,
-                Set.of("teacher1"), Set.of("student1"),
+                Set.of("teacher1"), Set.of("pupil1"),
                 LocalDateTime.now(), LocalDateTime.now());
-        when(classroomService.addStudent(eq(CLASSROOM_ID), any(), any())).thenReturn(withStudent);
+        when(classroomService.addPupil(eq(CLASSROOM_ID), any(), any())).thenReturn(withPupil);
 
-        mockMvc.perform(post("/classrooms/" + CLASSROOM_ID + "/students")
+        mockMvc.perform(post("/classrooms/" + CLASSROOM_ID + "/pupils")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(new AddUserRequest("student1"))))
+                        .content(objectMapper.writeValueAsString(new AddUserRequest("pupil1"))))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.studentUsernames[0]").value("student1"));
+                .andExpect(jsonPath("$.pupilUsernames[0]").value("pupil1"));
     }
 
     @Test
-    void addStudent_userNotFound_shouldReturn404() throws Exception {
-        when(classroomService.addStudent(eq(CLASSROOM_ID), any(), any()))
+    void addPupil_userNotFound_shouldReturn404() throws Exception {
+        when(classroomService.addPupil(eq(CLASSROOM_ID), any(), any()))
                 .thenThrow(new UserNotFoundException("ghost"));
 
-        mockMvc.perform(post("/classrooms/" + CLASSROOM_ID + "/students")
+        mockMvc.perform(post("/classrooms/" + CLASSROOM_ID + "/pupils")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(new AddUserRequest("ghost"))))
                 .andExpect(status().isNotFound());
     }
 
     @Test
-    void addStudent_alreadyEnrolled_shouldReturn409() throws Exception {
-        when(classroomService.addStudent(eq(CLASSROOM_ID), any(), any()))
-                .thenThrow(new UserAlreadyInClassroomException("student1", CLASSROOM_ID));
+    void addPupil_alreadyEnrolled_shouldReturn409() throws Exception {
+        when(classroomService.addPupil(eq(CLASSROOM_ID), any(), any()))
+                .thenThrow(new UserAlreadyInClassroomException("pupil1", CLASSROOM_ID));
 
-        mockMvc.perform(post("/classrooms/" + CLASSROOM_ID + "/students")
+        mockMvc.perform(post("/classrooms/" + CLASSROOM_ID + "/pupils")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(new AddUserRequest("student1"))))
+                        .content(objectMapper.writeValueAsString(new AddUserRequest("pupil1"))))
                 .andExpect(status().isConflict());
     }
 
-    // -- DELETE /classrooms/{id}/students/{username} ---------------------------
+    // -- DELETE /classrooms/{id}/pupils/{username} ---------------------------
 
     @Test
-    void removeStudent_shouldReturn200() throws Exception {
-        when(classroomService.removeStudent(eq(CLASSROOM_ID), eq("student1"), any())).thenReturn(sampleResponse);
+    void removePupil_shouldReturn200() throws Exception {
+        when(classroomService.removePupil(eq(CLASSROOM_ID), eq("pupil1"), any())).thenReturn(sampleResponse);
 
-        mockMvc.perform(delete("/classrooms/" + CLASSROOM_ID + "/students/student1"))
+        mockMvc.perform(delete("/classrooms/" + CLASSROOM_ID + "/pupils/pupil1"))
                 .andExpect(status().isOk());
     }
 
@@ -245,7 +245,7 @@ class ClassroomControllerTest {
 
         mockMvc.perform(post("/classrooms/" + CLASSROOM_ID + "/teachers")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(new AddUserRequest("student1"))))
+                        .content(objectMapper.writeValueAsString(new AddUserRequest("pupil1"))))
                 .andExpect(status().isBadRequest());
     }
 

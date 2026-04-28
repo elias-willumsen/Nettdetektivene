@@ -5,7 +5,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 /**
- * Request payload for adding a user (student or co-teacher) to a classroom by username.
+ * Request payload for adding a user (pupil or co-teacher) to a classroom by username.
  *
  * @param username the username of the user to add
  */

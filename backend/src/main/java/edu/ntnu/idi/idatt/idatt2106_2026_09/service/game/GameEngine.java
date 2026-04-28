@@ -21,7 +21,7 @@ import java.util.List;
  *   <li>A stop point must be unlocked before its tasks can be attempted.</li>
  *   <li>Tasks within a stop point unlock sequentially.</li>
  *   <li>An incorrect answer blocks progression and returns actionable feedback.</li>
- *   <li>The student may retry a failed task an unlimited number of times.</li>
+ *   <li>The pupil may retry a failed task an unlimited number of times.</li>
  *   <li>A stop point is completed only when all three tasks are done.</li>
  *   <li>Completing a stop point unlocks the next one.</li>
  * </ul>
@@ -42,7 +42,7 @@ public class GameEngine {
     }
 
     /**
-     * Processes a student's task attempt and returns detailed feedback.
+     * Processes a pupil's task attempt and returns detailed feedback.
      *
      * <p>Validates all preconditions in the following order:
      * stop point bounds → stop point locked → task bounds →
@@ -50,14 +50,14 @@ public class GameEngine {
      * Precondition violations throw typed exceptions so the global
      * exception handler can return appropriate HTTP status codes.</p>
      *
-     * <p>On an incorrect answer, the student receives an explanation of
+     * <p>On an incorrect answer, the pupil receives an explanation of
      * what went wrong and {@code canRetry=true}, so the frontend can
      * present the "prøv igjen" option without unlocking the next task.</p>
      *
      * @param session the current game session
      * @param request the task attempt containing stop point index, task number,
      *                correctness flag, and optional feedback key
-     * @return a {@link TaskAttemptResponse} with success flag, student-facing
+     * @return a {@link TaskAttemptResponse} with success flag, pupil-facing
      *         message, error explanation, and state-change flags
      * @throws IllegalArgumentException    if stop point index or task number is out of range
      * @throws StopPointLockedException    if the target stop point is not yet unlocked
@@ -98,12 +98,12 @@ public class GameEngine {
             throw new TaskAlreadyCompletedException(taskNumber);
         }
 
-        // Incorrect answer: inform the student and allow unlimited retries
+        // Incorrect answer: inform the pupil and allow unlimited retries
         if (!correct) {
             String explanation = feedbackProvider.getExplanation(feedbackKey);
             return new TaskAttemptResponse(
                     false,
-                    "Ikke riktig – prøv igjen!",
+                    "Ikke riktig - prøv igjen!",
                     explanation,
                     true,
                     false,
