@@ -31,15 +31,124 @@
   /* Shadows */
   --shadow-paper: 0 3px 10px rgba(111, 85, 42, 0.16);
   --shadow-progress-inset: inset 0 2px 4px rgba(0, 0, 0, 0.08);
+    /* Base */
+    --color-page-bg: #FFFFEF;
+    --color-text-main: #9b7a00;
+    --color-text-dark: #6f5500;
+    --color-text-body: #4a3b00;
+    --color-white: #ffffff; 
+
+    /* Header / progress */
+    --color-progress-inactive: #bdbdbd;
+    --color-progress-green: #59f03d;
+    --color-progress-blue: #4f8cf7; 
+
+    /* Alert */
+    --color-alert-bg: #ffe14f;
+    --color-alert-border: #d1b12d;  
+
+    /* Options */
+    --color-option-bg: #f6ea8a;
+    --color-option-hover: #f9ef9f;
+    --color-option-selected-border: #4a7dff;   
+
+    /* Button */
+    --color-submit-bg: #69b34c;
+    --color-submit-text: #ffffff;
+
+    /* Email */
+    --color-email-bg: #f3f3f3;
+    --color-email-header-bg: #dddddd;
+    --color-email-border: #d5d5d5;
+
+    --color-primary-blue: #4F86C6;
+    --color-primary-blue-dark: #3E7CB1;
+    --color-primary-blue-hover: #4A7DB8;
+    --color-surface-light: #EEF1F7;
+    --color-option-selected: #5C92D1;
+    --color-card-border-blue: #5C92D1;
+    --color-card-background: #F4F6FB;
 
   /* Spacing & Radius */
   --btn-radius: 0.8rem;
   --div-radius: 1.5rem;
   --pill-radius: 999px;
 
+    /* Font */
+    --font-family: 'Open Sans', sans-serif;
+
+    /* Text */
+    --color-text-muted: #6f5500;
+    --color-text-heading: #8d6f00;
+    --color-text-danger: #9b1c1c;
+    --color-link: #2979ff;
+
+    /* Generic backgrounds */
+    --color-background-page: #f5f5f5;
+    --color-background-surface: #f7f7f7;
+    --color-background-surface-muted: #ececec;
+    --color-background-panel: #f7f2cf;
+    --color-background-option: #f8e993;
+    --color-background-option-hover: #fbeea9;
+    --color-background-option-selected: #e7efff;
+    --color-background-error: #fde8e8;
+    /* Game specific */
+    --color-bg-news: #ECFDD1;
+    --color-banner-bg: #ffe15c;
+    --color-banner-border: #d6b62d;
+    --color-panel-border: #dec85b;
+    --color-option-border: #e0c94b;
+    --color-option-border-hover: #c7a814;
+    --color-option-border-selected: #4a7dff;
+    --color-submit: #6cb256;
+    --color-news-quarter: #4aae45;
+    --color-news-hover: #5b8e4b;
+    --color-bg-photographer: #D8F3FA;
+    --color-photo-option: #eef9fd;
+    --color-photo-option-hover: #cde7f0;
+    --color-photo-buttons: #205c84;
+    --color-article-cards: #99abc0;
+    
+    /* Phone */
+    --color-phone-body-start: #191919;
+    --color-phone-body-end: #050505;
+    --color-phone-body-mobile-start: #1a1a1a;
+    --color-phone-body-mobile-end: #050505;
+    --color-phone-detail: #cfcfcf;
+    --color-phone-detail-dark: #444;
+    --color-phone-camera: #f5f5f5;
+    --color-phone-notch: #0d0d0d;
+    --color-phone-home-indicator: rgba(255, 255, 255, 0.7);
+
+    /* Borders */
+    --border-width-thin: 1px;
+    --border-width-normal: 2px;
+    --border-width-strong: 3px;
+
+    /* Radius */
+    --radius-sm: 0.75rem;
+    --radius-md: 0.875rem;
+    --radius-lg: 1.25rem;
+    --radius-xl: 1.5rem;
+    --radius-pill: 999px;
+    /* Spacing */
+    --space-xs: 0.25rem;
+    --space-sm: 0.5rem;
+    --space-md: 0.75rem;
+    --space-lg: 1rem;
+    --space-xl: 1.25rem;
+    --space-2xl: 1.5rem;
+
   /* Animations */
   --transformation-scale: 1.02;
 
-  /* Font */
-  --font-family: 'Open Sans', sans-serif;
+    /* Shadows */
+    --shadow-phone:
+      inset 0 0 0 3px #2a2a2a,
+      0 10px 24px rgba(0, 0, 0, 0.18);
+    --shadow-phone-mobile:
+      inset 0 0 0 3px #2a2a2a,
+      0 10px 24px rgba(0, 0, 0, 0.22);
+    /* Motion */
+    --transition-fast: 0.15s ease;
 }
