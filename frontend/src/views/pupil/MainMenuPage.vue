@@ -1,9 +1,29 @@
 <script setup lang="ts">
+import { ref } from 'vue'
 import { useRouter } from 'vue-router'
+import BasicIntro from '../common/BasicIntro.vue';
 
 const router = useRouter()
+const showIntro = ref(false)
+
+const steps = [
+  {compId: "#contentBodyId", characterPos: "", txt:"Dette er hovedkartet :) Trykk på skjermen for å fortsette"},
+  { compId: "#btnProfile", characterPos: "down", txt: "Trykk her for å åpne din profil"},{ compId: "#btnMap", characterPos: "down", txt: "Dette er hovedkartet, hvor spillene befinner seg"},
+  { compId: "#btnMedal", characterPos: "right", txt: "Dette er medaljene dine"},{ compId: "#btnTask", characterPos: "right", txt: "Dette er målet ditt"},
+  { compId: "#btnHelp", characterPos: "right", txt: "Trykk på denne for å se meg igjen"},{ compId: "#btnNote", characterPos: "right", txt: "Dette er dine notater"},
+  { compId: "#btnMystery", characterPos: "right", txt: "Denne funker ikke:("}, { compId: "#btnLeader", characterPos: "right", txt: "Her ser du hvilket klasserom som leder"},
+]
+
 </script>
 <template>
+  <teleport to="body">
+    <BasicIntro
+    v-if="showIntro"
+    :steps="steps"
+    @close="showIntro = false"
+    />
+  </teleport>
+  
   <div class="wrapper">
     <div class="content">
       <div class="contentHead">
@@ -26,13 +46,13 @@ const router = useRouter()
         </button>
       </div>
 
-      <div class="contentBody">
+      <div class="contentBody" id="contentBodyId">
         <button class="btnMenu" id="btnMap" @click="router.push('/pupil/game-map')">
           <img class="btnPic" id="picMap" src="../../assets/images/map.svg" />
           <span class="btnTxt">Spillmeny</span>
         </button>
 
-        <button class="btnMenu" id="btnHelp" @click="router.push('/pupil/help')">
+        <button class="btnMenu" id="btnHelp" @click="showIntro = true">
           <img class="btnPic" src="../../assets/images/help_me.svg" />
           <span class="btnTxt">Hjelp</span>
         </button>
@@ -63,7 +83,7 @@ const router = useRouter()
 @media (max-height: 500px) {
   .wrapper {
     height: 100vh;
-    background-image: url('../../assets/images/cork_board.svg') !important;
+    background-image: url('../../assets/images/cork_board_desk.svg') !important;
     background-repeat: repeat-y;
     background-size: contain;
     background-position: center;
