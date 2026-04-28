@@ -43,4 +43,7 @@ public class UserAvatar {
 
     @Column(name = "clothing_color", nullable = false, length = 20)
     private String clothingColor = "#5d55d2";
+
+    @Column(name = "display_name", nullable = false, length = 100)
+    private String displayName;
 }

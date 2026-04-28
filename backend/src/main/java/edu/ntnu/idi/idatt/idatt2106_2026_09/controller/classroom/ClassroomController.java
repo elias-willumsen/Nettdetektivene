@@ -47,8 +47,8 @@ import lombok.RequiredArgsConstructor;
  *   GET    /classrooms                          – list own classrooms
  *   GET    /classrooms/{id}                     – get one classroom
  *   PUT    /classrooms/{id}                     – edit title/description
- *   POST   /classrooms/{id}/students            – add student by username
- *   DELETE /classrooms/{id}/students/{username} – remove student
+ *   POST   /classrooms/{id}/pupils/{username}   – add pupil by username
+ *   DELETE /classrooms/{id}/pupils/{username}   – remove pupil
  *   POST   /classrooms/{id}/teachers            – add co-teacher
  *   DELETE /classrooms/{id}/leave               – leave classroom
  *   DELETE /classrooms/{id}                     – delete classroom
@@ -142,49 +142,49 @@ public class ClassroomController {
         return ResponseEntity.ok(classroomService.updateClassroom(classroomId, request, teacher));
     }
 
-    // -- Students --------------------------------------------------------------
+    // -- Pupils --------------------------------------------------------------
 
-    @Operation(summary = "Add student by username",
-            description = "Adds a student to the classroom by username. "
-                    + "Students cannot join classrooms themselves; they must be added by a teacher.")
+    @Operation(summary = "Add pupil by username",
+            description = "Adds a pupil to the classroom by username. "
+                    + "Pupils cannot join classrooms themselves; they must be added by a teacher.")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Student added"),
+            @ApiResponse(responseCode = "200", description = "Pupil added"),
             @ApiResponse(responseCode = "400", description = "Invalid payload or user not found",
                     content = @Content(schema = @Schema(implementation = ApiErrorResponse.class))),
             @ApiResponse(responseCode = "401", description = "Authentication required", content = @Content),
             @ApiResponse(responseCode = "403", description = "Not a teacher in this classroom", content = @Content),
             @ApiResponse(responseCode = "404", description = "Classroom or user not found",
                     content = @Content(schema = @Schema(implementation = ApiErrorResponse.class))),
-            @ApiResponse(responseCode = "409", description = "Student already in classroom",
+            @ApiResponse(responseCode = "409", description = "Pupil already in classroom",
                     content = @Content(schema = @Schema(implementation = ApiErrorResponse.class)))
     })
-    @PostMapping("/{classroomId}/students")
-    public ResponseEntity<ClassroomResponse> addStudent(
+    @PostMapping("/{classroomId}/pupils")
+    public ResponseEntity<ClassroomResponse> addPupil(
             @PathVariable UUID classroomId,
             @Valid @RequestBody AddUserRequest request,
             Authentication authentication
     ) {
         User teacher = userResolver.resolve(authentication);
-        return ResponseEntity.ok(classroomService.addStudent(classroomId, request, teacher));
+        return ResponseEntity.ok(classroomService.addPupil(classroomId, request, teacher));
     }
 
-    @Operation(summary = "Remove (kick) a student",
-            description = "Removes a student from the classroom.")
+    @Operation(summary = "Remove (kick) a pupil",
+            description = "Removes a pupil from the classroom.")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Student removed"),
+            @ApiResponse(responseCode = "200", description = "Pupil removed"),
             @ApiResponse(responseCode = "401", description = "Authentication required", content = @Content),
             @ApiResponse(responseCode = "403", description = "Not a teacher in this classroom", content = @Content),
             @ApiResponse(responseCode = "404", description = "Classroom not found",
                     content = @Content(schema = @Schema(implementation = ApiErrorResponse.class)))
     })
-    @DeleteMapping("/{classroomId}/students/{username}")
-    public ResponseEntity<ClassroomResponse> removeStudent(
+    @DeleteMapping("/{classroomId}/pupils/{username}")
+    public ResponseEntity<ClassroomResponse> removePupil(
             @PathVariable UUID classroomId,
             @PathVariable String username,
             Authentication authentication
     ) {
         User teacher = userResolver.resolve(authentication);
-        return ResponseEntity.ok(classroomService.removeStudent(classroomId, username, teacher));
+        return ResponseEntity.ok(classroomService.removePupil(classroomId, username, teacher));
     }
 
     // -- Co-teachers -----------------------------------------------------------

@@ -50,11 +50,11 @@ public class Classroom {
 
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
-            name = "classroom_students",
+            name = "classroom_pupils",
             joinColumns = @JoinColumn(name = "classroom_id"),
             inverseJoinColumns = @JoinColumn(name = "username")
     )
-    private Set<User> students = new HashSet<>();
+    private Set<User> pupils = new HashSet<>();
 
     @Column(name = "created_at", nullable = false, updatable = false, insertable = false)
     private LocalDateTime createdAt;
