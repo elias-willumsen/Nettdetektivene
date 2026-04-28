@@ -39,6 +39,8 @@ function runStep() {
             display: ''
         }
         let timeOut = 0
+        let offsetX = 200
+        let offsetY = 100
 
         const curSteps = props.steps[stepIndex.value]
         if(!curSteps)return
@@ -46,27 +48,25 @@ function runStep() {
         const component = document.querySelector(curSteps.compId);
         if(!component) return
         
-        if(window.innerWidth <= 700) {
+        if(window.innerWidth <= 700 || window.innerHeight <= 500) {
             component.scrollIntoView( {behavior: 'smooth', block: 'center'})
             timeOut = 300
+            offsetX = 50
+            offsetY = 50
         }
 
         setTimeout(() => {
             const componentStyle = component.getBoundingClientRect()
 
-            const scale = window.innerHeight <= 500 ? 0.5 : 1
-
             imgStyle.value = {
                 position: 'fixed',
-                top: componentStyle.top + 50 + 'px',
-                left: componentStyle.left + 'px',
-                transform: `scale(${scale})`
+                top: componentStyle.top + offsetY +'px',
+                left: componentStyle.left + offsetX + 'px',
             }
             txtimgStyle.value = {
                 position: 'fixed',
-                top: componentStyle.top +50 + 'px',
-                left: componentStyle.left  + 'px',
-                transform: `scale(${scale})`
+                top: componentStyle.top + offsetY +'px',
+                left: componentStyle.left + offsetX + 'px',
             }
 
             switch(curSteps.characterPos) {
