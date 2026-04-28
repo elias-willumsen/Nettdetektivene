@@ -1,30 +1,67 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import api from '@/api/index'
-// import StopService from '@/api/stopService'
+import { stopApi } from '@/api/stopService'
+import type { GetStopsItem } from '@/api/stopService'
 
-console.debug('Yo. This is Feinberg.')
+const assetImages = import.meta.glob('@/assets/images/*', {
+  eager: true,
+  import: 'default',
+}) as Record<string, string>
 
-const items = ref<
-  {
-    title: string
-    image: string
-    locked: boolean
-  }[]
->([])
+const defaultStopImage = '/images/default.png'
+const items = ref<GetStopsItem[]>([])
 
 function addItem() {
-  items.value.push({ image: '@/assets/images/datacenter.png', title: 'avatar', locked: true })
+  items.value.push({
+    image: resolveStopImage('/images/stops/datacenter.png'),
+    title: 'avatar',
+    locked: true,
+  })
+}
+
+function resolveStopImage(assetUrl: string) {
+  if (!assetUrl) {
+    return defaultStopImage
+  }
+
+  if (/^(https?:|data:|blob:)/.test(assetUrl)) {
+    return assetUrl
+  }
+
+  if (assetUrl.startsWith('/')) {
+    return assetUrl
+  }
+
+  if (assetUrl.startsWith('images/')) {
+    return `/${assetUrl}`
+  }
+
+  const legacyPrefixes = ['@/assets/images/', 'src/assets/images/', 'assets/images/']
+  const legacyPrefix = legacyPrefixes.find((prefix) => assetUrl.startsWith(prefix))
+
+  if (legacyPrefix) {
+    const fileName = assetUrl.slice(legacyPrefix.length)
+    const resolvedAsset = assetImages[`/src/assets/images/${fileName}`]
+    return resolvedAsset || `/images/stops/${fileName}`
+  }
+
+  return defaultStopImage
 }
 
 async function loadItems() {
   const username = localStorage.getItem('username')
-  const response = await api.post('stop/available', {
+
+  if (!username) {
+    console.warn('No username found in localStorage')
+    return
+  }
+
+  const response = await stopApi.getAvailableStops({
     username,
   })
 
-  items.value = response.data.map((stop: { assetUrl: string; title: string; locked: boolean }) => ({
-    image: stop.assetUrl,
+  items.value = response.data.map((stop) => ({
+    image: resolveStopImage(stop.assetUrl),
     title: stop.title,
     locked: stop.locked,
   }))

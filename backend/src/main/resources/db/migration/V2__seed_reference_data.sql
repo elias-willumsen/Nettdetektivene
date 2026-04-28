@@ -105,9 +105,9 @@ VALUES
 -- PATH STOPS
 INSERT INTO path_stops (id, title, description_text, sort_order)
 VALUES
-    (X'00000000000000000000000000000051', 'Risikotrusler', 'Lær å kjenne igjen digitale risikotrusler og farlige situasjoner.', 1),
-    (X'00000000000000000000000000000052', 'Falske nettsider', 'Lær å avsløre falske nettsider og mistenkelige innloggingssider.', 2),
-    (X'00000000000000000000000000000053', 'Phishing-e-post', 'Lær å oppdage phishing, farlige lenker og vedlegg.', 3);
+    (X'00000000000000000000000000000051', 'Nyhetskvartalet', 'Lær å vurdere nyheter, kilder og digitale trusler i en travel nyhetsredaksjon.', 1),
+    (X'00000000000000000000000000000052', 'Fotografen', 'Lær å avsløre falske AI-genererte og manipulerte bilder', 2),
+    (X'00000000000000000000000000000053', 'Postkontoret', 'Lær å oppdage phishing, farlige lenker og vedlegg.', 3);
 
 -- LEVELS
 INSERT INTO levels (id, stop_id, title, description_text, sort_order)
