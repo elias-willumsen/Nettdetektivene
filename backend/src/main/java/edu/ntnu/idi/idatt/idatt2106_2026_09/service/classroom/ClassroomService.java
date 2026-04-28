@@ -102,50 +102,50 @@ public class ClassroomService {
         return toResponse(classroomRepository.save(classroom));
     }
 
-    // -- Students --------------------------------------------------------------
+    // -- Pupils ----------------------------------------------------------------
 
     /**
-     * Adds a student to the classroom by username. Students cannot join by themselves —
+     * Adds a pupil to the classroom by username. Pupils cannot join by themselves —
      * they must be added explicitly by a teacher.
      *
-     * @param classroomId the classroom to add the student to
-     * @param request     payload containing the student's username
+     * @param classroomId the classroom to add the pupil to
+     * @param request     payload containing the pupil's username
      * @param teacher     the authenticated teacher performing the action
      * @return the updated classroom as a response DTO
      * @throws ClassroomNotFoundException       if the classroom does not exist
      * @throws NotAClassroomTeacherException     if the actor is not a teacher in this classroom
      * @throws UserNotFoundException             if no user exists with the given username
-     * @throws UserAlreadyInClassroomException  if the student is already enrolled
+     * @throws UserAlreadyInClassroomException  if the pupil is already enrolled
      */
     @Transactional
-    public ClassroomResponse addStudent(UUID classroomId, AddUserRequest request, User teacher) {
+    public ClassroomResponse addPupil(UUID classroomId, AddUserRequest request, User teacher) {
         Classroom classroom = requireClassroom(classroomId);
         requireTeacher(classroom, teacher);
 
-        User student = requireUser(request.username());
-        if (classroom.getStudents().stream()
-                .anyMatch(s -> s.getUsername().equals(student.getUsername()))) {
-            throw new UserAlreadyInClassroomException(student.getUsername(), classroomId);
+        User pupil = requireUser(request.username());
+        if (classroom.getPupils().stream()
+                .anyMatch(s -> s.getUsername().equals(pupil.getUsername()))) {
+            throw new UserAlreadyInClassroomException(pupil.getUsername(), classroomId);
         }
-        classroom.getStudents().add(student);
+        classroom.getPupils().add(pupil);
         return toResponse(classroomRepository.save(classroom));
     }
 
     /**
-     * Removes a student from the classroom.
+     * Removes a pupil from the classroom.
      *
-     * @param classroomId the classroom to remove the student from
-     * @param username    the username of the student to remove
+     * @param classroomId the classroom to remove the pupil from
+     * @param username    the username of the pupil to remove
      * @param teacher     the authenticated teacher performing the action
      * @return the updated classroom as a response DTO
      * @throws ClassroomNotFoundException   if the classroom does not exist
      * @throws NotAClassroomTeacherException if the actor is not a teacher in this classroom
      */
     @Transactional
-    public ClassroomResponse removeStudent(UUID classroomId, String username, User teacher) {
+    public ClassroomResponse removePupil(UUID classroomId, String username, User teacher) {
         Classroom classroom = requireClassroom(classroomId);
         requireTeacher(classroom, teacher);
-        classroom.getStudents().removeIf(s -> s.getUsername().equals(username));
+        classroom.getPupils().removeIf(s -> s.getUsername().equals(username));
         return toResponse(classroomRepository.save(classroom));
     }
 
@@ -262,7 +262,7 @@ public class ClassroomService {
                 classroom.getTeachers().stream()
                         .map(User::getUsername)
                         .collect(Collectors.toSet()),
-                classroom.getStudents().stream()
+                classroom.getPupils().stream()
                         .map(User::getUsername)
                         .collect(Collectors.toSet()),
                 classroom.getCreatedAt(),

@@ -4,7 +4,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.ResponseStatus;
 
 /**
- * Thrown when a student attempts to access a stop point that is still locked.
+ * Thrown when a pupil attempts to access a stop point that is still locked.
  */
 @ResponseStatus(HttpStatus.CONFLICT)
 public class StopPointLockedException extends RuntimeException {

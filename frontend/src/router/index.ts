@@ -13,14 +13,17 @@ import MysteryOfTheWeekPage from '@/views/pupil/MysteryOfTheWeekPage.vue'
 import LeaderboardPage from '@/views/pupil/LeaderboardPage.vue'
 import GameMapPage from '@/views/pupil/GameMapPage.vue'
 import MakeAvatarPage from '@/views/pupil/MakeAvatarPage.vue'
-import DashboardPage from '@/views/teacher/DashboardPage.vue'
-import PostOfficeView from "@/view/game/PostOfficeView.vue";
-import NewsQuarterView from "@/view/game/NewsQuarterView.vue";
-import PhotographerView from "@/view/game/PhotographerView.vue";
-import GameMapView from "@/view/game/GameMapView.vue";
-import DataCenterView from "@/view/game/DataCenterView.vue";
+import ClassroomDashboardPage from '@/views/teacher/ClassroomDashboardPage.vue'
+import ManageClassroomPage from '@/views/teacher/ManageClassroomPage.vue'
 
-type SystemRole = 'PUPIL' | 'TEACHER'
+import PostOfficeView from '@/views/game/PostOfficeView.vue'
+import NewsQuarterView from '@/views/game/NewsQuarterView.vue'
+import PhotographerView from '@/views/game/PhotographerView.vue'
+import GameMapView from '@/views/game/GameMapView.vue'
+import DataCenterView from '@/views/game/DataCenterView.vue'
+
+import { useAuthStore } from '@/stores/auth'
+import { SystemRole } from '@/types/systemRole'
 
 const routes = [
   {
@@ -35,7 +38,7 @@ const routes = [
     path: '/pupil',
     component: PupilLayoutPage,
     meta: {
-      allowedRoles: ['PUPIL', 'TEACHER'],
+      allowedRoles: [SystemRole.PUPIL, SystemRole.TEACHER],
     },
     children: [
       { path: '', redirect: { name: 'menu' } },
@@ -60,11 +63,12 @@ const routes = [
     path: '/teacher',
     component: RouterView,
     meta: {
-      allowedRoles: ['TEACHER'],
+      allowedRoles: [SystemRole.TEACHER],
     },
     children: [
       { path: '', redirect: { name: 'dashboard' } },
-      { path: 'dashboard', name: 'dashboard', component: DashboardPage },
+      { path: 'dashboard', name: 'dashboard', component: ClassroomDashboardPage },
+      { path: 'classroom/:classroomId', name: 'manageClassroom', component: ManageClassroomPage },
     ],
   },
   {
@@ -86,17 +90,18 @@ router.beforeEach((to) => {
     return true
   }
 
-  const loginToken = !!localStorage.getItem('token')
-  if (!loginToken) {
+  const authStore = useAuthStore()
+
+  if (!authStore.isAuthenticated) {
     return { path: '/login' }
   }
 
-  const role = localStorage.getItem('role') as SystemRole | null
+  const role = authStore.role as SystemRole | null
   if (role && allowedRoles.includes(role)) {
     return true
   }
 
-  if (role === 'TEACHER') {
+  if (role === SystemRole.TEACHER) {
     return { path: '/teacher/dashboard' }
   }
 

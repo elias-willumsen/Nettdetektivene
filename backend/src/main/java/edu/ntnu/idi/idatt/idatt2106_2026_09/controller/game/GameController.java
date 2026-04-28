@@ -22,7 +22,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.UUID;
 
 /**
- * REST controller exposing game progression endpoints for student clients.
+ * REST controller exposing game progression endpoints for pupil clients.
  *
  * <p>The typical flow is:
  * <ol>
@@ -42,7 +42,7 @@ public class GameController {
     private final GameSessionStore sessionStore;
 
     /**
-     * Creates a new game session for the student and starts it immediately.
+     * Creates a new game session for the pupil and starts it immediately.
      *
      * <p>Delegates to {@link GameSessionStore#createSession()} to allocate the session
      * and {@link GameEngine#startGame(GameSession)} to transition its status to
@@ -94,14 +94,14 @@ public class GameController {
     }
 
     /**
-     * Submits a student's answer for a specific task and returns progression feedback.
+     * Submits a pupil's answer for a specific task and returns progression feedback.
      *
      * <p>On an <strong>incorrect</strong> answer the response contains:
      * <ul>
      *   <li>{@code success=false}</li>
-     *   <li>A short message telling the student to try again</li>
+     *   <li>A short message telling the pupil to try again</li>
      *   <li>A detailed explanation of why the answer was wrong</li>
-     *   <li>{@code canRetry=true} : the student gets unlimited attempts</li>
+     *   <li>{@code canRetry=true} : the pupil gets unlimited attempts</li>
      *   <li>{@code nextTaskUnlocked=false} : progression is blocked until a correct answer</li>
      * </ul>
      * </p>
@@ -127,7 +127,7 @@ public class GameController {
      */
     @Operation(
             summary = "Submit a task answer",
-            description = "Submits a student's answer for a task. Returns feedback including "
+            description = "Submits a pupil's answer for a task. Returns feedback including "
                     + "whether the answer was correct, a Norwegian explanation if wrong, "
                     + "and progression state flags. Always returns HTTP 200: use the "
                     + "'success' field in the body to determine correctness."

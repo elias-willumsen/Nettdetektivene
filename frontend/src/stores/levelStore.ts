@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia';
-import { levelApi } from '@/api/services.ts'
+import { levelApi } from '@/api/levelService'
 
 export interface AnswerOption {
   text: string;
