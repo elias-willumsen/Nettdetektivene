@@ -7,6 +7,7 @@ import edu.ntnu.idi.idatt.idatt2106_2026_09.model.game.GameSession;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.service.game.GameEngine;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.service.game.GameSessionStore;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -25,8 +26,9 @@ import java.util.UUID;
  *
  * <p>The typical flow is:
  * <ol>
- *   <li>POST /game/sessions: create a new session and start the game.</li>
- *   <li>POST /game/sessions/{sessionId}/tasks: submit an answer and receive feedback.</li>
+ *   <li>{@code POST /game/sessions} create and start a new session </li>
+ *   <li>{@code GET  /game/sessions/{sessionId}} retrieve an existing session's ID </li>
+ *   <li>{@code POST /game/sessions/{sessionId}/tasks} submit an answer and receive feedback </li>
  * </ol>
  * </p>
  */
@@ -38,18 +40,21 @@ public class GameController {
 
     private final GameEngine gameEngine;
     private final GameSessionStore sessionStore;
-    private GameSession session;
 
     /**
      * Creates a new game session for the student and starts it immediately.
      *
-     * @return 201 Created with the session UUID that the client must include
-     *         in all subsequent task-attempt requests
+     * <p>Delegates to {@link GameSessionStore#createSession()} to allocate the session
+     * and {@link GameEngine#startGame(GameSession)} to transition its status to
+     * {@code IN_PROGRESS}. The returned UUID must be passed as a path variable in all
+     * subsequent task-attempt requests.</p>
+     *
+     * @return 201 Created with the session UUID
      */
     @Operation(
             summary = "Start a new game session",
             description = "Creates and starts a new game session. The returned session ID must be "
-                    + "included in all subsequent task-attempt requests."
+                    + "included as a path variable in all subsequent task-attempt requests."
     )
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Session created and started"),
@@ -57,17 +62,35 @@ public class GameController {
     })
     @PostMapping("/sessions")
     public ResponseEntity<UUID> startSession() {
+        GameSession session = sessionStore.createSession();
         gameEngine.startGame(session);
         return ResponseEntity.status(HttpStatus.CREATED).body(session.getId());
     }
 
     /**
-     * Returns the sessionId of the ongoing session
-     * @return session id
+     * Retrieves the UUID of an existing game session.
+     *
+     * @param sessionId UUID of the session to look up
+     * @return 200 OK with the session UUID, or 404 if no session with that ID exists
      */
-    @GetMapping("/session")
-    public ResponseEntity<UUID> getSession() {
-        return ResponseEntity.status(HttpStatus.CREATED).body(session.getId());
+    @Operation(
+            summary = "Get an existing session",
+            description = "Returns the UUID of the requested session. Useful for clients that "
+                    + "need to confirm a session is still active."
+    )
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Session found"),
+            @ApiResponse(responseCode = "404", description = "Session not found",
+                    content = @Content(schema = @Schema(implementation = ApiErrorResponse.class))),
+            @ApiResponse(responseCode = "401", description = "Authentication required", content = @Content)
+    })
+    @GetMapping("/sessions/{sessionId}")
+    public ResponseEntity<UUID> getSession(
+            @Parameter(description = "UUID of the game session", required = true)
+            @PathVariable UUID sessionId
+    ) {
+        GameSession session = sessionStore.getSession(sessionId);
+        return ResponseEntity.ok(session.getId());
     }
 
     /**
@@ -79,7 +102,7 @@ public class GameController {
      *   <li>A short message telling the student to try again</li>
      *   <li>A detailed explanation of why the answer was wrong</li>
      *   <li>{@code canRetry=true} : the student gets unlimited attempts</li>
-     *   <li>{@code nextTaskUnlocked=false} : progression is blocked</li>
+     *   <li>{@code nextTaskUnlocked=false} : progression is blocked until a correct answer</li>
      * </ul>
      * </p>
      *
@@ -93,11 +116,14 @@ public class GameController {
      * </ul>
      * </p>
      *
+     * <p>Always returns HTTP 200, because an incorrect answer is a valid game event
+     * not an HTTP error. Clients must inspect the {@code success} field to determine
+     * whether the answer was correct.</p>
+     *
      * @param sessionId UUID of the active game session
-     * @param request   the task attempt payload
-     * @return 200 OK with {@link TaskAttemptResponse} : always 200 regardless of
-     *         correctness, because an incorrect answer is a valid game event,
-     *         not an HTTP error
+     * @param request   the task attempt payload (stop point index, task number,
+     *                  correctness flag, optional feedback key)
+     * @return 200 OK with a {@link TaskAttemptResponse}
      */
     @Operation(
             summary = "Submit a task answer",
@@ -118,6 +144,7 @@ public class GameController {
     })
     @PostMapping("/sessions/{sessionId}/tasks")
     public ResponseEntity<TaskAttemptResponse> submitTask(
+            @Parameter(description = "UUID of the active game session", required = true)
             @PathVariable UUID sessionId,
             @Valid @RequestBody TaskAttemptRequest request
     ) {
