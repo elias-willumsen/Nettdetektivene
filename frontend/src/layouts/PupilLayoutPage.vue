@@ -117,7 +117,7 @@
 import { computed, ref, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { useAudioStore } from '@/stores/audioStore'
-import backgroundMusic from '@/assets/audio/background-music.wav'
+import backgroundMusic from '@/assets/audio/Gruppe9.wav'
 
 const route = useRoute()
 const audio = useAudioStore()
