@@ -48,6 +48,12 @@ erDiagram
     user_avatars {
         BINARY id PK
         VARCHAR username FK, UK
+        VARCHAR gender
+        VARCHAR skin_color
+        VARCHAR hair_color
+        VARCHAR eye_color
+        VARCHAR clothing_color
+        VARCHAR display_name
         TIMESTAMP created_at
         TIMESTAMP updated_at
     }
@@ -76,10 +82,17 @@ erDiagram
         TIMESTAMP selected_at
     }
 
+    user_avatar_unlocked_assets {
+        VARCHAR username PK, FK
+        BINARY asset_id PK, FK
+        TIMESTAMP unlocked_at
+    }
+
     path_stops {
         BINARY id PK
         VARCHAR title UK
         VARCHAR description_text
+        VARCHAR asset_url
         INT sort_order
         TIMESTAMP created_at
         TIMESTAMP updated_at
@@ -176,6 +189,12 @@ erDiagram
         TIMESTAMP occurred_at
     }
 
+    notification {
+        BINARY id PK
+        VARCHAR sender FK
+        VARCHAR message
+    }
+
     censored_words {
         BINARY id PK
         VARCHAR word
@@ -197,6 +216,8 @@ erDiagram
     user_avatars ||--o{ user_avatar_asset_selection : selects
     avatar_asset_types ||--o{ user_avatar_asset_selection : slot_type
     avatar_assets ||--o{ user_avatar_asset_selection : chosen_asset
+    users ||--o{ user_avatar_unlocked_assets : unlocks
+    avatar_assets ||--o{ user_avatar_unlocked_assets : unlocked_by
 
     path_stops ||--o{ levels : contains
     levels ||--o{ official_notes : contains
@@ -218,3 +239,4 @@ erDiagram
     stop_point_progress ||--o{ task_progress : contains
 
     users ||--o{ refresh_tokens : authenticates
+    users ||--o{ notification : sends
