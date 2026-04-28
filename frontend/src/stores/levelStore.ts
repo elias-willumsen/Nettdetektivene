@@ -20,6 +20,12 @@ export interface Article {
   source?: string;
 }
 
+export interface FinalBossContent {
+  scenarioTitle: string;
+  scenarioText: string;
+  bossProgressText: string;
+}
+
 export interface SuspiciousItem {
   field: 'sender' | 'title' | 'text' | 'link';
   reason: string;
@@ -42,7 +48,7 @@ export type IntroNote = {
   text: string;
 }
 
-export type LevelContent = Article[] | EmailContent[] | ImageAuthCard[];
+export type LevelContent = Article[] | EmailContent[] | ImageAuthCard[] | FinalBossContent;
 
 export interface LevelData {
   level: number;
@@ -50,6 +56,7 @@ export interface LevelData {
   description?: string;
   explanation: string;
   content: LevelContent;
+  options?: AnswerOption[];
 }
 
 

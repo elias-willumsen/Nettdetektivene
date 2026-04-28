@@ -57,21 +57,32 @@ public class StopPointProgress {
     private List<TaskProgress> tasks = new ArrayList<>();
 
     /**
-     * Creates a stop point with a given sequence number, name, and initial unlock state.
-     *
+     * Creats a stop point with 3 tasks by default.
      * @param sequenceNumber order within the session
      * @param name name of the stop point
      * @param unlocked whether the stop point is initially unlocked
      */
     public StopPointProgress(int sequenceNumber, String name, boolean unlocked) {
+        this(sequenceNumber, name, unlocked, 3);
+    }
+
+    /**
+     * Creates a stop point with a custom number of tasks.
+     *
+     * @param sequenceNumber order within the session
+     * @param name name of the stop point
+     * @param unlocked whether the stop point is initially unlocked
+     * @param taskCount number of tasks in this stop point
+     */
+    public StopPointProgress(int sequenceNumber, String name, boolean unlocked, int taskCount) {
         this.sequenceNumber = sequenceNumber;
         this.name = name;
         this.unlocked = unlocked;
         this.completed = false;
 
-        addTask(new TaskProgress(1, true));
-        addTask(new TaskProgress(2, false));
-        addTask(new TaskProgress(3, false));
+        for (int i = 1; i <= taskCount; i++) {
+            addTask(new TaskProgress(i, i == 1));
+        }
     }
 
     /**

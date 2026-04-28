@@ -271,7 +271,17 @@ const popupSubtitle = computed(() => {
   color: white;
 }
 
+.button-box {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: 14px;
+}
+
 .check-button {
+  display: block;
+  margin: 0 auto;
   background: #3498db;
   color: white;
   border: none;
@@ -286,6 +296,7 @@ const popupSubtitle = computed(() => {
   background: #ccc;
   cursor: not-allowed;
 }
+
 @media (max-width: 1100px) {
   .cards-grid.three-cards {
     grid-template-columns: repeat(2, minmax(220px, 280px));

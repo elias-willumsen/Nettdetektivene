@@ -18,6 +18,7 @@ import PostOfficeView from "@/view/game/PostOfficeView.vue";
 import NewsQuarterView from "@/view/game/NewsQuarterView.vue";
 import PhotographerView from "@/view/game/PhotographerView.vue";
 import GameMapView from "@/view/game/GameMapView.vue";
+import DataCenterView from "@/view/game/DataCenterView.vue";
 
 type SystemRole = 'PUPIL' | 'TEACHER'
 
@@ -52,6 +53,7 @@ const routes = [
       { path: '/gamePostOffice', name: 'gamePostOffice', component: PostOfficeView,},
       { path: '/gameNewsQuarter', name: 'newsQuarter', component: NewsQuarterView,},
       { path: '/gamePhotographer', name: 'gamePhotographer', component: PhotographerView},
+      { path: '/gameDataCenter', name: 'gameDataCenter', component: DataCenterView },
     ],
   },
   {
