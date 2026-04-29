@@ -6,7 +6,6 @@ import GameHeader from "@/components/game/GameHeader.vue";
 import TaskResultPopup from "@/components/game/TaskResultPopup.vue";
 import IntroPopup from "@/components/game/IntroNotePopup.vue";
 
-// Vi tar imot data som props fra forelderen (DataCenterView)
 const props = defineProps<{
   levelData: any;
   currentLevelNumber: number;
@@ -17,7 +16,6 @@ const levelStore = useLevelStore();
 const router = useRouter();
 
 const showPopup = ref(false);
-const showIntroPopup = ref(false);
 const isCorrect = ref(false);
 const currentItemIndex = ref(0);
 const totalLevels = 4;
@@ -28,13 +26,11 @@ const getImageUrl = (name: string) => {
   return new URL(`../../assets/images/${name}`, import.meta.url).href;
 };
 
-// --- Swipe Logikk ---
 const cardX = ref(0);
 const isDragging = ref(false);
 const startX = ref(0);
 const cardRotation = ref(0);
 
-// --- E-post spill Logikk ---
 const fallingEmails = ref<any[]>([]);
 const catcherX = ref(50);
 const gameActive = ref(false);
@@ -42,11 +38,9 @@ const catchCount = ref(0);
 let gameLoop: number;
 let spawnTimer: any;
 
-// --- Bilde Detektor Logikk ---
 const foundErrors = ref<string[]>([]);
 const magnifierPos = ref({ x: 0, y: 0 });
 
-// Bruker props istedenfor store direkte for innholdet
 const currentTitles = computed(
     () => (props.levelData?.content as any[]) || []
 );
@@ -64,13 +58,7 @@ const getDetectorData = computed(() => {
 });
 
 onMounted(async () => {
-  // Intro popup kan fortsatt styres herfra
   await levelStore.fetchIntroNote(locationId);
-  if (levelStore.introNote) {
-    showIntroPopup.value = true;
-  }
-
-  // Starter e-post spillet hvis det er riktig type
   if (props.levelData?.taskType === "EMAIL_SORTING") {
     startEmailGame();
   }
@@ -235,12 +223,10 @@ const triggerLoss = (text: string) => {
 const handlePrimaryAction = async () => {
   showPopup.value = false;
   if (isCorrect.value) {
-    // Vi nullstiller lokale verdier og gir beskjed til forelderen
     currentItemIndex.value = 0;
     foundErrors.value = [];
     emit("completed");
   } else {
-    // Reset spillet hvis de svarte feil
     currentItemIndex.value = 0;
     foundErrors.value = [];
     if (props.levelData?.taskType === "EMAIL_SORTING") startEmailGame();
@@ -335,41 +321,195 @@ const goToMap = () => {
         @primary="handlePrimaryAction"
         @secondary="goToMap"
     />
-
-    <IntroPopup
-        :visible="showIntroPopup"
-        :title="levelStore.introNote?.title || ''"
-        :text="levelStore.introNote?.text || ''"
-        :img="levelStore.introNote?.img || ''"
-        buttonColor="#000000"
-        backgroundColor="red"
-        textColor="#ffffff"
-        @start="showIntroPopup = false"
-    />
   </section>
 </template>
 
 <style scoped>
-/* Beholder din eksisterende CSS her */
-.datacenter-page { width: 100%; height: 100vh; background: #dcd9ea; overflow: hidden; touch-action: none; display: flex; justify-content: center; }
-.page-container { width: 100%; max-width: 1200px; height: 100%; display: flex; flex-direction: column; }
-.game-field { flex: 1; display: flex; align-items: center; justify-content: space-between; padding: 0 40px; position: relative; margin-top: 20px; margin-bottom: 120px; }
-.news-card { width: 380px; background: white; color: #333; padding: 40px; border-radius: 15px; box-shadow: 0 20px 40px rgba(0,0,0,0.5); cursor: grab; text-align: center; }
-.drop-zone { width: 160px; height: 160px; border: 3px dashed rgba(255,255,255,0.2); border-radius: 20px; display: flex; flex-direction: column; justify-content: center; align-items: center; color: white; font-weight: bold; }
-.zone-img { width: 70px; margin-bottom: 10px; }
-.email-stage { position: relative; width: 100%; height: 100%; overflow: hidden; background: rgba(0,0,0,0.3); border-radius: 30px; }
-.falling-item { position: absolute; width: 300px; transform: translateX(-50%); z-index: 5; pointer-events: none; }
-.email-bubble { background: white; color: #301f53; padding: 20px 25px; border-radius: 15px; font-size: 1.4rem; font-weight: 800; border: 3px solid #8166E0; }
-.catcher-container { position: absolute; bottom: 100px; width: 120px; transform: translateX(-50%); z-index: 10; }
-.catcher-img { width: 110px; }
-.slider-track { position: absolute; bottom: 40px; left: 10%; width: 80%; height: 60px; display: flex; align-items: center; }
-.game-slider { width: 100%; -webkit-appearance: none; background: rgba(255,255,255,0.2); height: 15px; border-radius: 10px; }
-.game-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 45px; height: 45px; background: #8166E0; border-radius: 50%; border: 4px solid white; cursor: pointer; }
-.detector-stage { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; cursor: none; }
-.image-box { position: relative; width: 95%; max-width: 950px; aspect-ratio: 16 / 9; border: 5px solid #8166E0; border-radius: 20px; overflow: hidden; background: #000; }
-.detective-img { width: 100%; height: 100%; object-fit: contain; opacity: 0.35; filter: brightness(0.6); }
-.flashlight { position: fixed; width: 220px; height: 220px; border-radius: 50%; pointer-events: none; transform: translate(-50%, -50%); box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.88); border: 2px solid rgba(255, 255, 255, 0.4); z-index: 100; backdrop-filter: brightness(2.8); }
-.success-marker { position: absolute; transform: translate(-50%, -50%); font-size: 3rem; z-index: 5; animation: pulse 1s infinite; }
-.progress-counter { margin-top: 20px; background: #8166E0; color: white; padding: 10px 40px; border-radius: 30px; font-weight: 900; font-size: 1.6rem; }
-@keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.15); } 100% { transform: scale(1); } }
+.datacenter-page {
+  width: 100%;
+  height: 100vh;
+  background: #dcd9ea;
+  overflow: hidden;
+  touch-action: none;
+  display: flex;
+  justify-content: center;
+}.page-container {
+   width: 100%;
+   max-width: 1200px;
+   height: 100%;
+   display: flex;
+   flex-direction: column;
+ }
+
+.game-field {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 40px;
+  position: relative;
+  margin-top: 20px;
+  margin-bottom: 120px;
+}
+
+.news-card {
+  width: 380px;
+  background: white;
+  color: #333;
+  padding: 40px;
+  border-radius: 15px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+  cursor: grab;
+  text-align: center;
+}
+
+.drop-zone {
+  width: 160px;
+  height: 160px;
+  border: 3px dashed rgba(255, 255, 255, 0.2);
+  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  color: white;
+  font-weight: bold;
+}
+
+.zone-img {
+  width: 70px;
+  margin-bottom: 10px;
+}
+
+.email-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 30px;
+}
+
+.falling-item {
+  position: absolute;
+  width: 300px;
+  transform: translateX(-50%);
+  z-index: 5;
+  pointer-events: none;
+}
+
+.email-bubble {
+  background: white;
+  color: #301f53;
+  padding: 20px 25px;
+  border-radius: 15px;
+  font-size: 1.4rem;
+  font-weight: 800;
+  border: 3px solid #8166E0;
+}
+
+.catcher-container {
+  position: absolute;
+  bottom: 100px;
+  width: 120px;
+  transform: translateX(-50%);
+  z-index: 10;
+}
+
+.catcher-img {
+  width: 110px;
+}
+
+.slider-track {
+  position: absolute;
+  bottom: 40px;
+  left: 10%;
+  width: 80%;
+  height: 60px;
+  display: flex;
+  align-items: center;
+}
+
+.game-slider {
+  width: 100%;
+  -webkit-appearance: none;
+  background: rgba(255, 255, 255, 0.2);
+  height: 15px;
+  border-radius: 10px;
+}
+
+.game-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 45px;
+  height: 45px;
+  background: #8166E0;
+  border-radius: 50%;
+  border: 4px solid white;
+  cursor: pointer;
+}
+
+.detector-stage {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: none;
+}
+
+.image-box {
+  position: relative;
+  width: 95%;
+  max-width: 950px;
+  aspect-ratio: 16 / 9;
+  border: 5px solid #8166E0;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #000;
+}
+
+.detective-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0.35;
+  filter: brightness(0.6);
+}
+
+.flashlight {
+  position: fixed;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.88);
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  z-index: 100;
+  backdrop-filter: brightness(2.8);
+}
+
+.success-marker {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-size: 3rem;
+  z-index: 5;
+  animation: pulse 1s infinite;
+}
+
+.progress-counter {
+  margin-top: 20px;
+  background: #8166E0;
+  color: white;
+  padding: 10px 40px;
+  border-radius: 30px;
+  font-weight: 900;
+  font-size: 1.6rem;
+}
+
+@keyframes pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
 </style>

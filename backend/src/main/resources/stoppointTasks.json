@@ -340,6 +340,7 @@
       "name": "DataSenteret",
       "title": "Final boss: Datasentret",
       "text": "Detektiv, du har vært en verdig motstander... \n\nMen jeg går ikke ned så lett! \nMoahahaha!",
+      "img": "boss_laugh.svg",
       "levels": [
         {
           "level": 1,
@@ -353,9 +354,29 @@
               "explanation": "Bruken av 'hemmelig rapport' er et varselstegn. Ekte forskning er åpen og etterrettelig."
             },
             {
+              "title": "Sjokk-video: Denne vanlige frukten kan kurere kreft på 24 timer!",
+              "isCorrect": false,
+              "explanation": "Bruk av ord som 'sjokk-video' og påstander om mirakelkurer på ekstremt kort tid er typiske kjennetegn på klikkagn og desinformasjon."
+            },
+            {
               "title": "Statistisk sentralbyrå: Kraftig nedgang i antall røykerne de siste ti årene.",
               "isCorrect": true,
               "explanation": "Her oppgis en troverdig kilde (SSB) og nøytrale fakta som kan sjekkes."
+            },
+            {
+              "title": "Folkehelseinstituttet: Flere tilfeller av influensa enn normalt denne sesongen.",
+              "isCorrect": true,
+              "explanation": "Meldingen refererer til en faginstans (FHI) og omhandler et rimelig og observerbart fenomen uten sensasjonalistisk språk."
+            },
+            {
+              "title": "Eksperter raser: Myndighetene skjuler sannheten om hva som egentlig finnes i drikkevannet.",
+              "isCorrect": false,
+              "explanation": "Vage referanser til 'eksperter' kombinert med konspirasjonsteorier om at noe holdes skjult, er klassiske tegn på upålitelige kilder."
+            },
+            {
+              "title": "Norges Bank hever styringsrenten til 4,5 prosent for å dempe prisveksten.",
+              "isCorrect": true,
+              "explanation": "Dette er en konkret nyhet med en navngitt, ansvarlig institusjon og en logisk begrunnelse som kan verifiseres i flere medier."
             }
           ]
         },
@@ -374,6 +395,22 @@
               "title": "FRA: Mamma | Husk å ta med gymtøy i morgen!",
               "isCorrect": true,
               "explanation": "Dette er en personlig melding uten mistenkelige lenker eller krav."
+            },
+            {
+              "title": "FRA: Emil | Bursdagsinvitasjon!",
+              "isCorrect": true,
+              "explanation": "Dette er en vanlig bursdagsinvitasjon fra en kompis."
+            },
+            {
+              "title": "FRA: Lotto-online | Du vant 1 000 000kr!",
+              "isCorrect": false,
+              "explanation": "For godt til å være sant... dessverre"
+            }
+          ,
+            {
+              "title": "FRA: Sikk3rhet | Passordet ditt ble lekket, klikk her for å lage nytt.",
+              "isCorrect": false,
+              "explanation": "Sikk3rhet var et uvanlig navn på en avsender..."
             }
           ]
         },

@@ -9,6 +9,7 @@ import {
   type FinalBossMultiContent,
   type AnswerOption,
 } from '@/stores/levelStore.ts'
+import IntroPopup from "@/components/game/IntroNotePopup.vue";
 
 const router = useRouter()
 const levelStore = useLevelStore()
@@ -346,6 +347,17 @@ const popupPrimaryButtonText = computed(() => {
         "
           @primary="handlePrimaryAction"
           @secondary="goToMap"
+      />
+
+      <IntroPopup
+          :visible="showIntroPopup"
+          :title="levelStore.introNote?.title || ''"
+          :text="levelStore.introNote?.text || ''"
+          :img="levelStore.introNote?.img || ''"
+          buttonColor="#000000"
+          backgroundColor="red"
+          textColor="#ffffff"
+          @start="showIntroPopup = false"
       />
     </div>
   </section>

@@ -26,10 +26,6 @@ onMounted(async () => {
   await levelStore.fetchLevel(locationId, currentLevelNumber.value)
 })
 
-const closeIntroPopup = () => {
-  showIntroPopup.value = false
-}
-
 const getCategory = (index: number) => {
   return index === 0 ? 'AKTUELT' : 'NYHETER'
 }
@@ -126,6 +122,7 @@ const goToMap = () => router.push('/pupil/temp-game-map')
       :visible="showIntroPopup"
       :title="levelStore.introNote?.title || ''"
       :text="levelStore.introNote?.text || ''"
+      :img="levelStore.introNote?.img || ''"
       button-color="#8BEB75"
       @start="showIntroPopup = false"
     />

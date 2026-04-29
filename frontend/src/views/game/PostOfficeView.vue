@@ -318,6 +318,7 @@ const popupPrimaryText = computed(() => {
         :visible="showIntroPopup"
         :title="levelStore.introNote?.title || ''"
         :text="levelStore.introNote?.text || ''"
+        :img="levelStore.introNote?.img || ''"
         button-color="#DEC85BFF"
         @start="showIntroPopup = false"
       />
