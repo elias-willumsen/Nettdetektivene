@@ -8,15 +8,10 @@ export interface CreateSchoolPayload {
   teacherLastName: string
 }
 
-export interface School {
-  id: string
-  name: string
-  createdAt: string
-}
-
 export interface SchoolResponse {
-  school: School
-  message?: string
+  schoolId: string
+  schoolName: string
+  teacherUsername: string
 }
 
 export const schoolApi = {
@@ -24,5 +19,5 @@ export const schoolApi = {
   create: (payload: CreateSchoolPayload) => api.post<SchoolResponse>('/schools', payload),
 
   // Get authenticated user's school
-  getMe: () => api.get<School>('/schools/me'),
+  getMe: () => api.get<SchoolResponse>('/schools/me'),
 }

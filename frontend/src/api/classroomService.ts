@@ -1,4 +1,5 @@
 import api from './index'
+import type { SystemRole } from '@/types/systemRole'
 
 export interface CreateClassroomPayload {
   title: string
@@ -29,6 +30,16 @@ export interface AddTeacherPayload {
   username: string
 }
 
+export interface ClassroomMember {
+  firstName: string
+  lastName: string
+  username: string
+  active: boolean
+  schoolId: string
+  role: SystemRole
+  createdAt: string
+}
+
 export const classroomApi = {
   // Create a new classroom
   create: (payload: CreateClassroomPayload) => api.post<Classroom>('/classrooms', payload),
@@ -54,6 +65,14 @@ export const classroomApi = {
   // Add co-teacher
   addTeacher: (classroomId: string, payload: AddTeacherPayload) =>
     api.post(`/classrooms/${classroomId}/teachers`, payload),
+
+  // List pupils in classroom
+  listPupils: (classroomId: string) =>
+    api.get<ClassroomMember[]>(`/classrooms/${classroomId}/pupils`),
+
+  // List teachers in classroom
+  listTeachers: (classroomId: string) =>
+    api.get<ClassroomMember[]>(`/classrooms/${classroomId}/teachers`),
 
   // Leave classroom
   leave: (classroomId: string) => api.delete(`/classrooms/${classroomId}/leave`),

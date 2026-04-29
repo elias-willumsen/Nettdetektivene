@@ -7,7 +7,7 @@ import {
   useLevelStore,
   type FinalBossContent,
   type FinalBossMultiContent,
-  type AnswerOption
+  type AnswerOption,
 } from '@/stores/levelStore.ts'
 
 const router = useRouter()
@@ -20,15 +20,15 @@ const dataCenterImages = import.meta.glob<string>(
   '/src/assets/images/datacenter/*.{png,jpg,jpeg,svg}',
   {
     eager: true,
-    import: 'default'
-  }
+    import: 'default',
+  },
 )
 
 function getDataCenterImageUrl(imagePath: string | undefined): string {
   if (!imagePath) return ''
 
   const fileName = imagePath.split('/').pop() || ''
-  const key = Object.keys(dataCenterImages).find(path => path.includes(fileName))
+  const key = Object.keys(dataCenterImages).find((path) => path.includes(fileName))
 
   return key ? (dataCenterImages[key] ?? '') : ''
 }
@@ -122,15 +122,21 @@ const activeScenarioText = computed(() => {
 })
 
 const emailMiniChallenge = computed(() => {
-  return multiBossContent.value?.miniChallenges.find(challenge => challenge.type === 'email') ?? null
+  return (
+    multiBossContent.value?.miniChallenges.find((challenge) => challenge.type === 'email') ?? null
+  )
 })
 
 const linkMiniChallenge = computed(() => {
-  return multiBossContent.value?.miniChallenges.find(challenge => challenge.type === 'link') ?? null
+  return (
+    multiBossContent.value?.miniChallenges.find((challenge) => challenge.type === 'link') ?? null
+  )
 })
 
 const imageMiniChallenge = computed(() => {
-  return multiBossContent.value?.miniChallenges.find(challenge => challenge.type === 'image') ?? null
+  return (
+    multiBossContent.value?.miniChallenges.find((challenge) => challenge.type === 'image') ?? null
+  )
 })
 
 const emailContent = computed(() => {
@@ -317,15 +323,11 @@ function goToMap() {
 
 const popupTitle = computed(() => {
   if (isMultiFinalBoss.value && multiBossContent.value) {
-    return isCorrect.value
-      ? multiBossContent.value.successTitle
-      : multiBossContent.value.errorTitle
+    return isCorrect.value ? multiBossContent.value.successTitle : multiBossContent.value.errorTitle
   }
 
   if (isCorrect.value) {
-    return currentLevelNumber.value === TOTAL_LEVELS
-      ? 'Du beseiret Datatyven!'
-      : 'Bra jobbet!'
+    return currentLevelNumber.value === TOTAL_LEVELS ? 'Du beseiret Datatyven!' : 'Bra jobbet!'
   }
   return 'Ikke helt...'
 })
@@ -375,7 +377,9 @@ const popupPrimaryButtonText = computed(() => {
         :level="currentLevelNumber"
         :totalLevels="TOTAL_LEVELS"
         color="#7A1FA2"
-        :desc="levelStore.currentLevel.description || 'Bruk alt du har lært for å stoppe Datatyven.'"
+        :desc="
+          levelStore.currentLevel.description || 'Bruk alt du har lært for å stoppe Datatyven.'
+        "
         :textColor="'white'"
       />
 
@@ -399,10 +403,7 @@ const popupPrimaryButtonText = computed(() => {
         </p>
 
         <div class="boss-bar">
-          <div
-            class="boss-bar-fill"
-            :style="{ width: bossProgressPercent + '%' }"
-          ></div>
+          <div class="boss-bar-fill" :style="{ width: bossProgressPercent + '%' }"></div>
         </div>
       </section>
 
@@ -480,13 +481,12 @@ const popupPrimaryButtonText = computed(() => {
 
         <div v-if="showMiniQuestionModal && activeMiniChallenge" class="mini-question-overlay">
           <section class="mini-question-modal">
-            <button class="modal-close-button" @click="closeMiniQuestionModal">
-              ×
-            </button>
+            <button class="modal-close-button" @click="closeMiniQuestionModal">×</button>
 
             <div class="mini-step-header">
               <span class="mini-step-badge">
-                Spor {{ (activeMiniIndex ?? 0) + 1 }} av {{ multiBossContent.miniChallenges.length }}
+                Spor {{ (activeMiniIndex ?? 0) + 1 }} av
+                {{ multiBossContent.miniChallenges.length }}
               </span>
 
               <h3>{{ activeMiniChallenge.title }}</h3>
@@ -539,9 +539,7 @@ const popupPrimaryButtonText = computed(() => {
 
         <div v-if="showFinalQuestion" class="mini-question-overlay">
           <section class="mini-question-modal final-modal">
-            <button class="modal-close-button" @click="closeFinalQuestion">
-              ×
-            </button>
+            <button class="modal-close-button" @click="closeFinalQuestion">×</button>
 
             <div class="mini-step-header">
               <span class="mini-step-badge final">🏆 Endelig vurdering</span>
@@ -608,9 +606,7 @@ const popupPrimaryButtonText = computed(() => {
             {{ levelStore.introNote.text }}
           </p>
 
-          <button class="intro-popup-button" @click="closeIntroPopup">
-            Start final boss
-          </button>
+          <button class="intro-popup-button" @click="closeIntroPopup">Start final boss</button>
         </div>
       </div>
 
@@ -618,7 +614,9 @@ const popupPrimaryButtonText = computed(() => {
         :visible="showMiniPopup"
         :is-correct="miniStepCorrect ?? false"
         :title="miniStepCorrect ? 'Bra observert!' : 'Ikke helt...'"
-        :subtitle="miniStepCorrect ? 'Du fant riktig faresignal.' : 'Se nøye på dette sporet en gang til.'"
+        :subtitle="
+          miniStepCorrect ? 'Du fant riktig faresignal.' : 'Se nøye på dette sporet en gang til.'
+        "
         :main-text="miniStepCorrect ? 'Du er ett steg nærmere å avsløre Datatyven.' : ''"
         :tip-text="!miniStepCorrect ? miniStepExplanation : ''"
         :note-text="miniStepCorrect ? 'Spor analysert.' : ''"
@@ -633,11 +631,15 @@ const popupPrimaryButtonText = computed(() => {
         :subtitle="popupSubtitle"
         :main-text="popupMainText"
         :tip-text="!isCorrect ? levelStore.currentLevel?.explanation : ''"
-        :note-text="isCorrect && currentLevelNumber === TOTAL_LEVELS
-          ? 'Du har fullført final boss og fått en spesiell belønning!'
-          : 'Ny kunnskap er lagt til i notatblokken!'"
+        :note-text="
+          isCorrect && currentLevelNumber === TOTAL_LEVELS
+            ? 'Du har fullført final boss og fått en spesiell belønning!'
+            : 'Ny kunnskap er lagt til i notatblokken!'
+        "
         :primary-button-text="popupPrimaryButtonText"
-        :secondary-button-text="isCorrect && currentLevelNumber === TOTAL_LEVELS ? undefined : 'Tilbake til kartet'"
+        :secondary-button-text="
+          isCorrect && currentLevelNumber === TOTAL_LEVELS ? undefined : 'Tilbake til kartet'
+        "
         @primary="handlePrimaryAction"
         @secondary="goToMap"
       />
@@ -737,7 +739,7 @@ const popupPrimaryButtonText = computed(() => {
   border: 3px solid #d4b1ea;
   border-radius: 22px;
   padding: 24px;
-  box-shadow: 0 10px 24px rgba(74, 22, 109, 0.10);
+  box-shadow: 0 10px 24px rgba(74, 22, 109, 0.1);
   overflow: hidden;
 }
 
@@ -849,7 +851,7 @@ const popupPrimaryButtonText = computed(() => {
   border: 3px solid #ffd166;
   border-radius: 24px;
   padding: 18px;
-  box-shadow: 0 12px 24px rgba(122, 31, 162, 0.10);
+  box-shadow: 0 12px 24px rgba(122, 31, 162, 0.1);
 }
 
 .challenge-panel h3 {
@@ -1069,7 +1071,7 @@ const popupPrimaryButtonText = computed(() => {
   background: #f4e9ff;
   border-color: #c397e1;
   transform: translateY(-2px);
-  box-shadow: 0 10px 18px rgba(122, 31, 162, 0.10);
+  box-shadow: 0 10px 18px rgba(122, 31, 162, 0.1);
 }
 
 .option-button.selected {
@@ -1077,7 +1079,7 @@ const popupPrimaryButtonText = computed(() => {
   color: white;
   border-color: #7a1fa2;
   font-weight: 700;
-  box-shadow: 0 12px 22px rgba(122, 31, 162, 0.20);
+  box-shadow: 0 12px 22px rgba(122, 31, 162, 0.2);
 }
 
 .submit-button {
