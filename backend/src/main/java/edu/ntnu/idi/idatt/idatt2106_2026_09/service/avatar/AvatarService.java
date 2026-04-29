@@ -7,7 +7,6 @@ import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.avatar.UpdateAvatarRequest;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.model.avatar.AvatarAsset;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.model.avatar.UserAvatar;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.model.avatar.UserAvatarAssetSelection;
-import edu.ntnu.idi.idatt.idatt2106_2026_09.model.avatar.UserAvatarUnlockedAsset;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.model.management.User;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.repository.avatar.AvatarAssetRepository;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.repository.avatar.UserAvatarAssetSelectionRepository;
@@ -30,7 +29,6 @@ import org.springframework.web.server.ResponseStatusException;
 public class AvatarService {
 
     private static final String OBJECT_TYPE = "object";
-    private static final String STARTER_OBJECT_KEY = "hatt";
     private static final String DEFAULT_GENDER = "Jente";
     private static final String DEFAULT_SKIN_COLOR = "#f6d347";
     private static final String DEFAULT_HAIR_COLOR = "#3d2900";
@@ -50,8 +48,7 @@ public class AvatarService {
      */
     @Transactional
     public AvatarResponse getMyAvatar(User user) {
-        UserAvatar avatar = ensureAvatar(user);
-        ensureStarterObjectUnlocked(user);
+        UserAvatar avatar = getRequiredAvatar(user);
         return toResponse(user, avatar);
     }
 
@@ -68,8 +65,7 @@ public class AvatarService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Avatardata mangler");
         }
 
-        UserAvatar avatar = ensureAvatar(user);
-        ensureStarterObjectUnlocked(user);
+        UserAvatar avatar = getRequiredAvatar(user);
 
         avatar.setGender(normalizeGender(request.gender()));
         avatar.setSkinColor(normalizeColor(request.skinColor(), "skinColor"));
@@ -93,8 +89,7 @@ public class AvatarService {
     @Transactional
     public AvatarResponse equipObject(User user, EquipAvatarObjectRequest request) {
         String objectKey = normalizeObjectKey(request);
-        UserAvatar avatar = ensureAvatar(user);
-        ensureStarterObjectUnlocked(user);
+        UserAvatar avatar = getRequiredAvatar(user);
         saveEquippedObject(user, avatar, objectKey);
         return toResponse(user, avatar);
     }
@@ -107,8 +102,7 @@ public class AvatarService {
      */
     @Transactional
     public AvatarResponse unequipObject(User user) {
-        UserAvatar avatar = ensureAvatar(user);
-        ensureStarterObjectUnlocked(user);
+        UserAvatar avatar = getRequiredAvatar(user);
         saveEquippedObject(user, avatar, null);
         return toResponse(user, avatar);
     }
@@ -150,37 +144,14 @@ public class AvatarService {
         );
     }
 
-    private UserAvatar ensureAvatar(User user) {
+    private UserAvatar getRequiredAvatar(User user) {
         requirePersistedUser(user);
 
         return userAvatarRepository.findByUserUsername(user.getUsername())
-                .orElseGet(() -> {
-                    UserAvatar avatar = new UserAvatar();
-                    avatar.setUser(user);
-                    avatar.setDisplayName(user.getUsername());
-                    return userAvatarRepository.save(avatar);
-                });
-    }
-
-    private void ensureStarterObjectUnlocked(User user) {
-        AvatarAsset starterAsset = avatarAssetRepository
-                .findByAssetKeyIgnoreCaseAndAssetType_TypeNameIgnoreCaseAndActiveTrue(
-                        STARTER_OBJECT_KEY,
-                        OBJECT_TYPE
-                )
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.INTERNAL_SERVER_ERROR,
-                        "Starter-objektet for avatar mangler i databasen"
+                        "Avatar mangler for brukeren i databasen"
                 ));
-
-        if (userAvatarUnlockedAssetRepository.existsByUserUsernameAndAssetId(user.getUsername(), starterAsset.getId())) {
-            return;
-        }
-
-        UserAvatarUnlockedAsset unlockedAsset = new UserAvatarUnlockedAsset();
-        unlockedAsset.setUser(user);
-        unlockedAsset.setAsset(starterAsset);
-        userAvatarUnlockedAssetRepository.save(unlockedAsset);
     }
 
     private void saveEquippedObject(User user, UserAvatar avatar, String objectKey) {
@@ -246,7 +217,7 @@ public class AvatarService {
 
     private String normalizeDisplayName(String displayName) {
         String normalizedDisplayName = normalizeRequiredField(displayName, "displayName");
-        if (normalizedDisplayName.length() > 100) {
+        if (normalizedDisplayName.length() > 31) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "displayName kan ikke være lengre enn 31 tegn");
         }
         return normalizedDisplayName;
