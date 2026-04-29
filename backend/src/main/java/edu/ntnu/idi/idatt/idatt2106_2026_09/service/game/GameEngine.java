@@ -95,7 +95,15 @@ public class GameEngine {
         }
 
         if (task.isCompleted()) {
-            throw new TaskAlreadyCompletedException(taskNumber);
+            return new TaskAttemptResponse(
+                    true,
+                    "Du har allerede fullført denne oppgaven.",
+                    null,
+                    false,
+                    false,
+                    stopPoint.isCompleted(),
+                    session.getStatus() != null && session.getStatus().name().equals("COMPLETED")
+            );
         }
 
         // Incorrect answer: inform the pupil and allow unlimited retries

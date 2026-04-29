@@ -15,8 +15,7 @@ export interface LevelResponse {
 }
 
 export const levelApi = {
-  fetchIntro: (locationId: number) =>
-    api.get<IntroNote>(`/locations/${locationId}/intro`),
+  fetchIntro: (locationId: number) => api.get<IntroNote>(`/locations/${locationId}/intro`),
 
   fetchLevel: (locationId: number, levelNumber: number) =>
     api.get<LevelResponse>(`/locations/${locationId}/level/${levelNumber}`),

@@ -1,86 +1,137 @@
 <script setup lang="ts">
-import { ref, onMounted } from "vue";
-import { useRouter } from "vue-router";
-import { useLevelStore } from "@/stores/levelStore.ts";
-import GameHeader from "@/components/game/GameHeader.vue";
-import TaskResultPopup from "@/components/game/TaskResultPopup.vue";
-import IntroPopup from "@/views/game/IntroNote.vue";
+import { ref, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
+import { useLevelStore } from '@/stores/levelStore.ts'
+import { useGameStore } from '@/stores/gameStore'
+import GameHeader from '@/components/game/GameHeader.vue'
+import TaskResultPopup from '@/components/game/TaskResultPopup.vue'
+import IntroPopup from '@/views/game/IntroNote.vue'
 
-const levelStore = useLevelStore();
-const router = useRouter();
+const levelStore = useLevelStore()
+const gameStore = useGameStore()
+const router = useRouter()
 
-const showPopup = ref(false);
-const showIntroPopup = ref(false);
-const isCorrect = ref(false);
-const selectedArticleIndex = ref<number | null>(null);
+const showPopup = ref(false)
+const showIntroPopup = ref(false)
+const isCorrect = ref(false)
+const selectedArticleIndex = ref<number | null>(null)
 
-const currentLevelNumber = ref(1);
-const totalLevels = 3;
-const locationId = 0;
+const currentLevelNumber = ref(1)
+const totalLevels = 3
+
+const locationId = 0
+const STOP_POINT_INDEX = 0
+const isSubmitting = ref(false)
+const isReplayMode = ref(false)
 
 onMounted(async () => {
-  await levelStore.fetchIntroNote(locationId);
+  await gameStore.loadProgress()
+
+  isReplayMode.value = gameStore.isStopPointCompleted(STOP_POINT_INDEX)
+  currentLevelNumber.value = isReplayMode.value
+    ? 1
+    : gameStore.getCurrentTaskNumber(STOP_POINT_INDEX, 1)
+
+  await levelStore.fetchIntroNote(locationId)
   if (levelStore.introNote) {
-    showIntroPopup.value = true;
+    showIntroPopup.value = true
   }
-  await levelStore.fetchLevel(locationId, currentLevelNumber.value);
-});
+  await levelStore.fetchLevel(locationId, currentLevelNumber.value)
+})
 
 const closeIntroPopup = () => {
-  showIntroPopup.value = false;
-};
+  showIntroPopup.value = false
+}
 
 const getCategory = (index: number) => {
-  return index === 0 ? 'AKTUELT' : 'NYHETER';
-};
+  return index === 0 ? 'AKTUELT' : 'NYHETER'
+}
 
 const handleCheckAnswer = () => {
-  if (selectedArticleIndex.value === null || !levelStore.currentLevel) return;
-  const articles = levelStore.currentLevel.content as any[];
-  const chosen = articles[selectedArticleIndex.value];
+  if (selectedArticleIndex.value === null || !levelStore.currentLevel) return
+  const articles = levelStore.currentLevel.content as any[]
+  const chosen = articles[selectedArticleIndex.value]
 
   if (chosen) {
-    isCorrect.value = chosen.isCorrect;
-    showPopup.value = true;
+    isCorrect.value = chosen.isCorrect
+    showPopup.value = true
   }
-};
+}
+
+const goToNextLevelOrMap = async () => {
+  if (currentLevelNumber.value < totalLevels) {
+    currentLevelNumber.value++
+    showPopup.value = false
+    selectedArticleIndex.value = null
+    await levelStore.fetchLevel(locationId, currentLevelNumber.value)
+    return
+  }
+
+  router.push('/pupil/temp-game-map')
+}
 
 const handlePrimaryAction = async () => {
-  if (isCorrect.value) {
-    if (currentLevelNumber.value < totalLevels) {
-      currentLevelNumber.value++;
-      showPopup.value = false;
-      selectedArticleIndex.value = null;
-      await levelStore.fetchLevel(locationId, currentLevelNumber.value);
-    } else {
-      router.push('/pupil/temp-game-map');
-    }
-  } else {
-    showPopup.value = false;
+  if (!isCorrect.value) {
+    showPopup.value = false
+    return
   }
-};
 
-const goToMap = () => router.push('/pupil/temp-game-map');
+  if (isSubmitting.value) return
+  isSubmitting.value = true
+
+  try {
+    if (isReplayMode.value) {
+      await goToNextLevelOrMap()
+      return
+    }
+
+    const taskNumberToSubmit = gameStore.getCurrentTaskNumber(
+      STOP_POINT_INDEX,
+      currentLevelNumber.value,
+    )
+
+    await gameStore.submitTask(STOP_POINT_INDEX, taskNumberToSubmit, true)
+
+    if (currentLevelNumber.value < totalLevels) {
+      currentLevelNumber.value = gameStore.getCurrentTaskNumber(
+        STOP_POINT_INDEX,
+        currentLevelNumber.value + 1,
+      )
+
+      showPopup.value = false
+      selectedArticleIndex.value = null
+      await levelStore.fetchLevel(locationId, currentLevelNumber.value)
+    } else {
+      router.push('/pupil/temp-game-map')
+    }
+  } finally {
+    isSubmitting.value = false
+  }
+}
+
+const goToMap = () => router.push('/pupil/temp-game-map')
 </script>
 
 <template>
   <section class="news-page">
-    <template v-if="levelStore.currentLevel && levelStore.currentLevel.taskType === 'ARTICLE_CHOICE'">
+    <template
+      v-if="levelStore.currentLevel && levelStore.currentLevel.taskType === 'ARTICLE_CHOICE'"
+    >
       <GameHeader
-          title="Nyhetskvartalet"
-          :level="currentLevelNumber"
-          :totalLevels="totalLevels"
-          color="#8BEB75"
-          :desc="levelStore.currentLevel.description || 'Hvilken av disse sakene er en ekte nyhet?'"
+        title="Nyhetskvartalet"
+        :level="currentLevelNumber"
+        :totalLevels="totalLevels"
+        color="#8BEB75"
+        :desc="levelStore.currentLevel.description || 'Hvilken av disse sakene er en ekte nyhet?'"
       />
 
       <div class="articles-grid">
         <article
-            v-for="(article, i) in (levelStore.currentLevel.content as any[])"
-            :key="i"
-            class="newspaper-card"
-            :class="{ selected: selectedArticleIndex === i }"
-            @click="selectedArticleIndex = i"
+          v-for="(article, i) in levelStore.currentLevel.content as any[]"
+          :key="i"
+          class="newspaper-card"
+          :class="{ selected: selectedArticleIndex === i }"
+          @click="selectedArticleIndex = i"
         >
           <div class="article-meta">
             <span class="category-tag">{{ getCategory(i) }}</span>
@@ -107,7 +158,7 @@ const goToMap = () => router.push('/pupil/temp-game-map');
       <div class="button-box">
         <button
             class="check-button"
-            :disabled="selectedArticleIndex === null"
+            :disabled="selectedArticleIndex === null || showPopup || levelStore.isLoading || isSubmitting"
             @click="handleCheckAnswer"
         >
           Sjekk svar
@@ -121,23 +172,29 @@ const goToMap = () => router.push('/pupil/temp-game-map');
     </div>
 
     <IntroPopup
-        :visible="showIntroPopup"
-        :title="levelStore.introNote?.title || ''"
-        :text="levelStore.introNote?.text || ''"
-        button-color="#8BEB75"
-        @start="showIntroPopup = false"
+      :visible="showIntroPopup"
+      :title="levelStore.introNote?.title || ''"
+      :text="levelStore.introNote?.text || ''"
+      button-color="#8BEB75"
+      @start="showIntroPopup = false"
     />
 
     <TaskResultPopup
-        :visible="showPopup"
-        :is-correct="isCorrect"
-        :title="isCorrect ? 'Helt rett!' : 'Ikke helt...'"
-        :subtitle="isCorrect ? 'Du avslørte den ekte nyheten!' : 'Denne nyheten var nok falsk.'"
-        :tip-text="!isCorrect ? levelStore.currentLevel?.explanation : ''"
-        :primary-button-text="isCorrect ? (currentLevelNumber < totalLevels ? 'Neste nivå' : 'Til kartet') : 'Prøv på nytt'"
-        secondary-button-text="Tilbake til kartet"
-        @primary="handlePrimaryAction"
-        @secondary="goToMap"
+      :visible="showPopup"
+      :is-correct="isCorrect"
+      :title="isCorrect ? 'Helt rett!' : 'Ikke helt...'"
+      :subtitle="isCorrect ? 'Du avslørte den ekte nyheten!' : 'Denne nyheten var nok falsk.'"
+      :tip-text="!isCorrect ? levelStore.currentLevel?.explanation : ''"
+      :primary-button-text="
+        isCorrect
+          ? currentLevelNumber < totalLevels
+            ? 'Neste nivå'
+            : 'Til kartet'
+          : 'Prøv på nytt'
+      "
+      secondary-button-text="Tilbake til kartet"
+      @primary="handlePrimaryAction"
+      @secondary="goToMap"
     />
   </section>
 </template>
@@ -163,7 +220,7 @@ const goToMap = () => router.push('/pupil/temp-game-map');
   min-height: 450px;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
   border: 1px solid #ddd;
   transition: all 0.3s ease;
   cursor: pointer;
@@ -172,7 +229,7 @@ const goToMap = () => router.push('/pupil/temp-game-map');
 
 .newspaper-card:hover {
   transform: translateY(-5px);
-  box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
 }
 
 .newspaper-card.selected {
@@ -250,17 +307,17 @@ const goToMap = () => router.push('/pupil/temp-game-map');
 }
 
 .selected .selection-indicator {
-  background: #8BEB75;
+  background: #8beb75;
   color: white;
 }
 
-.button-box{
+.button-box {
   display: flex;
   justify-content: center;
 }
 
 .check-button {
-  background-color: #8BEB75;
+  background-color: #8beb75;
   color: white;
   border: none;
   border-radius: 50px;
@@ -273,7 +330,7 @@ const goToMap = () => router.push('/pupil/temp-game-map');
 }
 
 .check-button:hover:not(:disabled) {
-  background-color: #8BEB75;
+  background-color: #8beb75;
   transform: translateY(-2px);
 }
 
@@ -288,14 +345,18 @@ const goToMap = () => router.push('/pupil/temp-game-map');
   width: 40px;
   height: 40px;
   border: 4px solid #f3f3f3;
-  border-top: 4px solid #8BEB75;
+  border-top: 4px solid #8beb75;
   border-radius: 50%;
   animation: spin 1s linear infinite;
   margin: 0 auto 10px;
 }
 
 @keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
 }
 </style>

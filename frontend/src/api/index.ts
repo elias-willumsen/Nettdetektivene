@@ -11,11 +11,17 @@ type InterceptorError = {
 }
 
 const api = axios.create({
-  baseURL: 'http://localhost:8080/api',
+  baseURL: '/api',
   headers: { 'Content-Type': 'application/json' },
 })
 
 export function attachAuthHeader(config: InternalAxiosRequestConfig): InternalAxiosRequestConfig {
+  const url = config.url ?? ''
+
+  if (url.startsWith('/auth/')) {
+    return config
+  }
+
   const token = localStorage.getItem('token')
 
   if (!token) {

@@ -3,32 +3,35 @@ import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import TaskResultPopup from '@/components/game/TaskResultPopup.vue'
 import GameHeader from '@/components/game/GameHeader.vue'
-import { useLevelStore, type EmailContent, type AnswerOption } from "@/stores/levelStore.ts"
+import { useGameStore } from '@/stores/gameStore'
+import { useLevelStore, type EmailContent, type AnswerOption } from '@/stores/levelStore.ts'
 import IntroPopup from '@/views/game/IntroNote.vue'
 
 const router = useRouter()
 const levelStore = useLevelStore()
+const gameStore = useGameStore()
 
 const LOCATION_ID = 1
+const STOP_POINT_INDEX = 2
 const TOTAL_LEVELS = 3
 
-// UI state
 const showPopup = ref(false)
 const showIntroPopup = ref(false)
 const isCorrect = ref<boolean | null>(null)
 const currentLevelNumber = ref(1)
 const currentEmailIndex = ref(0)
 const currentExplanation = ref('')
+const isSubmitting = ref(false)
+const isReplayMode = ref(false)
 
-// Per-email state
 interface EmailState {
   clickedFields: string[]
   selectedOptionIndex: number | null
   hasSubmitted: boolean
 }
+
 const emailStates = ref<EmailState[]>([])
 
-// Computed
 const emails = computed<EmailContent[]>(() => {
   if (levelStore.currentLevel?.taskType === 'EMAIL_DETECTOR') {
     return levelStore.currentLevel.content as EmailContent[]
@@ -51,8 +54,16 @@ function initEmailStates() {
 }
 
 onMounted(async () => {
+  await gameStore.loadProgress()
+
+  isReplayMode.value = gameStore.isStopPointCompleted(STOP_POINT_INDEX)
+  currentLevelNumber.value = isReplayMode.value
+    ? 1
+    : gameStore.getCurrentTaskNumber(STOP_POINT_INDEX, 1)
+
   await levelStore.fetchIntroNote(LOCATION_ID)
   if (levelStore.introNote) showIntroPopup.value = true
+
   await loadCurrentLevel()
 })
 
@@ -61,11 +72,10 @@ async function loadCurrentLevel() {
   initEmailStates()
 }
 
-// --- Clickable field logic ---
-
 function clickField(field: string) {
   const state = currentState.value
   if (!state || state.hasSubmitted) return
+
   if (!state.clickedFields.includes(field)) {
     state.clickedFields.push(field)
   }
@@ -76,16 +86,17 @@ function isFieldClicked(field: string): boolean {
 }
 
 function isSuspiciousField(field: string): boolean {
-  return currentEmail.value?.suspiciousItems?.some(i => i.field === field) ?? false
+  return currentEmail.value?.suspiciousItems?.some((i) => i.field === field) ?? false
 }
 
 function getFieldReason(field: string): string {
-  return currentEmail.value?.suspiciousItems?.find(i => i.field === field)?.reason ?? ''
+  return currentEmail.value?.suspiciousItems?.find((i) => i.field === field)?.reason ?? ''
 }
 
 function getFieldClass(field: string) {
   const clicked = isFieldClicked(field)
   const submitted = currentState.value?.hasSubmitted ?? false
+
   return {
     'clickable-field--clicked': clicked,
     'clickable-field--suspicious': clicked && isSuspiciousField(field),
@@ -94,20 +105,21 @@ function getFieldClass(field: string) {
   }
 }
 
-// --- Option selection and submit ---
-
 function selectOption(index: number) {
   const state = currentState.value
   if (!state || state.hasSubmitted) return
+
   state.selectedOptionIndex = index
 }
 
 function submitAnswer() {
   const state = currentState.value
   const email = currentEmail.value
+
   if (!state || state.selectedOptionIndex === null || !email) return
 
-  const selected = email.options[state.selectedOptionIndex]
+  const selected: AnswerOption | undefined = email.options[state.selectedOptionIndex]
+
   if (selected) {
     isCorrect.value = selected.isCorrect
     state.hasSubmitted = true
@@ -116,44 +128,94 @@ function submitAnswer() {
   }
 }
 
-// --- Navigation ---
+async function completeCurrentLevelInBackend() {
+  const taskNumberToSubmit = gameStore.getCurrentTaskNumber(
+    STOP_POINT_INDEX,
+    currentLevelNumber.value,
+  )
+
+  await gameStore.submitTask(STOP_POINT_INDEX, taskNumberToSubmit, true)
+}
+
+async function goToNextLevelOrMap() {
+  if (!isLastLevel.value) {
+    currentLevelNumber.value++
+    isCorrect.value = null
+    await loadCurrentLevel()
+    return
+  }
+
+  router.push('/pupil/temp-game-map')
+}
 
 async function handlePrimaryAction() {
   showPopup.value = false
 
-  if (isCorrect.value) {
-    if (!isLastEmail.value) {
-      currentEmailIndex.value++
-      isCorrect.value = null
-    } else if (!isLastLevel.value) {
-      currentLevelNumber.value++
-      isCorrect.value = null
-      await loadCurrentLevel()
-    } else {
-      router.push('/pupil/temp-game-map')
-    }
-  } else {
-    // Reset current email state so they can try again
+  if (!isCorrect.value) {
     emailStates.value[currentEmailIndex.value] = {
       clickedFields: [],
       selectedOptionIndex: null,
       hasSubmitted: false,
     }
+
     isCorrect.value = null
+    return
+  }
+
+  if (!isLastEmail.value) {
+    currentEmailIndex.value++
+    isCorrect.value = null
+    return
+  }
+
+  if (isSubmitting.value) return
+  isSubmitting.value = true
+
+  try {
+    if (isReplayMode.value) {
+      await goToNextLevelOrMap()
+      return
+    }
+
+    await completeCurrentLevelInBackend()
+
+    if (!isLastLevel.value) {
+      currentLevelNumber.value = gameStore.getCurrentTaskNumber(
+        STOP_POINT_INDEX,
+        currentLevelNumber.value + 1,
+      )
+      isCorrect.value = null
+      await loadCurrentLevel()
+      return
+    }
+
+    router.push('/pupil/temp-game-map')
+  } finally {
+    isSubmitting.value = false
   }
 }
 
-const closeIntroPopup = () => { showIntroPopup.value = false }
-const goToMap = () => router.push('/pupil/temp-game-map')
+const closeIntroPopup = () => {
+  showIntroPopup.value = false
+}
 
-// --- Popup text ---
+const goToMap = () => {
+  router.push('/pupil/temp-game-map')
+}
 
 const popupSubtitle = computed(() => {
   if (isCorrect.value) {
-    if (isLastEmail.value && isLastLevel.value) return 'Du har sjekket all posten og avslørt svindlerne!'
-    if (isLastEmail.value) return `Du fullførte nivå ${currentLevelNumber.value} av ${TOTAL_LEVELS}!`
-    return `Bra jobba! Gå videre til neste e-post.`
+    if (isLastEmail.value && isLastLevel.value) {
+      return 'Du har sjekket all posten og avslørt svindlerne!'
+    }
+
+    if (isLastEmail.value) {
+      return `Du fullførte nivå ${currentLevelNumber.value} av ${TOTAL_LEVELS}!`
+    }
+
+    return 'Bra jobba! Gå videre til neste e-post.'
   }
+
   return 'Prøv igjen, se nøye på detaljene i e-posten.'
 })
 
@@ -207,7 +269,6 @@ const popupPrimaryText = computed(() => {
 
             <div class="phone-screen">
               <div class="email-card">
-
                 <!-- Meta section: sender + subject (each clickable) -->
                 <div class="email-meta">
                   <div
@@ -270,7 +331,6 @@ const popupPrimaryText = computed(() => {
                     </div>
                   </div>
                 </div>
-
               </div>
             </div>
             <div class="phone-home-indicator"></div>
@@ -300,7 +360,7 @@ const popupPrimaryText = computed(() => {
 
           <button
             class="submit-button"
-            :disabled="currentState?.selectedOptionIndex === null || currentState?.hasSubmitted || levelStore.isLoading"
+            :disabled="currentState?.selectedOptionIndex === null || currentState?.hasSubmitted || levelStore.isLoading || isSubmitting"
             @click="submitAnswer"
           >
             {{ levelStore.isLoading ? 'Laster...' : 'Sjekk e-post' }}
@@ -309,11 +369,11 @@ const popupPrimaryText = computed(() => {
       </section>
 
       <IntroPopup
-          :visible="showIntroPopup"
-          :title="levelStore.introNote?.title || ''"
-          :text="levelStore.introNote?.text || ''"
-          button-color="#DEC85BFF"
-          @start="showIntroPopup = false"
+        :visible="showIntroPopup"
+        :title="levelStore.introNote?.title || ''"
+        :text="levelStore.introNote?.text || ''"
+        button-color="#DEC85BFF"
+        @start="showIntroPopup = false"
       />
 
       <TaskResultPopup
@@ -382,12 +442,12 @@ const popupPrimaryText = computed(() => {
 }
 
 .pager-dot--active {
-  background: #FFB74D;
+  background: #ffb74d;
   transform: scale(1.2);
 }
 
 .pager-dot--done {
-  background: #66BB6A;
+  background: #66bb6a;
 }
 
 /* Layout */
@@ -431,8 +491,12 @@ const popupPrimaryText = computed(() => {
   box-shadow: inset 0 0 0 3px var(--color-phone-detail-dark);
 }
 
-.phone-speaker.left { left: 20px; }
-.phone-speaker.right { right: 20px; }
+.phone-speaker.left {
+  left: 20px;
+}
+.phone-speaker.right {
+  right: 20px;
+}
 
 .phone-camera {
   position: absolute;
@@ -473,7 +537,9 @@ const popupPrimaryText = computed(() => {
   padding: 8px 18px;
   cursor: pointer;
   border-left: 3px solid transparent;
-  transition: background 0.15s, border-color 0.15s;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
   position: relative;
 }
 
@@ -484,12 +550,12 @@ const popupPrimaryText = computed(() => {
 
 .clickable-field--suspicious {
   background: rgba(239, 83, 80, 0.07) !important;
-  border-left-color: #EF5350 !important;
+  border-left-color: #ef5350 !important;
 }
 
 .clickable-field--ok {
   background: rgba(102, 187, 106, 0.07) !important;
-  border-left-color: #66BB6A !important;
+  border-left-color: #66bb6a !important;
 }
 
 .clickable-field--submitted {
@@ -522,13 +588,13 @@ const popupPrimaryText = computed(() => {
 }
 
 .chip--suspicious {
-  background: #FFEBEE;
-  color: #C62828;
+  background: #ffebee;
+  color: #c62828;
 }
 
 .chip--ok {
-  background: #E8F5E9;
-  color: #2E7D32;
+  background: #e8f5e9;
+  color: #2e7d32;
 }
 
 .link-line {
@@ -611,14 +677,31 @@ const popupPrimaryText = computed(() => {
 }
 
 @media (max-width: 1100px) and (min-width: 821px) {
-  .content-grid { grid-template-columns: 1fr; gap: 20px; }
-  .phone-frame { width: min(620px, 95%); aspect-ratio: 16 / 9; padding: 20px 40px; justify-content: center;}
-  .phone-screen { height: 100%; min-height: 0; }
-  .question-section { max-width: 700px; margin: 0 auto; }
+  .content-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .phone-frame {
+    width: min(620px, 95%);
+    aspect-ratio: 16 / 9;
+    padding: 20px 40px;
+    justify-content: center;
+  }
+  .phone-screen {
+    height: 100%;
+    min-height: 0;
+  }
+  .question-section {
+    max-width: 700px;
+    margin: 0 auto;
+  }
 }
 
 @media (max-width: 820px) {
-  .content-grid { grid-template-columns: 1fr; gap: 16px; }
+  .content-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
   .phone-frame {
     width: min(340px, 100%);
     aspect-ratio: 9 / 18.5;
@@ -627,18 +710,42 @@ const popupPrimaryText = computed(() => {
     flex-direction: column;
     justify-content: center;
   }
-  .phone-screen { width: 100%; height: 100%; min-height: 0; border-radius: 30px; }
-  .phone-speaker, .phone-camera { display: none; }
+  .phone-screen {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    border-radius: 30px;
+  }
+  .phone-speaker,
+  .phone-camera {
+    display: none;
+  }
   .phone-notch {
-    display: block; position: absolute; top: 8px; left: 50%;
-    transform: translateX(-50%); width: 110px; height: 18px;
-    background: #333; border-bottom-left-radius: 14px; border-bottom-right-radius: 14px;
+    display: block;
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 110px;
+    height: 18px;
+    background: #333;
+    border-bottom-left-radius: 14px;
+    border-bottom-right-radius: 14px;
   }
   .phone-home-indicator {
-    display: block; position: absolute; bottom: 8px; left: 50%;
-    transform: translateX(-50%); width: 110px; height: 5px;
-    background: #ccc; border-radius: 10px;
+    display: block;
+    position: absolute;
+    bottom: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 110px;
+    height: 5px;
+    background: #ccc;
+    border-radius: 10px;
   }
-  .question-section { max-width: 520px; margin: 0 auto; }
+  .question-section {
+    max-width: 520px;
+    margin: 0 auto;
+  }
 }
 </style>

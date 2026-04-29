@@ -1,12 +1,12 @@
 <script setup lang="ts">
 defineProps<{
-  visible: boolean;
-  title: string;
-  text: string;
-  buttonColor?: string;
-}>();
+  visible: boolean
+  title: string
+  text: string
+  buttonColor?: string
+}>()
 
-const emit = defineEmits(['start']);
+const emit = defineEmits(['start'])
 </script>
 
 <template>
@@ -16,9 +16,9 @@ const emit = defineEmits(['start']);
       <p class="intro-popup-text">{{ text }}</p>
 
       <button
-          class="intro-popup-button"
-          :style="{ backgroundColor: buttonColor || '#8BEB75' }"
-          @click="emit('start')"
+        class="intro-popup-button"
+        :style="{ backgroundColor: buttonColor || '#8BEB75' }"
+        @click="emit('start')"
       >
         Start oppdrag
       </button>
@@ -46,7 +46,7 @@ const emit = defineEmits(['start']);
   max-width: 550px;
   width: 100%;
   text-align: center;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
 }
 
 .intro-popup-title {

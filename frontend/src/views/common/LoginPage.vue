@@ -16,8 +16,8 @@ const errorMessage = ref('')
 const form = reactive({
   firstName: '',
   lastName: '',
-  username: '',
-  password: '',
+  username: 'okmartin',
+  password: 'Password123',
   role: '',
   schools: '',
 })

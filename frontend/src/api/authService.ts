@@ -33,15 +33,15 @@ export interface RefreshTokenPayload {
 }
 
 export const authApi = {
-  // Register user
-  register: (payload: RegisterPayload) => api.post<RegisterResponse>('/auth/register', payload),
+  register: (payload: RegisterPayload) =>
+    api.post<RegisterResponse>('http://localhost:8080/auth/register', payload),
 
-  // Login user
-  login: (payload: LoginPayload) => api.post<LoginResponse>('/auth/login', payload),
+  login: (payload: LoginPayload) =>
+    api.post<LoginResponse>('http://localhost:8080/auth/login', payload),
 
-  // Refresh access token using refresh token
-  refresh: (payload: RefreshTokenPayload) => api.post<LoginResponse>('/auth/refresh', payload),
+  refresh: (payload: RefreshTokenPayload) =>
+    api.post<LoginResponse>('http://localhost:8080/auth/refresh', payload),
 
-  // Logout user
-  logout: (payload: RefreshTokenPayload) => api.post('/auth/logout', payload),
+  logout: (payload: RefreshTokenPayload) =>
+    api.post('http://localhost:8080/auth/logout', payload),
 }

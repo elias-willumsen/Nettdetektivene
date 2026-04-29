@@ -1,40 +1,56 @@
 import { defineStore } from 'pinia'
+import { gameApi, type GameProgressResponse } from '@/api/gameService'
 
 export const useGameStore = defineStore('game', {
-    state: () => ({
-        sessionId: null as string | null,
-    }),
+  state: () => ({
+    sessionId: null as string | null,
+    progress: null as GameProgressResponse | null,
+  }),
 
-    actions: {
-        setSession(id: string) {
-            this.sessionId = id;
-            sessionStorage.setItem('sessionId', id);
-        },
+  actions: {
+    async loadProgress() {
+      const response = await gameApi.getProgress()
+      this.progress = response.data
+      this.sessionId = response.data.sessionId
+      sessionStorage.setItem('sessionId', response.data.sessionId)
+      return response.data
+    },
 
-        async initializeSession() {
-            const existingSession = sessionStorage.getItem('sessionId');
+    getStopPoint(stopPointIndex: number) {
+      return this.progress?.stopPoints.find(
+        (stop) => stop.stopPointIndex === stopPointIndex,
+      ) ?? null
+    },
 
-            if (existingSession) {
-                this.sessionId = existingSession;
-                console.log("Fant eksisterende sesjon:", this.sessionId);
-                return this.sessionId;
-            }
+    isStopPointCompleted(stopPointIndex: number) {
+      return this.getStopPoint(stopPointIndex)?.completed ?? false
+    },
 
-            try {
-                const response = await fetch('http://localhost:8080/game/sessions');
-                const data = await response.json();
+    getCurrentTaskNumber(stopPointIndex: number, fallback = 1) {
+      const stopPoint = this.getStopPoint(stopPointIndex)
 
-                const newId = data.sessionId || data;
+      if (!stopPoint) return fallback
 
-                this.sessionId = newId;
-                sessionStorage.setItem('sessionId', newId);
+      const nextTask = stopPoint.tasks.find(
+        (task) => task.unlocked && !task.completed,
+      )
 
-                console.log(newId + " is the session id");
-                return newId;
-            } catch (error) {
-                console.error("Kunne ikke starte sesjon", error);
-                return null;
-            }
-        }
-    }
+      return nextTask?.taskNumber ?? fallback
+    },
+
+    async submitTask(stopPointIndex: number, taskNumber: number, correct: boolean) {
+      const response = await gameApi.submitTask({
+        stopPointIndex,
+        taskNumber,
+        correct,
+        feedbackKey: null,
+      })
+
+      this.progress = response.data.progress
+      this.sessionId = response.data.progress.sessionId
+      sessionStorage.setItem('sessionId', response.data.progress.sessionId)
+
+      return response.data
+    },
+  },
 })
