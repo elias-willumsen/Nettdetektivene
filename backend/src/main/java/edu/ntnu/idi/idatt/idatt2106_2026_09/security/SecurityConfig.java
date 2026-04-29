@@ -72,7 +72,8 @@ public class SecurityConfig {
                                 "/auth/login",
                                 "/auth/refresh",
                                 "/auth/logout",
-                                "/api/v1/auth/**"
+                                "/api/v1/auth/**",
+                                "api/locations/**" //Temporary
                         ).permitAll()
                         .requestMatchers(
                                 "/swagger-ui.html",

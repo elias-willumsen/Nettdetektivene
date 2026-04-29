@@ -66,7 +66,7 @@ class GameEngineAttemptTaskTest {
         assertFalse(session.getStopPoints().get(0).getTasks().get(0).isCompleted());
     }
 
-    // -- AC: student is informed to retry -------------------------------------
+    // -- AC: pupil is informed to retry -------------------------------------
 
     @Test
     void incorrectAnswer_shouldReturnRetryMessage() {
@@ -87,7 +87,7 @@ class GameEngineAttemptTaskTest {
         assertTrue(response.canRetry());
     }
 
-    // -- AC: student receives explanation of what went wrong -------------------
+    // -- AC: pupil receives explanation of what went wrong -------------------
 
     @Test
     void incorrectAnswer_withKnownFeedbackKey_shouldReturnSpecificExplanation() {
@@ -150,7 +150,7 @@ class GameEngineAttemptTaskTest {
         assertFalse(response.canRetry());
     }
 
-    // -- AC: unlimited retries – student can retry after failing --------------
+    // -- AC: unlimited retries – pupil can retry after failing --------------
 
     @Test
     void incorrectAnswer_thenCorrectAnswer_shouldSucceedOnRetry() {
@@ -214,10 +214,14 @@ class GameEngineAttemptTaskTest {
     void completingLastStopPoint_shouldReportGameCompleted() {
         completeStopPoint(0);
         completeStopPoint(1);
-        gameEngine.attemptTask(session, new TaskAttemptRequest(2, 1, true, null));
-        gameEngine.attemptTask(session, new TaskAttemptRequest(2, 2, true, null));
-        TaskAttemptResponse response = gameEngine.attemptTask(session, new TaskAttemptRequest(2, 3, true, null));
-
+        completeStopPoint(2);
+    
+        gameEngine.attemptTask(session, new TaskAttemptRequest(3, 1, true, null));
+        gameEngine.attemptTask(session, new TaskAttemptRequest(3, 2, true, null));
+        gameEngine.attemptTask(session, new TaskAttemptRequest(3, 3, true, null));
+        gameEngine.attemptTask(session, new TaskAttemptRequest(3, 4, true, null));
+        TaskAttemptResponse response = gameEngine.attemptTask(session, new TaskAttemptRequest(3, 5, true, null));
+    
         assertTrue(response.gameCompleted());
         assertEquals(GameStatus.COMPLETED, session.getStatus());
     }

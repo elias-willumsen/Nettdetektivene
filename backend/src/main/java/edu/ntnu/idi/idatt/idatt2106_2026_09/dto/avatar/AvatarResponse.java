@@ -10,6 +10,7 @@ import java.util.List;
  * @param hairColor selected hair color
  * @param eyeColor selected eye color
  * @param clothingColor selected clothing color
+ * @param displayName selected display name
  * @param equippedObjectKey currently equipped object key, if any
  * @param objects available object options for the editor
  */
@@ -19,6 +20,7 @@ public record AvatarResponse(
         String hairColor,
         String eyeColor,
         String clothingColor,
+        String displayName,
         String equippedObjectKey,
         List<AvatarObjectOptionResponse> objects
 ) {

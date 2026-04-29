@@ -3,9 +3,15 @@ package edu.ntnu.idi.idatt.idatt2106_2026_09.service.auth;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.auth.RegisterRequest;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.auth.RegisterResponse;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.auth.AuthenticationRequestException;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.model.avatar.AvatarAsset;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.model.avatar.UserAvatar;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.model.avatar.UserAvatarUnlockedAsset;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.model.enums.SystemRole;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.model.management.School;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.model.management.User;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.repository.avatar.AvatarAssetRepository;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.repository.avatar.UserAvatarRepository;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.repository.avatar.UserAvatarUnlockedAssetRepository;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.repository.managment.SchoolRepository;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.repository.managment.UserRepository;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.validation.ValidationConstants;
@@ -30,9 +36,14 @@ public class RegistrationService {
 
     static final String SUCCESS_MESSAGE =
             "Kontoen er registrert. Du kan nå logge inn med Feide mock innloggingsskjema.";
+    private static final String STARTER_OBJECT_KEY = "hatt";
+    private static final String OBJECT_TYPE = "object";
 
     private final UserRepository userRepository;
     private final SchoolRepository schoolRepository;
+    private final UserAvatarRepository userAvatarRepository;
+    private final AvatarAssetRepository avatarAssetRepository;
+    private final UserAvatarUnlockedAssetRepository userAvatarUnlockedAssetRepository;
     private final PasswordEncoder passwordEncoder;
 
     /**
@@ -72,9 +83,32 @@ public class RegistrationService {
         user.setSchool(resolvedSchools.iterator().next());
         user.setSchools(resolvedSchools);
 
-        userRepository.save(user);
+        User savedUser = userRepository.save(user);
+        createDefaultAvatar(savedUser);
 
         return new RegisterResponse(SUCCESS_MESSAGE);
+    }
+
+    private void createDefaultAvatar(User user) {
+        UserAvatar avatar = new UserAvatar();
+        avatar.setUser(user);
+        avatar.setDisplayName(user.getUsername());
+        userAvatarRepository.save(avatar);
+
+        AvatarAsset starterAsset = avatarAssetRepository
+                .findByAssetKeyIgnoreCaseAndAssetType_TypeNameIgnoreCaseAndActiveTrue(
+                        STARTER_OBJECT_KEY,
+                        OBJECT_TYPE
+                )
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.INTERNAL_SERVER_ERROR,
+                        "Starter-objektet for avatar er ikke seedet i databasen"
+                ));
+
+        UserAvatarUnlockedAsset unlockedAsset = new UserAvatarUnlockedAsset();
+        unlockedAsset.setUser(user);
+        unlockedAsset.setAsset(starterAsset);
+        userAvatarUnlockedAssetRepository.save(unlockedAsset);
     }
 
     /**

@@ -13,7 +13,7 @@ import java.util.UUID;
  * @param title       classroom title
  * @param description optional classroom description
  * @param teacherUsernames usernames of teachers in the classroom
- * @param studentUsernames usernames of students in the classroom
+ * @param pupilUsernames usernames of pupils in the classroom
  * @param createdAt   creation timestamp
  * @param updatedAt   last update timestamp
  */
@@ -32,8 +32,8 @@ public record ClassroomResponse(
         @Schema(description = "Usernames of teachers in this classroom.")
         Set<String> teacherUsernames,
 
-        @Schema(description = "Usernames of students in this classroom.")
-        Set<String> studentUsernames,
+        @Schema(description = "Usernames of pupils in this classroom.")
+        Set<String> pupilUsernames,
 
         @Schema(description = "Timestamp when the classroom was created.")
         LocalDateTime createdAt,

@@ -15,6 +15,7 @@ export interface AvatarResponse {
   hairColor: string
   eyeColor: string
   clothingColor: string
+  displayName: string
   equippedObjectKey: string | null
   objects: AvatarObjectOption[]
 }
@@ -25,6 +26,7 @@ export interface UpdateAvatarPayload {
   hairColor: string
   eyeColor: string
   clothingColor: string
+  displayName: string
   equippedObjectKey: string | null
 }
 

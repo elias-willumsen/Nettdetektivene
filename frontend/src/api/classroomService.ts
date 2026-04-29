@@ -1,4 +1,5 @@
 import api from './index'
+import type { SystemRole } from '@/types/systemRole'
 
 export interface CreateClassroomPayload {
   title: string
@@ -14,16 +15,29 @@ export interface Classroom {
   id: string
   title: string
   description?: string
-  createdBy: string
+  createdBy?: string
+  teacherUsernames: string[]
+  pupilUsernames: string[]
   createdAt: string
+  updatedAt: string
 }
 
-export interface AddStudentPayload {
+export interface AddPupilPayload {
   username: string
 }
 
 export interface AddTeacherPayload {
   username: string
+}
+
+export interface ClassroomMember {
+  firstName: string
+  lastName: string
+  username: string
+  active: boolean
+  schoolId: string
+  role: SystemRole
+  createdAt: string
 }
 
 export const classroomApi = {
@@ -40,17 +54,25 @@ export const classroomApi = {
   update: (classroomId: string, payload: UpdateClassroomPayload) =>
     api.put<Classroom>(`/classrooms/${classroomId}`, payload),
 
-  // Add student by username
-  addStudent: (classroomId: string, payload: AddStudentPayload) =>
-    api.post(`/classrooms/${classroomId}/students`, payload),
+  // Add pupil by username
+  addPupil: (classroomId: string, payload: AddPupilPayload) =>
+    api.post(`/classrooms/${classroomId}/pupils`, payload),
 
-  // Remove student
-  removeStudent: (classroomId: string, username: string) =>
-    api.delete(`/classrooms/${classroomId}/students/${username}`),
+  // Remove pupil
+  removePupil: (classroomId: string, username: string) =>
+    api.delete(`/classrooms/${classroomId}/pupils/${username}`),
 
   // Add co-teacher
   addTeacher: (classroomId: string, payload: AddTeacherPayload) =>
     api.post(`/classrooms/${classroomId}/teachers`, payload),
+
+  // List pupils in classroom
+  listPupils: (classroomId: string) =>
+    api.get<ClassroomMember[]>(`/classrooms/${classroomId}/pupils`),
+
+  // List teachers in classroom
+  listTeachers: (classroomId: string) =>
+    api.get<ClassroomMember[]>(`/classrooms/${classroomId}/teachers`),
 
   // Leave classroom
   leave: (classroomId: string) => api.delete(`/classrooms/${classroomId}/leave`),
