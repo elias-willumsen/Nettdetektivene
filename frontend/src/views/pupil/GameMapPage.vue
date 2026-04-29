@@ -13,7 +13,7 @@ const items = ref<GetStopsItem[]>([])
 
 function addItem() {
   items.value.push({
-    image: resolveStopImage('/images/stops/datacenter.png'),
+    image: resolveStopImage('/images/default.png'),
     title: 'avatar',
     locked: true,
   })
