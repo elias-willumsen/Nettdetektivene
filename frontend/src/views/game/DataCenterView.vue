@@ -42,6 +42,7 @@ const isCorrect = ref<boolean | null>(null)
 const selectedOptionIndex = ref<number | null>(null)
 const currentLevelNumber = ref(1)
 const isSubmitting = ref(false)
+const isReplayMode = ref(false)
 
 const selectedMiniOptionIndex = ref<number | null>(null)
 const selectedFinalOptionIndex = ref<number | null>(null)
@@ -157,7 +158,11 @@ const imageContent = computed(() => {
 
 onMounted(async () => {
   await gameStore.loadProgress()
-  currentLevelNumber.value = gameStore.getCurrentTaskNumber(STOP_POINT_INDEX, 1)
+
+  isReplayMode.value = gameStore.isStopPointCompleted(STOP_POINT_INDEX)
+  currentLevelNumber.value = isReplayMode.value
+    ? 1
+    : gameStore.getCurrentTaskNumber(STOP_POINT_INDEX, 1)
 
   await levelStore.fetchIntroNote(LOCATION_ID)
 
@@ -304,6 +309,17 @@ function submitFinalMultiAnswer() {
   showPopup.value = true
 }
 
+async function goToNextLevelOrMap() {
+  if (currentLevelNumber.value < TOTAL_LEVELS) {
+    currentLevelNumber.value++
+    resetPopupState()
+    await loadCurrentLevel()
+    return
+  }
+
+  router.push('/pupil/temp-game-map')
+}
+
 async function handlePrimaryAction() {
   if (!isCorrect.value) {
     if (isMultiFinalBoss.value) {
@@ -320,6 +336,11 @@ async function handlePrimaryAction() {
   isSubmitting.value = true
 
   try {
+    if (isReplayMode.value) {
+      await goToNextLevelOrMap()
+      return
+    }
+
     const taskNumberToSubmit = gameStore.getCurrentTaskNumber(
       STOP_POINT_INDEX,
       currentLevelNumber.value,
@@ -330,7 +351,7 @@ async function handlePrimaryAction() {
     if (currentLevelNumber.value < TOTAL_LEVELS) {
       currentLevelNumber.value = gameStore.getCurrentTaskNumber(
         STOP_POINT_INDEX,
-        currentLevelNumber.value,
+        currentLevelNumber.value + 1,
       )
 
       resetPopupState()

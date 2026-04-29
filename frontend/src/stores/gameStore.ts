@@ -16,10 +16,18 @@ export const useGameStore = defineStore('game', {
       return response.data
     },
 
-    getCurrentTaskNumber(stopPointIndex: number, fallback = 1) {
-      const stopPoint = this.progress?.stopPoints.find(
+    getStopPoint(stopPointIndex: number) {
+      return this.progress?.stopPoints.find(
         (stop) => stop.stopPointIndex === stopPointIndex,
-      )
+      ) ?? null
+    },
+
+    isStopPointCompleted(stopPointIndex: number) {
+      return this.getStopPoint(stopPointIndex)?.completed ?? false
+    },
+
+    getCurrentTaskNumber(stopPointIndex: number, fallback = 1) {
+      const stopPoint = this.getStopPoint(stopPointIndex)
 
       if (!stopPoint) return fallback
 

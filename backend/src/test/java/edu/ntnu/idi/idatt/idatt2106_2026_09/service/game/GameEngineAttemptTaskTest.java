@@ -36,7 +36,7 @@ class GameEngineAttemptTaskTest {
         gameEngine.startGame(session);
     }
 
-    // -- AC: incorrect answer does not unlock next task ------------------------
+    // AC: incorrect answer does not unlock next task
 
     @Test
     void incorrectAnswer_shouldReturnSuccessFalse() {
@@ -65,7 +65,7 @@ class GameEngineAttemptTaskTest {
         assertFalse(session.getStopPoints().get(0).getTasks().get(0).isCompleted());
     }
 
-    // -- AC: pupil is informed to retry -------------------------------------
+    // AC: pupil is informed to retry
 
     @Test
     void incorrectAnswer_shouldReturnRetryMessage() {
@@ -86,7 +86,7 @@ class GameEngineAttemptTaskTest {
         assertTrue(response.canRetry());
     }
 
-    // -- AC: pupil receives explanation of what went wrong -------------------
+    // AC: pupil receives explanation of what went wron
 
     @Test
     void incorrectAnswer_withKnownFeedbackKey_shouldReturnSpecificExplanation() {
@@ -120,7 +120,7 @@ class GameEngineAttemptTaskTest {
         assertFalse(response.explanation().isBlank());
     }
 
-    // -- AC: correct answer returns success and null explanation ---------------
+    // AC: correct answer returns success and null explanation
 
     @Test
     void correctAnswer_shouldReturnSuccessTrue() {
@@ -149,7 +149,7 @@ class GameEngineAttemptTaskTest {
         assertFalse(response.canRetry());
     }
 
-    // -- AC: unlimited retries – pupil can retry after failing --------------
+    // AC: unlimited retries, pupil can retry after failing
 
     @Test
     void incorrectAnswer_thenCorrectAnswer_shouldSucceedOnRetry() {
@@ -174,7 +174,7 @@ class GameEngineAttemptTaskTest {
         }
     }
 
-    // -- AC: correct answer unlocks next task ----------------------------------
+    // AC: correct answer unlocks next task
 
     @Test
     void correctAnswer_shouldUnlockNextTask() {
@@ -197,7 +197,7 @@ class GameEngineAttemptTaskTest {
         assertFalse(response.nextTaskUnlocked());
     }
 
-    // -- AC: completing stop point / game -------------------------------------
+    // AC: completing stop point / game
 
     @Test
     void completingAllTasks_shouldReportStopPointCompleted() {
@@ -225,7 +225,7 @@ class GameEngineAttemptTaskTest {
         assertEquals(GameStatus.COMPLETED, session.getStatus());
     }
 
-    // -- AC: exceptions for invalid state -------------------------------------
+    // AC: exceptions for invalid state
 
     @Test
     void attemptTask_onLockedStopPoint_shouldThrowStopPointLockedException() {
@@ -280,7 +280,7 @@ class GameEngineAttemptTaskTest {
                 () -> gameEngine.attemptTask(session, request));
     }
 
-    // -- Helper ----------------------------------------------------------------
+    // Helper
 
     private void completeStopPoint(int stopPointIndex) {
         gameEngine.attemptTask(session, new TaskAttemptRequest(stopPointIndex, 1, true, null));

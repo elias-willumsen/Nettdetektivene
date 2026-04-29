@@ -22,6 +22,7 @@ const currentLevelNumber = ref(1)
 const currentEmailIndex = ref(0)
 const currentExplanation = ref('')
 const isSubmitting = ref(false)
+const isReplayMode = ref(false)
 
 interface EmailState {
   clickedFields: string[]
@@ -54,7 +55,11 @@ function initEmailStates() {
 
 onMounted(async () => {
   await gameStore.loadProgress()
-  currentLevelNumber.value = gameStore.getCurrentTaskNumber(STOP_POINT_INDEX, 1)
+
+  isReplayMode.value = gameStore.isStopPointCompleted(STOP_POINT_INDEX)
+  currentLevelNumber.value = isReplayMode.value
+    ? 1
+    : gameStore.getCurrentTaskNumber(STOP_POINT_INDEX, 1)
 
   await levelStore.fetchIntroNote(LOCATION_ID)
   if (levelStore.introNote) showIntroPopup.value = true
@@ -113,7 +118,7 @@ function submitAnswer() {
 
   if (!state || state.selectedOptionIndex === null || !email) return
 
-  const selected = email.options[state.selectedOptionIndex]
+  const selected: AnswerOption | undefined = email.options[state.selectedOptionIndex]
 
   if (selected) {
     isCorrect.value = selected.isCorrect
@@ -125,14 +130,22 @@ function submitAnswer() {
 
 async function completeCurrentLevelInBackend() {
   const taskNumberToSubmit = gameStore.getCurrentTaskNumber(
-  STOP_POINT_INDEX,
-  currentLevelNumber.value
+    STOP_POINT_INDEX,
+    currentLevelNumber.value,
   )
 
-  await gameStore.submitTask(
-    STOP_POINT_INDEX, 
-    taskNumberToSubmit, true
-  )
+  await gameStore.submitTask(STOP_POINT_INDEX, taskNumberToSubmit, true)
+}
+
+async function goToNextLevelOrMap() {
+  if (!isLastLevel.value) {
+    currentLevelNumber.value++
+    isCorrect.value = null
+    await loadCurrentLevel()
+    return
+  }
+
+  router.push('/pupil/temp-game-map')
 }
 
 async function handlePrimaryAction() {
@@ -159,12 +172,17 @@ async function handlePrimaryAction() {
   isSubmitting.value = true
 
   try {
+    if (isReplayMode.value) {
+      await goToNextLevelOrMap()
+      return
+    }
+
     await completeCurrentLevelInBackend()
 
     if (!isLastLevel.value) {
       currentLevelNumber.value = gameStore.getCurrentTaskNumber(
         STOP_POINT_INDEX,
-        currentLevelNumber.value,
+        currentLevelNumber.value + 1,
       )
       isCorrect.value = null
       await loadCurrentLevel()

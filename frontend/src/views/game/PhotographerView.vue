@@ -22,6 +22,7 @@ const totalLevels = 3
 const LOCATION_ID = 2
 const STOP_POINT_INDEX = 1
 const isSubmitting = ref(false)
+const isReplayMode = ref(false)
 
 const images = import.meta.glob<string>('@/assets/images/photographer/*.{png,jpg,jpeg,svg}', {
   eager: true,
@@ -37,7 +38,11 @@ const photoContent = computed(() => {
 
 onMounted(async () => {
   await gameStore.loadProgress()
-  currentLevelNumber.value = gameStore.getCurrentTaskNumber(STOP_POINT_INDEX, 1)
+
+  isReplayMode.value = gameStore.isStopPointCompleted(STOP_POINT_INDEX)
+  currentLevelNumber.value = isReplayMode.value
+    ? 1
+    : gameStore.getCurrentTaskNumber(STOP_POINT_INDEX, 1)
 
   await levelStore.fetchIntroNote(LOCATION_ID)
   if (levelStore.introNote) {
@@ -87,6 +92,18 @@ const handleCheckAnswer = () => {
   showPopup.value = true
 }
 
+const goToNextLevelOrMap = async () => {
+  if (currentLevelNumber.value < totalLevels) {
+    currentLevelNumber.value++
+    showPopup.value = false
+    selectedAnswers.value = {}
+    await loadLevel()
+    return
+  }
+
+  router.push('/pupil/temp-game-map')
+}
+
 const handlePrimaryAction = async () => {
   if (!isCorrect.value) {
     showPopup.value = false
@@ -97,6 +114,11 @@ const handlePrimaryAction = async () => {
   isSubmitting.value = true
 
   try {
+    if (isReplayMode.value) {
+      await goToNextLevelOrMap()
+      return
+    }
+
     const taskNumberToSubmit = gameStore.getCurrentTaskNumber(
       STOP_POINT_INDEX,
       currentLevelNumber.value,
@@ -107,7 +129,7 @@ const handlePrimaryAction = async () => {
     if (currentLevelNumber.value < totalLevels) {
       currentLevelNumber.value = gameStore.getCurrentTaskNumber(
         STOP_POINT_INDEX,
-        currentLevelNumber.value,
+        currentLevelNumber.value + 1,
       )
 
       showPopup.value = false
