@@ -1,7 +1,6 @@
 import { defineStore } from 'pinia'
 import { levelApi } from '@/api/levelService'
 
-// --- Felles typer ---
 export interface AnswerOption {
   text: string
   isCorrect: boolean
@@ -12,7 +11,6 @@ export interface SuspiciousItem {
   reason: string
 }
 
-// --- Standard oppgavetyper (Nivå 1-3) ---
 export interface Article {
   articleId: number
   title: string
@@ -40,7 +38,6 @@ export interface ImageAuthCard {
   options: AnswerOption[]
 }
 
-// --- Final Boss typer (Nivå 5) ---
 export interface MiniChallengeOption {
   text: string
   isCorrect: boolean
@@ -100,26 +97,24 @@ export interface FinalBossMultiContent {
   notebookTip: string
 }
 
-// For eldre boss-versjoner hvis nødvendig
 export interface FinalBossContent {
   scenarioTitle: string
   scenarioText: string
   bossProgressText: string
 }
 
-// --- Union type for alt innhold ---
 export type LevelContent =
     | Article[]
     | EmailContent[]
     | ImageAuthCard[]
     | FinalBossContent
     | FinalBossMultiContent
-    | any[] // Tillater generiske lister fra dine standardoppgaver
+    | any[]
 
 export interface IntroNote {
   title: string
   text: string
-  img?: string // La til img siden du brukte det i templaten din tidligere
+  img?: string
 }
 
 export interface LevelData {

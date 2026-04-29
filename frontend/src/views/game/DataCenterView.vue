@@ -18,10 +18,6 @@ onMounted(async () => {
   }
 });
 
-const isFinalBoss = computed(() => {
-  return levelStore.currentLevel?.taskType === 'FINAL_BOSS_MULTI'
-})
-
 async function handleComplete() {
 if (currentLevelNumber.value < 4) {
 
@@ -46,14 +42,14 @@ async function loadLevel() {
   </div>
 
   <div v-else-if="levelStore.currentLevel">
-    <StandardTasks
-        v-if="!isFinalBoss"
+    <FinalBoss
+        v-if="currentLevelNumber === 4"
         :levelData="levelStore.currentLevel"
         :currentLevelNumber="currentLevelNumber"
         @completed="handleComplete"
     />
 
-    <FinalBoss
+    <StandardTasks
         v-else
         :levelData="levelStore.currentLevel"
         :currentLevelNumber="currentLevelNumber"
