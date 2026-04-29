@@ -1,41 +1,33 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
+import AvatarFigure from '@/components/avatar/AvatarFigure.vue'
+import {
+  accessoryCatalog,
+  colorOptionMap,
+  defaultColors,
+  type AccessoryDefinition,
+  type AccessoryId,
+  type AvatarCategory,
+  type ColorCategory,
+} from '@/components/avatar/avatarFigureConfig'
 import {
   avatarApi,
   type AvatarGender,
   type AvatarObjectOption,
   type AvatarResponse,
 } from '@/api/avatarService'
-import avatarIcon from '@/assets/images/avatar_icon.png'
-import hatIcon from '@/assets/images/hatt.svg'
 
-type AvatarCategory = 'Hudfarge' | 'Hår' | 'Øyne' | 'Klær' | 'Objekt'
-type ColorCategory = Exclude<AvatarCategory, 'Objekt'>
-type AccessoryId = string
-type AccessoryOption = AvatarObjectOption & { image?: string }
+type AccessoryOption = AvatarObjectOption & AccessoryDefinition
 
-const categories: AvatarCategory[] = ['Hudfarge', 'Hår', 'Øyne', 'Klær', 'Objekt']
+const categories: AvatarCategory[] = ['Hudfarge', 'Hår', 'Øyne', 'Klær', 'Tilbehør']
 const genders: AvatarGender[] = ['Jente', 'Gutt']
 
-const colorOptionMap: Record<ColorCategory, string[]> = {
-  Hudfarge: ['#f6d347', '#d7aa4e', '#eadb9c', '#d9cdb5', '#3c3421', '#130d01'],
-  Hår: ['#3d2900', '#795d25', '#d09011', '#edcc8a', '#000000'],
-  Øyne: ['#29c4dc', '#1d6a28', '#2a2103', '#000000'],
-  Klær: ['#5d55d2', '#c7692f', '#5a7c48', '#343434', '#c24a66', '#85734a'],
-}
-
-const defaultColors: Record<ColorCategory, string> = {
-  Hudfarge: colorOptionMap.Hudfarge[0]!,
-  Hår: colorOptionMap.Hår[0]!,
-  Øyne: colorOptionMap.Øyne[0]!,
-  Klær: colorOptionMap.Klær[0]!,
-}
-
-const accessoryImageMap: Record<string, string> = {
-  hatt: hatIcon,
-}
-
 const defaultDisplayName = localStorage.getItem('username') || 'Detektiv X'
+const defaultAccessoryOptions: AccessoryOption[] = accessoryCatalog.map((option) => ({
+  ...option,
+  unlocked: option.availableForTesting,
+  equipped: false,
+}))
 
 const selectedCategory = ref<AvatarCategory>('Hudfarge')
 const selectedGender = ref<AvatarGender>('Jente')
@@ -43,23 +35,23 @@ const selectedColors = ref<Record<ColorCategory, string>>({ ...defaultColors })
 const equippedAccessory = ref<AccessoryId | null>(null)
 const displayName = ref(defaultDisplayName)
 const isEditingName = ref(false)
-const accessoryOptions = ref<AccessoryOption[]>([
-  { key: 'hatt', name: 'Hatt', unlocked: true, equipped: false, image: hatIcon },
-])
+const accessoryOptions = ref<AccessoryOption[]>(defaultAccessoryOptions)
 const isLoading = ref(false)
 const isSaving = ref(false)
 const errorMessage = ref('')
 const successMessage = ref('')
 
 const currentColorOptions = computed(() =>
-  selectedCategory.value === 'Objekt' ? [] : colorOptionMap[selectedCategory.value],
+  selectedCategory.value === 'Tilbehør' ? [] : colorOptionMap[selectedCategory.value],
 )
 
 const currentSelectedColor = computed(() =>
-  selectedCategory.value === 'Objekt' ? null : selectedColors.value[selectedCategory.value],
+  selectedCategory.value === 'Tilbehør' ? null : selectedColors.value[selectedCategory.value],
 )
 
 function applyAvatarState(avatar: AvatarResponse) {
+  const backendOptionsByKey = new Map(avatar.objects.map((option) => [option.key, option]))
+
   selectedGender.value = avatar.gender === 'Gutt' ? 'Gutt' : 'Jente'
   selectedColors.value = {
     Hudfarge: avatar.skinColor || defaultColors.Hudfarge,
@@ -69,10 +61,15 @@ function applyAvatarState(avatar: AvatarResponse) {
   }
   displayName.value = avatar.displayName || defaultDisplayName
   equippedAccessory.value = avatar.equippedObjectKey
-  accessoryOptions.value = avatar.objects.map((option) => ({
-    ...option,
-    image: accessoryImageMap[option.key],
-  }))
+  accessoryOptions.value = accessoryCatalog.map((definition) => {
+    const backendOption = backendOptionsByKey.get(definition.key)
+    return {
+      ...definition,
+      name: backendOption?.name || definition.name,
+      unlocked: backendOption?.unlocked ?? definition.availableForTesting,
+      equipped: backendOption?.equipped ?? false,
+    }
+  })
 }
 
 async function loadAvatar() {
@@ -94,7 +91,7 @@ function selectCategory(category: AvatarCategory) {
 }
 
 function selectColor(option: string) {
-  if (selectedCategory.value === 'Objekt') {
+  if (selectedCategory.value === 'Tilbehør') {
     return
   }
 
@@ -135,13 +132,13 @@ async function saveAvatar() {
   }
 }
 
-onMounted(() => {
-  void loadAvatar()
-})
-
 function startEditingName() {
   isEditingName.value = true
 }
+
+onMounted(() => {
+  void loadAvatar()
+})
 </script>
 
 <template>
@@ -191,7 +188,7 @@ function startEditingName() {
           </div>
 
           <div class="avatar-options-body">
-            <div v-if="selectedCategory === 'Objekt'" class="object-grid">
+            <div v-if="selectedCategory === 'Tilbehør'" class="object-grid">
               <button
                 v-for="option in accessoryOptions"
                 :key="option.key"
@@ -204,13 +201,9 @@ function startEditingName() {
                 :disabled="!option.unlocked || isLoading"
                 @click="equipAccessory(option.key)"
               >
-                <img
-                  v-if="option.image"
-                  :src="option.image"
-                  :alt="option.name"
-                  class="object-option-image"
-                />
+                <img :src="option.image" :alt="option.name" class="object-option-image" />
                 <span class="object-option-label">{{ option.name }}</span>
+                <span v-if="!option.unlocked" class="object-option-state">Låst</span>
               </button>
             </div>
 
@@ -236,14 +229,11 @@ function startEditingName() {
 
             <div class="surface-frame avatar-preview-frame">
               <div class="avatar-stage">
-                <img :src="avatarIcon" alt="Avatar" class="avatar-layer avatar-base-layer" />
-                <div class="avatar-layer avatar-face-layer" :data-gender="selectedGender"></div>
-                <div class="avatar-layer avatar-accessory-layer">
-                  <img
-                    v-if="equippedAccessory === 'hatt'"
-                    :src="hatIcon"
-                    alt="Hatt"
-                    class="avatar-accessory-image avatar-accessory-image-hatt"
+                <div class="avatar-figure-shell">
+                  <AvatarFigure
+                    :gender="selectedGender"
+                    :colors="selectedColors"
+                    :equipped-accessory-key="equippedAccessory"
                   />
                 </div>
               </div>
@@ -361,13 +351,19 @@ function startEditingName() {
 }
 
 .object-option-image {
-  width: min(100%, 82px);
-  height: auto;
+  width: min(100%, 92px);
+  height: 90px;
+  object-fit: contain;
 }
 
 .object-option-label {
   font-size: 0.95rem;
   color: var(--color-ink-strong);
+}
+
+.object-option-state {
+  font-size: 0.82rem;
+  color: var(--color-ink-soft);
 }
 
 .avatar-preview-column {
@@ -406,7 +402,6 @@ function startEditingName() {
 }
 
 .avatar-stage {
-  position: relative;
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -414,41 +409,8 @@ function startEditingName() {
   height: 100%;
 }
 
-.avatar-layer {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  pointer-events: none;
-}
-
-.avatar-base-layer {
-  position: relative;
-  inset: auto;
+.avatar-figure-shell {
   width: min(100%, 250px);
-  height: auto;
-  z-index: 1;
-}
-
-.avatar-face-layer {
-  z-index: 2;
-}
-
-.avatar-accessory-layer {
-  z-index: 3;
-}
-
-.avatar-accessory-image {
-  position: absolute;
-  height: auto;
-}
-
-.avatar-accessory-image-hatt {
-  top: 10%;
-  left: 50%;
-  width: min(48%, 138px);
-  transform: translateX(-50%);
 }
 
 .avatar-preview-name {
@@ -519,34 +481,14 @@ function startEditingName() {
     margin-bottom: 1rem;
   }
 
-  .avatar-options-header {
-    padding: 0.85rem 0.85rem 0;
-  }
-
-  .avatar-tabs {
-    padding: 0.6rem 0.6rem 0;
-  }
-
   .avatar-options-body {
+    min-height: 310px;
     padding: 1rem;
-    min-height: auto;
   }
 
-  .avatar-preview-card {
-    padding-inline: 0.85rem;
-  }
-
-  .avatar-tape {
-    width: 82px;
-    height: 15px;
-  }
-
-  .avatar-tape-left {
-    left: -1rem;
-  }
-
-  .avatar-tape-right {
-    right: -1rem;
+  .object-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.95rem;
   }
 }
 </style>
