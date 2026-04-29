@@ -9,11 +9,14 @@ import {
   type FinalBossMultiContent,
   type AnswerOption,
 } from '@/stores/levelStore.ts'
+import { useGameStore } from '@/stores/gameStore'
 
 const router = useRouter()
 const levelStore = useLevelStore()
+const gameStore = useGameStore()
 
 const LOCATION_ID = 3
+const STOP_POINT_INDEX = 3
 const TOTAL_LEVELS = 5
 
 const dataCenterImages = import.meta.glob<string>(
@@ -38,6 +41,8 @@ const showIntroPopup = ref(false)
 const isCorrect = ref<boolean | null>(null)
 const selectedOptionIndex = ref<number | null>(null)
 const currentLevelNumber = ref(1)
+const isSubmitting = ref(false)
+const isReplayMode = ref(false)
 
 const selectedMiniOptionIndex = ref<number | null>(null)
 const selectedFinalOptionIndex = ref<number | null>(null)
@@ -152,6 +157,13 @@ const imageContent = computed(() => {
 })
 
 onMounted(async () => {
+  await gameStore.loadProgress()
+
+  isReplayMode.value = gameStore.isStopPointCompleted(STOP_POINT_INDEX)
+  currentLevelNumber.value = isReplayMode.value
+    ? 1
+    : gameStore.getCurrentTaskNumber(STOP_POINT_INDEX, 1)
+
   await levelStore.fetchIntroNote(LOCATION_ID)
 
   if (levelStore.introNote) {
@@ -297,16 +309,19 @@ function submitFinalMultiAnswer() {
   showPopup.value = true
 }
 
+async function goToNextLevelOrMap() {
+  if (currentLevelNumber.value < TOTAL_LEVELS) {
+    currentLevelNumber.value++
+    resetPopupState()
+    await loadCurrentLevel()
+    return
+  }
+
+  router.push('/pupil/temp-game-map')
+}
+
 async function handlePrimaryAction() {
-  if (isCorrect.value) {
-    if (currentLevelNumber.value < TOTAL_LEVELS) {
-      currentLevelNumber.value++
-      resetPopupState()
-      await loadCurrentLevel()
-    } else {
-      router.push('/pupil/temp-game-map')
-    }
-  } else {
+  if (!isCorrect.value) {
     if (isMultiFinalBoss.value) {
       showPopup.value = false
       isCorrect.value = null
@@ -314,6 +329,38 @@ async function handlePrimaryAction() {
     } else {
       resetPopupState()
     }
+    return
+  }
+
+  if (isSubmitting.value) return
+  isSubmitting.value = true
+
+  try {
+    if (isReplayMode.value) {
+      await goToNextLevelOrMap()
+      return
+    }
+
+    const taskNumberToSubmit = gameStore.getCurrentTaskNumber(
+      STOP_POINT_INDEX,
+      currentLevelNumber.value,
+    )
+
+    await gameStore.submitTask(STOP_POINT_INDEX, taskNumberToSubmit, true)
+
+    if (currentLevelNumber.value < TOTAL_LEVELS) {
+      currentLevelNumber.value = gameStore.getCurrentTaskNumber(
+        STOP_POINT_INDEX,
+        currentLevelNumber.value + 1,
+      )
+
+      resetPopupState()
+      await loadCurrentLevel()
+    } else {
+      router.push('/pupil/temp-game-map')
+    }
+  } finally {
+    isSubmitting.value = false
   }
 }
 
@@ -592,7 +639,7 @@ const popupPrimaryButtonText = computed(() => {
 
         <button
           class="submit-button"
-          :disabled="selectedOptionIndex === null || showPopup || levelStore.isLoading"
+          :disabled="selectedOptionIndex === null || showPopup || levelStore.isLoading || isSubmitting"
           @click="submitAnswer"
         >
           {{ levelStore.isLoading ? 'Laster...' : 'Sjekk svar' }}

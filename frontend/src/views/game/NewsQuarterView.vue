@@ -2,11 +2,13 @@
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useLevelStore } from '@/stores/levelStore.ts'
+import { useGameStore } from '@/stores/gameStore'
 import GameHeader from '@/components/game/GameHeader.vue'
 import TaskResultPopup from '@/components/game/TaskResultPopup.vue'
 import IntroPopup from '@/views/game/IntroNote.vue'
 
 const levelStore = useLevelStore()
+const gameStore = useGameStore()
 const router = useRouter()
 
 const showPopup = ref(false)
@@ -16,9 +18,20 @@ const selectedArticleIndex = ref<number | null>(null)
 
 const currentLevelNumber = ref(1)
 const totalLevels = 3
+
 const locationId = 0
+const STOP_POINT_INDEX = 0
+const isSubmitting = ref(false)
+const isReplayMode = ref(false)
 
 onMounted(async () => {
+  await gameStore.loadProgress()
+
+  isReplayMode.value = gameStore.isStopPointCompleted(STOP_POINT_INDEX)
+  currentLevelNumber.value = isReplayMode.value
+    ? 1
+    : gameStore.getCurrentTaskNumber(STOP_POINT_INDEX, 1)
+
   await levelStore.fetchIntroNote(locationId)
   if (levelStore.introNote) {
     showIntroPopup.value = true
@@ -45,18 +58,54 @@ const handleCheckAnswer = () => {
   }
 }
 
+const goToNextLevelOrMap = async () => {
+  if (currentLevelNumber.value < totalLevels) {
+    currentLevelNumber.value++
+    showPopup.value = false
+    selectedArticleIndex.value = null
+    await levelStore.fetchLevel(locationId, currentLevelNumber.value)
+    return
+  }
+
+  router.push('/pupil/temp-game-map')
+}
+
 const handlePrimaryAction = async () => {
-  if (isCorrect.value) {
+  if (!isCorrect.value) {
+    showPopup.value = false
+    return
+  }
+
+  if (isSubmitting.value) return
+  isSubmitting.value = true
+
+  try {
+    if (isReplayMode.value) {
+      await goToNextLevelOrMap()
+      return
+    }
+
+    const taskNumberToSubmit = gameStore.getCurrentTaskNumber(
+      STOP_POINT_INDEX,
+      currentLevelNumber.value,
+    )
+
+    await gameStore.submitTask(STOP_POINT_INDEX, taskNumberToSubmit, true)
+
     if (currentLevelNumber.value < totalLevels) {
-      currentLevelNumber.value++
+      currentLevelNumber.value = gameStore.getCurrentTaskNumber(
+        STOP_POINT_INDEX,
+        currentLevelNumber.value + 1,
+      )
+
       showPopup.value = false
       selectedArticleIndex.value = null
       await levelStore.fetchLevel(locationId, currentLevelNumber.value)
     } else {
       router.push('/pupil/temp-game-map')
     }
-  } else {
-    showPopup.value = false
+  } finally {
+    isSubmitting.value = false
   }
 }
 
@@ -108,9 +157,9 @@ const goToMap = () => router.push('/pupil/temp-game-map')
 
       <div class="button-box">
         <button
-          class="check-button"
-          :disabled="selectedArticleIndex === null"
-          @click="handleCheckAnswer"
+            class="check-button"
+            :disabled="selectedArticleIndex === null || showPopup || levelStore.isLoading || isSubmitting"
+            @click="handleCheckAnswer"
         >
           Sjekk svar
         </button>

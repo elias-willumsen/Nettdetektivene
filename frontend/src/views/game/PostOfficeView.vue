@@ -3,32 +3,35 @@ import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import TaskResultPopup from '@/components/game/TaskResultPopup.vue'
 import GameHeader from '@/components/game/GameHeader.vue'
+import { useGameStore } from '@/stores/gameStore'
 import { useLevelStore, type EmailContent, type AnswerOption } from '@/stores/levelStore.ts'
 import IntroPopup from '@/views/game/IntroNote.vue'
 
 const router = useRouter()
 const levelStore = useLevelStore()
+const gameStore = useGameStore()
 
 const LOCATION_ID = 1
+const STOP_POINT_INDEX = 2
 const TOTAL_LEVELS = 3
 
-// UI state
 const showPopup = ref(false)
 const showIntroPopup = ref(false)
 const isCorrect = ref<boolean | null>(null)
 const currentLevelNumber = ref(1)
 const currentEmailIndex = ref(0)
 const currentExplanation = ref('')
+const isSubmitting = ref(false)
+const isReplayMode = ref(false)
 
-// Per-email state
 interface EmailState {
   clickedFields: string[]
   selectedOptionIndex: number | null
   hasSubmitted: boolean
 }
+
 const emailStates = ref<EmailState[]>([])
 
-// Computed
 const emails = computed<EmailContent[]>(() => {
   if (levelStore.currentLevel?.taskType === 'EMAIL_DETECTOR') {
     return levelStore.currentLevel.content as EmailContent[]
@@ -51,8 +54,16 @@ function initEmailStates() {
 }
 
 onMounted(async () => {
+  await gameStore.loadProgress()
+
+  isReplayMode.value = gameStore.isStopPointCompleted(STOP_POINT_INDEX)
+  currentLevelNumber.value = isReplayMode.value
+    ? 1
+    : gameStore.getCurrentTaskNumber(STOP_POINT_INDEX, 1)
+
   await levelStore.fetchIntroNote(LOCATION_ID)
   if (levelStore.introNote) showIntroPopup.value = true
+
   await loadCurrentLevel()
 })
 
@@ -61,11 +72,10 @@ async function loadCurrentLevel() {
   initEmailStates()
 }
 
-// --- Clickable field logic ---
-
 function clickField(field: string) {
   const state = currentState.value
   if (!state || state.hasSubmitted) return
+
   if (!state.clickedFields.includes(field)) {
     state.clickedFields.push(field)
   }
@@ -86,6 +96,7 @@ function getFieldReason(field: string): string {
 function getFieldClass(field: string) {
   const clicked = isFieldClicked(field)
   const submitted = currentState.value?.hasSubmitted ?? false
+
   return {
     'clickable-field--clicked': clicked,
     'clickable-field--suspicious': clicked && isSuspiciousField(field),
@@ -94,20 +105,21 @@ function getFieldClass(field: string) {
   }
 }
 
-// --- Option selection and submit ---
-
 function selectOption(index: number) {
   const state = currentState.value
   if (!state || state.hasSubmitted) return
+
   state.selectedOptionIndex = index
 }
 
 function submitAnswer() {
   const state = currentState.value
   const email = currentEmail.value
+
   if (!state || state.selectedOptionIndex === null || !email) return
 
-  const selected = email.options[state.selectedOptionIndex]
+  const selected: AnswerOption | undefined = email.options[state.selectedOptionIndex]
+
   if (selected) {
     isCorrect.value = selected.isCorrect
     state.hasSubmitted = true
@@ -116,48 +128,94 @@ function submitAnswer() {
   }
 }
 
-// --- Navigation ---
+async function completeCurrentLevelInBackend() {
+  const taskNumberToSubmit = gameStore.getCurrentTaskNumber(
+    STOP_POINT_INDEX,
+    currentLevelNumber.value,
+  )
+
+  await gameStore.submitTask(STOP_POINT_INDEX, taskNumberToSubmit, true)
+}
+
+async function goToNextLevelOrMap() {
+  if (!isLastLevel.value) {
+    currentLevelNumber.value++
+    isCorrect.value = null
+    await loadCurrentLevel()
+    return
+  }
+
+  router.push('/pupil/temp-game-map')
+}
 
 async function handlePrimaryAction() {
   showPopup.value = false
 
-  if (isCorrect.value) {
-    if (!isLastEmail.value) {
-      currentEmailIndex.value++
-      isCorrect.value = null
-    } else if (!isLastLevel.value) {
-      currentLevelNumber.value++
-      isCorrect.value = null
-      await loadCurrentLevel()
-    } else {
-      router.push('/pupil/temp-game-map')
-    }
-  } else {
-    // Reset current email state so they can try again
+  if (!isCorrect.value) {
     emailStates.value[currentEmailIndex.value] = {
       clickedFields: [],
       selectedOptionIndex: null,
       hasSubmitted: false,
     }
+
     isCorrect.value = null
+    return
+  }
+
+  if (!isLastEmail.value) {
+    currentEmailIndex.value++
+    isCorrect.value = null
+    return
+  }
+
+  if (isSubmitting.value) return
+  isSubmitting.value = true
+
+  try {
+    if (isReplayMode.value) {
+      await goToNextLevelOrMap()
+      return
+    }
+
+    await completeCurrentLevelInBackend()
+
+    if (!isLastLevel.value) {
+      currentLevelNumber.value = gameStore.getCurrentTaskNumber(
+        STOP_POINT_INDEX,
+        currentLevelNumber.value + 1,
+      )
+      isCorrect.value = null
+      await loadCurrentLevel()
+      return
+    }
+
+    router.push('/pupil/temp-game-map')
+  } finally {
+    isSubmitting.value = false
   }
 }
 
 const closeIntroPopup = () => {
   showIntroPopup.value = false
 }
-const goToMap = () => router.push('/pupil/temp-game-map')
 
-// --- Popup text ---
+const goToMap = () => {
+  router.push('/pupil/temp-game-map')
+}
 
 const popupSubtitle = computed(() => {
   if (isCorrect.value) {
-    if (isLastEmail.value && isLastLevel.value)
+    if (isLastEmail.value && isLastLevel.value) {
       return 'Du har sjekket all posten og avslørt svindlerne!'
-    if (isLastEmail.value)
+    }
+
+    if (isLastEmail.value) {
       return `Du fullførte nivå ${currentLevelNumber.value} av ${TOTAL_LEVELS}!`
-    return `Bra jobba! Gå videre til neste e-post.`
+    }
+
+    return 'Bra jobba! Gå videre til neste e-post.'
   }
+
   return 'Prøv igjen, se nøye på detaljene i e-posten.'
 })
 
@@ -302,11 +360,7 @@ const popupPrimaryText = computed(() => {
 
           <button
             class="submit-button"
-            :disabled="
-              currentState?.selectedOptionIndex === null ||
-              currentState?.hasSubmitted ||
-              levelStore.isLoading
-            "
+            :disabled="currentState?.selectedOptionIndex === null || currentState?.hasSubmitted || levelStore.isLoading || isSubmitting"
             @click="submitAnswer"
           >
             {{ levelStore.isLoading ? 'Laster...' : 'Sjekk e-post' }}
