@@ -15,6 +15,13 @@ import GameMapPage from '@/views/pupil/GameMapPage.vue'
 import MakeAvatarPage from '@/views/pupil/MakeAvatarPage.vue'
 import ClassroomDashboardPage from '@/views/teacher/ClassroomDashboardPage.vue'
 import ManageClassroomPage from '@/views/teacher/ManageClassroomPage.vue'
+
+import PostOfficeView from '@/views/game/PostOfficeView.vue'
+import NewsQuarterView from '@/views/game/NewsQuarterView.vue'
+import PhotographerView from '@/views/game/PhotographerView.vue'
+import GameMapView from '@/views/game/GameMapView.vue'
+import DataCenterView from '@/views/game/DataCenterView.vue'
+
 import { useAuthStore } from '@/stores/auth'
 import { SystemRole } from '@/types/systemRole'
 
@@ -45,6 +52,11 @@ const routes = [
       { path: 'leaderboard', name: 'leaderboard', component: LeaderboardPage },
       { path: 'game-map', name: 'gameMap', component: GameMapPage },
       { path: 'avatar', name: 'avatar', component: MakeAvatarPage },
+      { path: 'temp-game-map', name: 'temp-game-map', component: GameMapView },
+      { path: '/gamePostOffice', name: 'gamePostOffice', component: PostOfficeView,},
+      { path: '/gameNewsQuarter', name: 'newsQuarter', component: NewsQuarterView,},
+      { path: '/gamePhotographer', name: 'gamePhotographer', component: PhotographerView},
+      { path: '/gameDataCenter', name: 'gameDataCenter', component: DataCenterView },
     ],
   },
   {
