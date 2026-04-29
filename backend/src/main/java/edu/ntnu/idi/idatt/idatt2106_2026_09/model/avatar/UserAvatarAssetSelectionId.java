@@ -23,10 +23,12 @@ import org.hibernate.type.SqlTypes;
 @EqualsAndHashCode
 public class UserAvatarAssetSelectionId implements Serializable {
 
+    /** The unique identifier of the avatar. */
     @JdbcTypeCode(SqlTypes.BINARY)
     @Column(name = "avatar_id", nullable = false, columnDefinition = "BINARY(16)")
     private UUID avatarId;
 
+    /** The unique identifier of the asset type. */
     @JdbcTypeCode(SqlTypes.BINARY)
     @Column(name = "asset_type_id", nullable = false, columnDefinition = "BINARY(16)")
     private UUID assetTypeId;
