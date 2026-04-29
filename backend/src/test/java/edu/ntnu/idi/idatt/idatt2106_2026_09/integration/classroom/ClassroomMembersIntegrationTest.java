@@ -33,8 +33,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         "security.jwt.secret=integration-test-jwt-secret-with-32-characters"
 })
 @ActiveProfiles("test")
-@Sql(scripts = "/db.migration/auth-test-data.sql", executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
-@Sql(scripts = "/db.migration/cleanup.sql", executionPhase = Sql.ExecutionPhase.AFTER_TEST_METHOD)
+@Sql(scripts = "/db.migration/h2-classroom-defaults.sql",
+        executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
 class ClassroomMembersIntegrationTest extends IntegrationTestSupport {
 
     @Test
