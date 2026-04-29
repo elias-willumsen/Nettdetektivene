@@ -1,14 +1,14 @@
 <script setup lang="ts">
 defineProps<{
-  title: string;
-  level: number;
-  totalLevels: number;
-  desc: string;
-  color: string;
-  variant?: 'default' | 'post-office';
-  textColor?: string;
-  stepColor?: string;
-}>();
+  title: string
+  level: number
+  totalLevels: number
+  desc: string
+  color: string
+  variant?: 'default' | 'post-office'
+  textColor?: string
+  stepColor?: string
+}>()
 </script>
 
 <template>
@@ -21,22 +21,20 @@ defineProps<{
         </span>
         <div class="progress-bar">
           <div
-              class="progress-fill"
-              :style="{ width: (level / totalLevels) * 100 + '%',
-               background: color }"
+            class="progress-fill"
+            :style="{ width: (level / totalLevels) * 100 + '%', background: color }"
           ></div>
         </div>
       </div>
     </div>
   </header>
-    <div class="mission-alert" :class="variant">
-      <div class="alert-icon">🚨</div>
-      <p :style="{ color: $props.textColor ?? '#1f1f1f' }">
-        <strong :style="{ color: $props.textColor ?? '#1f1f1f' }">Ditt oppdrag:</strong>
-        {{ desc }}
-      </p>
-    </div>
-
+  <div class="mission-alert" :class="variant">
+    <div class="alert-icon">🚨</div>
+    <p :style="{ color: $props.textColor ?? '#1f1f1f' }">
+      <strong :style="{ color: $props.textColor ?? '#1f1f1f' }">Ditt oppdrag:</strong>
+      {{ desc }}
+    </p>
+  </div>
 </template>
 
 <style scoped>

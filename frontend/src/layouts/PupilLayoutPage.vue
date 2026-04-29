@@ -18,7 +18,6 @@
 
     <footer class="bottom-bar">
       <div class="left-controls">
-
         <!-- Avatar / profil -->
         <button
           class="icon-btn"
@@ -48,11 +47,7 @@
         </button>
 
         <!-- Music: icon + inline volume slider in one hover group -->
-        <div
-          class="music-control"
-          @mouseenter="showVolume = true"
-          @mouseleave="showVolume = false"
-        >
+        <div class="music-control" @mouseenter="showVolume = true" @mouseleave="showVolume = false">
           <!-- Music toggle button -->
           <button
             class="icon-btn music-btn"
@@ -87,7 +82,6 @@
             <span class="vol-emoji" aria-hidden="true">🔊</span>
           </div>
         </div>
-
       </div>
 
       <div class="right-controls">
@@ -126,21 +120,27 @@ const showVolume = ref(false)
 
 const layoutVariant = computed(() => {
   switch (route.name) {
-    case 'gamePhotographer': return 'photographer'
-    case 'gamePostOffice':   return 'post-office'
-    case 'newsQuarter':      return 'news-quarter'
-    default:                 return 'default'
+    case 'gamePhotographer':
+      return 'photographer'
+    case 'gamePostOffice':
+      return 'post-office'
+    case 'newsQuarter':
+      return 'news-quarter'
+    default:
+      return 'default'
   }
 })
 
 const props = defineProps<{ bgImage?: string }>()
-const layoutStyle = computed(() => props.bgImage ? { '--page-bg': `url(${props.bgImage})` } : {})
+const layoutStyle = computed(() => (props.bgImage ? { '--page-bg': `url(${props.bgImage})` } : {}))
 
 onMounted(() => {
   audio.init(backgroundMusic)
   // Browsers block autoplay until the user interacts, start on first click/keypress
-  const start = () => { audio.play() }
-  window.addEventListener('click',   start, { once: true })
+  const start = () => {
+    audio.play()
+  }
+  window.addEventListener('click', start, { once: true })
   window.addEventListener('keydown', start, { once: true })
 })
 
@@ -160,7 +160,8 @@ function onVolumeInput(e: Event) {
 
 .header {
   position: absolute;
-  top: 0; left: 0;
+  top: 0;
+  left: 0;
   z-index: 20;
   padding: 1rem 0 0 1rem;
   pointer-events: none;
@@ -207,7 +208,9 @@ function onVolumeInput(e: Event) {
 /* Bottom bar */
 .bottom-bar {
   position: absolute;
-  left: 0; right: 0; bottom: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
   z-index: 10;
   box-sizing: border-box;
   height: 130px;
@@ -217,7 +220,7 @@ function onVolumeInput(e: Event) {
   padding: 0 20px 30px;
   background-color: var(--color-footer-overlay);
   -webkit-mask-image: radial-gradient(60% 60px at 50% 0%, transparent 95%, black 100%);
-  mask-image:         radial-gradient(60% 50px at 50% 0%, transparent 95%, black 100%);
+  mask-image: radial-gradient(60% 50px at 50% 0%, transparent 95%, black 100%);
 }
 
 .left-controls,
@@ -260,7 +263,7 @@ function onVolumeInput(e: Event) {
 
 .music-btn {
   flex-shrink: 0;
-  z-index: 1;          /* stay on top of tray during transition */
+  z-index: 1; /* stay on top of tray during transition */
 }
 
 .volume-tray {
@@ -272,13 +275,16 @@ function onVolumeInput(e: Event) {
   max-width: 0;
   overflow: hidden;
   opacity: 0;
-  transition: max-width 0.22s ease, opacity 0.18s ease, padding 0.22s ease;
+  transition:
+    max-width 0.22s ease,
+    opacity 0.18s ease,
+    padding 0.22s ease;
   padding: 0;
   white-space: nowrap;
 }
 
 .volume-tray.open {
-  max-width: 160px;   /* enough for 🔇 + slider + 🔊 */
+  max-width: 160px; /* enough for 🔇 + slider + 🔊 */
   opacity: 1;
   padding: 0 6px;
 }
@@ -305,7 +311,7 @@ function onVolumeInput(e: Event) {
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: #FFB74D;
+  background: #ffb74d;
   cursor: pointer;
   box-shadow: 0 0 0 2px rgba(255, 183, 77, 0.4);
 }
@@ -313,36 +319,66 @@ function onVolumeInput(e: Event) {
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: #FFB74D;
+  background: #ffb74d;
   cursor: pointer;
   border: none;
 }
 
 /* Individual icon sizes */
-.avatar-img   { width: 90px;  border-radius: 50%; }
-.speaker-icon { height: 50px; }
-.music-icon   { height: 30px; }
-.notebook-img { width: 60px;  }
-.help-img     { width: 30px;  }
+.avatar-img {
+  width: 90px;
+  border-radius: 50%;
+}
+.speaker-icon {
+  height: 50px;
+}
+.music-icon {
+  height: 30px;
+}
+.notebook-img {
+  width: 60px;
+}
+.help-img {
+  width: 30px;
+}
 
 /* Responsive */
 @media (max-width: 700px) {
-  .header { padding: 0.75rem 0 0 0.75rem; }
+  .header {
+    padding: 0.75rem 0 0 0.75rem;
+  }
 
   .bottom-bar {
     height: 108px;
     padding: 0 14px 20px;
   }
   .left-controls,
-  .right-controls { gap: 12px; padding-right: 0; }
+  .right-controls {
+    gap: 12px;
+    padding-right: 0;
+  }
 
-  .avatar-img   { width: 68px; }
-  .speaker-icon { height: 40px; }
-  .music-icon   { height: 26px; }
-  .notebook-img { width: 42px; }
-  .help-img     { width: 26px; }
+  .avatar-img {
+    width: 68px;
+  }
+  .speaker-icon {
+    height: 40px;
+  }
+  .music-icon {
+    height: 26px;
+  }
+  .notebook-img {
+    width: 42px;
+  }
+  .help-img {
+    width: 26px;
+  }
 
-  .volume-tray.open { max-width: 130px; }
-  .volume-slider    { width: 70px; }
+  .volume-tray.open {
+    max-width: 130px;
+  }
+  .volume-slider {
+    width: 70px;
+  }
 }
 </style>
