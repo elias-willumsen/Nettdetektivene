@@ -3,8 +3,8 @@ import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import TaskResultPopup from '@/components/game/TaskResultPopup.vue'
 import GameHeader from '@/components/game/GameHeader.vue'
-import { useLevelStore, type EmailContent } from '@/stores/levelStore.ts'
 import { useGameStore } from '@/stores/gameStore'
+import { useLevelStore, type EmailContent, type AnswerOption } from '@/stores/levelStore.ts'
 import IntroPopup from '@/views/game/IntroNote.vue'
 
 const router = useRouter()
@@ -251,7 +251,6 @@ const popupPrimaryText = computed(() => {
 
             <div class="phone-screen">
               <div class="email-card">
-
                 <!-- Meta section: sender + subject (each clickable) -->
                 <div class="email-meta">
                   <div
@@ -314,7 +313,6 @@ const popupPrimaryText = computed(() => {
                     </div>
                   </div>
                 </div>
-
               </div>
             </div>
             <div class="phone-home-indicator"></div>
@@ -353,11 +351,11 @@ const popupPrimaryText = computed(() => {
       </section>
 
       <IntroPopup
-          :visible="showIntroPopup"
-          :title="levelStore.introNote?.title || ''"
-          :text="levelStore.introNote?.text || ''"
-          button-color="#DEC85BFF"
-          @start="showIntroPopup = false"
+        :visible="showIntroPopup"
+        :title="levelStore.introNote?.title || ''"
+        :text="levelStore.introNote?.text || ''"
+        button-color="#DEC85BFF"
+        @start="showIntroPopup = false"
       />
 
       <TaskResultPopup
@@ -426,12 +424,12 @@ const popupPrimaryText = computed(() => {
 }
 
 .pager-dot--active {
-  background: #FFB74D;
+  background: #ffb74d;
   transform: scale(1.2);
 }
 
 .pager-dot--done {
-  background: #66BB6A;
+  background: #66bb6a;
 }
 
 /* Layout */
@@ -475,8 +473,12 @@ const popupPrimaryText = computed(() => {
   box-shadow: inset 0 0 0 3px var(--color-phone-detail-dark);
 }
 
-.phone-speaker.left { left: 20px; }
-.phone-speaker.right { right: 20px; }
+.phone-speaker.left {
+  left: 20px;
+}
+.phone-speaker.right {
+  right: 20px;
+}
 
 .phone-camera {
   position: absolute;
@@ -517,7 +519,9 @@ const popupPrimaryText = computed(() => {
   padding: 8px 18px;
   cursor: pointer;
   border-left: 3px solid transparent;
-  transition: background 0.15s, border-color 0.15s;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
   position: relative;
 }
 
@@ -528,12 +532,12 @@ const popupPrimaryText = computed(() => {
 
 .clickable-field--suspicious {
   background: rgba(239, 83, 80, 0.07) !important;
-  border-left-color: #EF5350 !important;
+  border-left-color: #ef5350 !important;
 }
 
 .clickable-field--ok {
   background: rgba(102, 187, 106, 0.07) !important;
-  border-left-color: #66BB6A !important;
+  border-left-color: #66bb6a !important;
 }
 
 .clickable-field--submitted {
@@ -566,13 +570,13 @@ const popupPrimaryText = computed(() => {
 }
 
 .chip--suspicious {
-  background: #FFEBEE;
-  color: #C62828;
+  background: #ffebee;
+  color: #c62828;
 }
 
 .chip--ok {
-  background: #E8F5E9;
-  color: #2E7D32;
+  background: #e8f5e9;
+  color: #2e7d32;
 }
 
 .link-line {
@@ -655,14 +659,31 @@ const popupPrimaryText = computed(() => {
 }
 
 @media (max-width: 1100px) and (min-width: 821px) {
-  .content-grid { grid-template-columns: 1fr; gap: 20px; }
-  .phone-frame { width: min(620px, 95%); aspect-ratio: 16 / 9; padding: 20px 40px; justify-content: center;}
-  .phone-screen { height: 100%; min-height: 0; }
-  .question-section { max-width: 700px; margin: 0 auto; }
+  .content-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .phone-frame {
+    width: min(620px, 95%);
+    aspect-ratio: 16 / 9;
+    padding: 20px 40px;
+    justify-content: center;
+  }
+  .phone-screen {
+    height: 100%;
+    min-height: 0;
+  }
+  .question-section {
+    max-width: 700px;
+    margin: 0 auto;
+  }
 }
 
 @media (max-width: 820px) {
-  .content-grid { grid-template-columns: 1fr; gap: 16px; }
+  .content-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
   .phone-frame {
     width: min(340px, 100%);
     aspect-ratio: 9 / 18.5;
@@ -671,18 +692,42 @@ const popupPrimaryText = computed(() => {
     flex-direction: column;
     justify-content: center;
   }
-  .phone-screen { width: 100%; height: 100%; min-height: 0; border-radius: 30px; }
-  .phone-speaker, .phone-camera { display: none; }
+  .phone-screen {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    border-radius: 30px;
+  }
+  .phone-speaker,
+  .phone-camera {
+    display: none;
+  }
   .phone-notch {
-    display: block; position: absolute; top: 8px; left: 50%;
-    transform: translateX(-50%); width: 110px; height: 18px;
-    background: #333; border-bottom-left-radius: 14px; border-bottom-right-radius: 14px;
+    display: block;
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 110px;
+    height: 18px;
+    background: #333;
+    border-bottom-left-radius: 14px;
+    border-bottom-right-radius: 14px;
   }
   .phone-home-indicator {
-    display: block; position: absolute; bottom: 8px; left: 50%;
-    transform: translateX(-50%); width: 110px; height: 5px;
-    background: #ccc; border-radius: 10px;
+    display: block;
+    position: absolute;
+    bottom: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 110px;
+    height: 5px;
+    background: #ccc;
+    border-radius: 10px;
   }
-  .question-section { max-width: 520px; margin: 0 auto; }
+  .question-section {
+    max-width: 520px;
+    margin: 0 auto;
+  }
 }
 </style>

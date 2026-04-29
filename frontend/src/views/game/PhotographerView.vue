@@ -140,43 +140,37 @@ const popupSubtitle = computed(() => {
   <section class="profile-page photographer-view">
     <div class="game-page">
       <div class="content-wrapper">
-        <template v-if="levelStore.currentLevel && levelStore.currentLevel.taskType === 'IMAGE_AUTH'">
+        <template
+          v-if="levelStore.currentLevel && levelStore.currentLevel.taskType === 'IMAGE_AUTH'"
+        >
           <GameHeader
-              title="Fotografen"
-              :level="currentLevelNumber"
-              :totalLevels="totalLevels"
-              color="#3498db"
-              :desc="levelStore.currentLevel.description || 'Analyser bildene'"
-              :textColor="'white'"
+            title="Fotografen"
+            :level="currentLevelNumber"
+            :totalLevels="totalLevels"
+            color="#3498db"
+            :desc="levelStore.currentLevel.description || 'Analyser bildene'"
+            :textColor="'white'"
           />
 
           <div
-              class="cards-grid"
-              :class="{
+            class="cards-grid"
+            :class="{
               'two-cards': photoContent.length === 2,
-              'three-cards': photoContent.length === 3
+              'three-cards': photoContent.length === 3,
             }"
           >
-            <div
-                v-for="(item, cardIndex) in photoContent"
-                :key="cardIndex"
-                class="photo-card"
-            >
+            <div v-for="(item, cardIndex) in photoContent" :key="cardIndex" class="photo-card">
               <div class="image-wrapper">
-                <img
-                    :src="getImgUrl(item.img)"
-                    :alt="'Bilde ' + cardIndex"
-                    class="photo-image"
-                />
+                <img :src="getImgUrl(item.img)" :alt="'Bilde ' + cardIndex" class="photo-image" />
               </div>
 
               <div class="options-list">
                 <button
-                    v-for="(option, optIndex) in item.options"
-                    :key="optIndex"
-                    class="option-button"
-                    :class="{ selected: isSelected(cardIndex, option.text) }"
-                    @click="handleSelectOption(cardIndex, option.text)"
+                  v-for="(option, optIndex) in item.options"
+                  :key="optIndex"
+                  class="option-button"
+                  :class="{ selected: isSelected(cardIndex, option.text) }"
+                  @click="handleSelectOption(cardIndex, option.text)"
                 >
                   {{ option.text }}
                 </button>
@@ -202,23 +196,29 @@ const popupSubtitle = computed(() => {
       </div>
 
       <IntroPopup
-          :visible="showIntroPopup"
-          :title="levelStore.introNote?.title || ''"
-          :text="levelStore.introNote?.text || ''"
-          button-color="#3498db"
-          @start="showIntroPopup = false"
+        :visible="showIntroPopup"
+        :title="levelStore.introNote?.title || ''"
+        :text="levelStore.introNote?.text || ''"
+        button-color="#3498db"
+        @start="showIntroPopup = false"
       />
 
       <TaskResultPopup
-          :visible="showPopup"
-          :is-correct="isCorrect"
-          :title="isCorrect ? 'Riktig!' : 'Noe er feil...'"
-          :subtitle="popupSubtitle"
-          :tip-text="!isCorrect ? levelStore.currentLevel?.explanation : ''"
-          :primary-button-text="isCorrect ? (currentLevelNumber < totalLevels ? 'Neste nivå' : 'Til kartet') : 'Prøv på nytt'"
-          :secondary-button-text="'Til kartet'"
-          @primary="handlePrimaryAction"
-          @secondary="goToMap"
+        :visible="showPopup"
+        :is-correct="isCorrect"
+        :title="isCorrect ? 'Riktig!' : 'Noe er feil...'"
+        :subtitle="popupSubtitle"
+        :tip-text="!isCorrect ? levelStore.currentLevel?.explanation : ''"
+        :primary-button-text="
+          isCorrect
+            ? currentLevelNumber < totalLevels
+              ? 'Neste nivå'
+              : 'Til kartet'
+            : 'Prøv på nytt'
+        "
+        :secondary-button-text="'Til kartet'"
+        @primary="handlePrimaryAction"
+        @secondary="goToMap"
       />
     </div>
   </section>
@@ -260,7 +260,7 @@ const popupSubtitle = computed(() => {
   background: white;
   padding: 15px;
   border-radius: 20px;
-  box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
 }
 
 .image-wrapper {

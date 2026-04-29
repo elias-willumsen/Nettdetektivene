@@ -81,6 +81,42 @@ public class ClassroomService {
         return toResponse(classroom);
     }
 
+    /**
+     * Returns all pupils in the classroom, verifying the requester is a teacher.
+     *
+     * @param classroomId the classroom ID
+     * @param teacher     the authenticated teacher
+     * @return list of pupils in the classroom
+     * @throws ClassroomNotFoundException   if the classroom does not exist
+     * @throws NotAClassroomTeacherException if the teacher is not in this classroom
+     */
+    @Transactional(readOnly = true)
+    public List<User> getPupils(UUID classroomId, User teacher) {
+        Classroom classroom = requireClassroom(classroomId);
+        requireTeacher(classroom, teacher);
+        return classroom.getPupils().stream()
+                .sorted((a, b) -> a.getUsername().compareToIgnoreCase(b.getUsername()))
+                .toList();
+    }
+
+    /**
+     * Returns all teachers in the classroom, verifying the requester is a teacher.
+     *
+     * @param classroomId the classroom ID
+     * @param teacher     the authenticated teacher
+     * @return list of teachers in the classroom
+     * @throws ClassroomNotFoundException   if the classroom does not exist
+     * @throws NotAClassroomTeacherException if the teacher is not in this classroom
+     */
+    @Transactional(readOnly = true)
+    public List<User> getTeachers(UUID classroomId, User teacher) {
+        Classroom classroom = requireClassroom(classroomId);
+        requireTeacher(classroom, teacher);
+        return classroom.getTeachers().stream()
+                .sorted((a, b) -> a.getUsername().compareToIgnoreCase(b.getUsername()))
+                .toList();
+    }
+
     // -- Update classroom info -------------------------------------------------
 
     /**
