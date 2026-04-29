@@ -12,6 +12,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.web.servlet.MockMvc;
@@ -60,12 +61,19 @@ public abstract class IntegrationTestSupport {
     @Autowired
     protected PasswordEncoder passwordEncoder;
 
+    @Autowired
+    protected JdbcTemplate jdbcTemplate;
+
     /**
      * Removes persisted test data after each integration test.
      * The deletion order respects foreign-key relationships.
      */
     @AfterEach
     protected void cleanDatabase() {
+        jdbcTemplate.update("DELETE FROM classroom_pupils");
+        jdbcTemplate.update("DELETE FROM classroom_teachers");
+        jdbcTemplate.update("DELETE FROM classrooms");
+        jdbcTemplate.update("DELETE FROM user_school_connector");
         refreshTokenRepository.deleteAll();
         userRepository.deleteAll();
         schoolRepository.deleteAll();

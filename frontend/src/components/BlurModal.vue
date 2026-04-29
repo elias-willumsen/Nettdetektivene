@@ -45,16 +45,18 @@ function closeModal() {
   position: absolute;
   inset: 0;
   background: var(--color-modal-backdrop);
-  backdrop-filter: blur(var(--blur-modal-backdrop));
+  backdrop-filter: blur(var(--blur-normal));
 }
 
 .blur-modal-panel {
   position: relative;
   z-index: 1;
   background: #fff;
+  border-radius: var(--teacher-card-radius);
+  overflow: hidden;
 }
 
 .blur-modal-content {
-  color: #000;
+  border-radius: 0;
 }
 </style>

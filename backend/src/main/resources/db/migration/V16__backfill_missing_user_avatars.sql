@@ -1,0 +1,8 @@
+-- V16__backfill_missing_user_avatars.sql
+-- No-op by design.
+-- Default avatar rows are created by the guarded Java startup seeder:
+-- app.seed-avatar-defaults=true
+--
+-- Reason:
+-- MySQL uses UUID_TO_BIN(UUID()), but H2 does not.
+-- No-op allows migrations to still be valid.
