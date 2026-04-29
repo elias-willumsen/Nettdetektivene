@@ -12,7 +12,6 @@ import org.junit.jupiter.api.Test;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.game.TaskAttemptRequest;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.game.TaskAttemptResponse;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.game.StopPointLockedException;
-import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.game.TaskAlreadyCompletedException;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.game.TaskLockedException;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.model.enums.GameStatus;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.model.game.GameSession;
@@ -245,11 +244,16 @@ class GameEngineAttemptTaskTest {
     }
 
     @Test
-    void attemptTask_onAlreadyCompletedTask_shouldThrowTaskAlreadyCompletedException() {
+    void attemptTask_onAlreadyCompletedTask_shouldReturnSuccessWithoutChangingProgress() {
         gameEngine.attemptTask(session, new TaskAttemptRequest(0, 1, true, null));
 
-        assertThrows(TaskAlreadyCompletedException.class,
-                () -> gameEngine.attemptTask(session, new TaskAttemptRequest(0, 1, true, null)));
+        TaskAttemptResponse response =
+                gameEngine.attemptTask(session, new TaskAttemptRequest(0, 1, true, null));
+
+        assertTrue(response.success());
+        assertFalse(response.nextTaskUnlocked());
+        assertFalse(response.stopPointCompleted());
+        assertFalse(response.gameCompleted());
     }
 
     @Test
