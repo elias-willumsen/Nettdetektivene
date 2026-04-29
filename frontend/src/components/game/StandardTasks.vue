@@ -483,7 +483,7 @@ const goToMap = () => {
   border-radius: 50%;
   pointer-events: none;
   transform: translate(-50%, -50%);
-  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.88);
+  box-shadow: 0 0 0 9999px rgba(37, 35, 35, 0.88);
   border: 2px solid rgba(255, 255, 255, 0.4);
   z-index: 100;
   backdrop-filter: brightness(2.8);

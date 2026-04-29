@@ -417,17 +417,18 @@
         {
           "level": 3,
           "taskType": "IMAGE_DETECTOR",
-          "description": "Finn 5 KI-feil i bildet!",
+          "description": "Finn 6 KI-feil i bildet!",
           "explanation": "KI-bilder har ofte ulogiske detaljer som flere haler eller feil proporsjoner.",
           "content": [
             {
               "mainImage": "boss_flawed_img.png",
               "errors": [
-                { "id": "err1", "x": 15.4, "y": 72.1, "explanation": "Katt med flere haler" },
-                { "id": "err2", "x": 78.0, "y": 55.5, "explanation": "Hund med flere ben" },
-                { "id": "err3", "x": 30.2, "y": 25.0, "explanation": "Enhjørning horn" },
-                { "id": "err4", "x": 70.8, "y": 70.0, "explanation": "Enhjørning vinger" },
-                { "id": "err5", "x": 12.0, "y": 40.2, "explanation": "Skrivefeil på skiltet" }
+                { "id": "err1", "x": 8, "y": 65, "explanation": "Katt med flere haler" },
+                { "id": "err2", "x": 43, "y": 79, "explanation": "Hund med flere ben" },
+                { "id": "err3", "x": 50, "y": 45, "explanation": "Enhjørning horn" },
+                { "id": "err4", "x": 88, "y": 71, "explanation": "Geit med hånd" },
+                { "id": "err5", "x": 91, "y": 27, "explanation": "Eple i lufta" },
+                { "id": "err6", "x": 30, "y": 39, "explanation": "Sklie slutter feil" }
               ]
             }
           ]
