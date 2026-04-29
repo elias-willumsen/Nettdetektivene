@@ -29,6 +29,9 @@ import org.springframework.web.server.ResponseStatusException;
 public class AvatarService {
 
     private static final String OBJECT_TYPE = "object";
+    // Set of objects unlocked for testing.
+    private static final Set<String> TESTING_UNLOCKED_OBJECT_KEYS =
+            Set.of("hatt", "glasses", "medal", "detective_hat", "pirate_hat");
     private static final String DEFAULT_GENDER = "Jente";
     private static final String DEFAULT_SKIN_COLOR = "#f6d347";
     private static final String DEFAULT_HAIR_COLOR = "#3d2900";
@@ -127,7 +130,7 @@ public class AvatarService {
                         asset.getAssetName() != null && !asset.getAssetName().isBlank()
                                 ? asset.getAssetName()
                                 : asset.getAssetKey(),
-                        unlockedAssetIds.contains(asset.getId()),
+                        isUnlockedForTesting(asset) || unlockedAssetIds.contains(asset.getId()),
                         asset.getId().equals(equippedAssetId)
                 ))
                 .toList();
@@ -167,7 +170,10 @@ public class AvatarService {
                 .findByAssetKeyIgnoreCaseAndAssetType_TypeNameIgnoreCaseAndActiveTrue(objectKey, OBJECT_TYPE)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Avatar objektet finnes ikke"));
 
-        if (!userAvatarUnlockedAssetRepository.existsByUserUsernameAndAssetId(user.getUsername(), asset.getId())) {
+        boolean unlockedForUser =
+                userAvatarUnlockedAssetRepository.existsByUserUsernameAndAssetId(user.getUsername(), asset.getId());
+
+        if (!unlockedForUser && !isUnlockedForTesting(asset)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Avatar objektet er ikke låst opp");
         }
 
@@ -234,6 +240,10 @@ public class AvatarService {
         }
 
         return normalizedValue;
+    }
+
+    private boolean isUnlockedForTesting(AvatarAsset asset) {
+        return TESTING_UNLOCKED_OBJECT_KEYS.contains(asset.getAssetKey());
     }
 
     private String fallback(String value, String fallbackValue) {
