@@ -13,7 +13,7 @@ CREATE INDEX idx_user_avatar_unlocked_assets_asset_id
     ON user_avatar_unlocked_assets(asset_id);
 
 INSERT INTO avatar_asset_types (id, type_name)
-SELECT UUID_TO_BIN('00000000-0000-0000-0000-000000000034'), 'object'
+SELECT X'00000000000000000000000000000034', 'object'
 WHERE NOT EXISTS (
     SELECT 1
     FROM avatar_asset_types
@@ -30,7 +30,7 @@ INSERT INTO avatar_assets (
     sort_order
 )
 SELECT
-    UUID_TO_BIN('00000000-0000-0000-0000-000000000047'),
+    X'00000000000000000000000000000034',
     asset_type.id,
     'hatt',
     'Hatt',
