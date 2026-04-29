@@ -30,7 +30,7 @@ if (currentLevelNumber.value < 4) {
     currentLevelNumber.value++;
   } else {
 
-    router.push("/pupil/temp-game-map");
+    router.push("/pupil/game-map");
     return;
   }
 

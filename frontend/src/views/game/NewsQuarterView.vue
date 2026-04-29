@@ -49,14 +49,14 @@ const handlePrimaryAction = async () => {
       selectedArticleIndex.value = null
       await levelStore.fetchLevel(locationId, currentLevelNumber.value)
     } else {
-      router.push('/pupil/temp-game-map')
+      router.push('/pupil/game-map')
     }
   } else {
     showPopup.value = false
   }
 }
 
-const goToMap = () => router.push('/pupil/temp-game-map')
+const goToMap = () => router.push('/pupil/game-map')
 </script>
 
 <template>

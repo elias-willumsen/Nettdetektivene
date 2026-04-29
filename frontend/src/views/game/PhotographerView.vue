@@ -87,7 +87,7 @@ const handlePrimaryAction = async () => {
       selectedAnswers.value = {}
       await loadLevel()
     } else {
-      router.push('/pupil/temp-game-map')
+      router.push('/pupil/game-map')
     }
   } else {
     showPopup.value = false
@@ -95,7 +95,7 @@ const handlePrimaryAction = async () => {
 }
 
 const goToMap = () => {
-  router.push('/pupil/temp-game-map')
+  router.push('/pupil/game-map')
 }
 const popupSubtitle = computed(() => {
   if (isCorrect.value) {

@@ -130,7 +130,7 @@ async function handlePrimaryAction() {
       isCorrect.value = null
       await loadCurrentLevel()
     } else {
-      router.push('/pupil/temp-game-map')
+      router.push('/pupil/game-map')
     }
   } else {
     // Reset current email state so they can try again
@@ -143,12 +143,8 @@ async function handlePrimaryAction() {
   }
 }
 
-const closeIntroPopup = () => {
-  showIntroPopup.value = false
-}
-const goToMap = () => router.push('/pupil/temp-game-map')
+const goToMap = () => router.push('/pupil/game-map')
 
-// --- Popup text ---
 
 const popupSubtitle = computed(() => {
   if (isCorrect.value) {
