@@ -110,6 +110,12 @@ public class AvatarService {
         return toResponse(user, avatar);
     }
 
+    /**
+     * Sends the avatar response for the authenticated user.
+     * @param user authenticated user
+     * @param avatar avatar of the user
+     * @return avatar response
+     */
     private AvatarResponse toResponse(User user, UserAvatar avatar) {
         List<AvatarAsset> objectAssets = avatarAssetRepository
                 .findAllByAssetType_TypeNameIgnoreCaseAndActiveTrueOrderBySortOrderAscAssetNameAsc(OBJECT_TYPE);
@@ -147,6 +153,11 @@ public class AvatarService {
         );
     }
 
+    /**
+     * Fetches the avatar for the given user.
+     * @param user the user to fetch the avatar for
+     * @return the avatar for the user
+     */
     private UserAvatar getRequiredAvatar(User user) {
         requirePersistedUser(user);
 
@@ -157,6 +168,12 @@ public class AvatarService {
                 ));
     }
 
+    /**
+     * Saves the equipped object for the user.
+     * @param user the user to save the object for
+     * @param avatar the avatar to save the object for
+     * @param objectKey the key of the object to equip, or null to unequip
+     */
     private void saveEquippedObject(User user, UserAvatar avatar, String objectKey) {
         if (objectKey == null) {
             userAvatarAssetSelectionRepository.deleteByAvatar_IdAndAssetType_TypeNameIgnoreCase(
@@ -187,6 +204,11 @@ public class AvatarService {
         userAvatarAssetSelectionRepository.save(selection);
     }
 
+    /**
+     * Normalise the object key.
+     * @param request the request containing the object key
+     * @return the normalized object key
+     */
     private String normalizeObjectKey(EquipAvatarObjectRequest request) {
         if (request == null || request.objectKey() == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "objectKey må være satt");
@@ -200,6 +222,11 @@ public class AvatarService {
         return normalizedObjectKey;
     }
 
+    /**
+     * Normalise the optional object key.
+     * @param objectKey the object key to normalize
+     * @return the normalised object key, or null if the key is null or blank
+     */
     private String normalizeOptionalObjectKey(String objectKey) {
         if (objectKey == null) {
             return null;
@@ -209,6 +236,11 @@ public class AvatarService {
         return normalizedObjectKey.isBlank() ? null : normalizedObjectKey;
     }
 
+    /**
+     * Normalise gender.
+     * @param gender gender to normalise
+     * @return the normalised gender
+     */
     private String normalizeGender(String gender) {
         String normalizedGender = normalizeRequiredField(gender, "gender");
         if (!normalizedGender.equals("Jente") && !normalizedGender.equals("Gutt")) {
