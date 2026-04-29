@@ -1,5 +1,7 @@
 ALTER TABLE stop_point_progress
-    ADD COLUMN sequence_number INT NOT NULL,
+    ADD COLUMN sequence_number INT NOT NULL;
+
+ALTER TABLE stop_point_progress
     ADD COLUMN game_session_id BINARY(16) NOT NULL;
 
 ALTER TABLE stop_point_progress
