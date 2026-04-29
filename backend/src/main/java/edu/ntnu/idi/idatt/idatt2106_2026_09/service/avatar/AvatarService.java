@@ -249,10 +249,21 @@ public class AvatarService {
         return normalizedGender;
     }
 
+    /**
+     * Normalise colour.
+     * @param color color to normalise
+     * @param fieldName name of the field
+     * @return the normalised color
+     */
     private String normalizeColor(String color, String fieldName) {
         return normalizeRequiredField(color, fieldName);
     }
 
+    /**
+     * Normalise display name.
+     * @param displayName display name to normalise
+     * @return the normalised display name
+     */
     private String normalizeDisplayName(String displayName) {
         String normalizedDisplayName = normalizeRequiredField(displayName, "displayName");
         if (normalizedDisplayName.length() > 31) {
@@ -261,6 +272,12 @@ public class AvatarService {
         return normalizedDisplayName;
     }
 
+    /**
+     * Normalise required field.
+     * @param value value to normalise
+     * @param fieldName name of the field
+     * @return the normalised value
+     */
     private String normalizeRequiredField(String value, String fieldName) {
         if (value == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, fieldName + " må være satt");
@@ -274,14 +291,29 @@ public class AvatarService {
         return normalizedValue;
     }
 
+    /**
+     * Checks if the asset is unlocked for testing.
+     * @param asset the asset to check
+     * @return true if the asset is unlocked for testing, false otherwise
+     */
     private boolean isUnlockedForTesting(AvatarAsset asset) {
         return TESTING_UNLOCKED_OBJECT_KEYS.contains(asset.getAssetKey());
     }
 
+    /**
+     * Fallbacks to a default value if the value is null or blank.
+     * @param value 16-digit hex color code
+     * @param fallbackValue default value if the value is null or blank
+     * @return the fallback value if the value is null or blank, otherwise the value itself
+     */
     private String fallback(String value, String fallbackValue) {
         return value == null || value.isBlank() ? fallbackValue : value;
     }
 
+    /**
+     * Throws an exception if the user is null or has no username.
+     * @param user the user to check
+     */
     private void requirePersistedUser(User user) {
         if (user == null || user.getUsername() == null || user.getUsername().isBlank()) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Autentisert bruker mangler");
