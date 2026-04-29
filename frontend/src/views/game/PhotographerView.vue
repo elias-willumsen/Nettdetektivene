@@ -1,13 +1,15 @@
 <script setup lang="ts">
-import { ref, computed, onMounted } from "vue";
-import { useRouter } from "vue-router";
-import { useLevelStore } from "@/stores/levelStore.ts";
-import GameHeader from "@/components/game/GameHeader.vue";
-import TaskResultPopup from "@/components/game/TaskResultPopup.vue";
+import { ref, computed, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
+import { useLevelStore } from '@/stores/levelStore.ts'
+import { useGameStore } from '@/stores/gameStore'
+import GameHeader from '@/components/game/GameHeader.vue'
+import TaskResultPopup from '@/components/game/TaskResultPopup.vue'
 import IntroPopup from '@/views/game/IntroNote.vue'
 
 const router = useRouter()
 const levelStore = useLevelStore()
+const gameStore = useGameStore()
 
 const showPopup = ref(false)
 const showIntroPopup = ref(false)
@@ -16,95 +18,122 @@ const selectedAnswers = ref<Record<number, string>>({})
 
 const currentLevelNumber = ref(1)
 const totalLevels = 3
-const LOCATION_ID = 2;
+
+const LOCATION_ID = 2
+const STOP_POINT_INDEX = 1
+const isSubmitting = ref(false)
 
 const images = import.meta.glob<string>('@/assets/images/photographer/*.{png,jpg,jpeg,svg}', {
   eager: true,
-  import: 'default'
-});
+  import: 'default',
+})
 
 const photoContent = computed(() => {
   if (levelStore.currentLevel?.taskType === 'IMAGE_AUTH') {
-    return levelStore.currentLevel.content as any[];
+    return levelStore.currentLevel.content as any[]
   }
-  return [];
+  return []
 })
 
 onMounted(async () => {
-  await levelStore.fetchIntroNote(LOCATION_ID);
+  await gameStore.loadProgress()
+  currentLevelNumber.value = gameStore.getCurrentTaskNumber(STOP_POINT_INDEX, 1)
+
+  await levelStore.fetchIntroNote(LOCATION_ID)
   if (levelStore.introNote) {
-    showIntroPopup.value = true;
+    showIntroPopup.value = true
   }
 
-  await loadLevel();
-});
+  await loadLevel()
+})
 
 async function loadLevel() {
-  await levelStore.fetchLevel(LOCATION_ID, currentLevelNumber.value);
+  await levelStore.fetchLevel(LOCATION_ID, currentLevelNumber.value)
 }
 
 const closeIntroPopup = () => {
-  showIntroPopup.value = false;
-};
+  showIntroPopup.value = false
+}
 
 const getImgUrl = (imagePath: string | undefined): string => {
-  if (!imagePath) return '';
-  const fileName = imagePath.split('/').pop() || '';
-  const key = Object.keys(images).find(k => k.includes(fileName));
-  return (key ? images[key] : '') || '';
-};
+  if (!imagePath) return ''
+  const fileName = imagePath.split('/').pop() || ''
+  const key = Object.keys(images).find((k) => k.includes(fileName))
+  return (key ? images[key] : '') || ''
+}
 
 const handleSelectOption = (cardIndex: number, optionText: string) => {
-  if (showPopup.value) return;
-  selectedAnswers.value[cardIndex] = optionText;
-};
+  if (showPopup.value) return
+  selectedAnswers.value[cardIndex] = optionText
+}
 
 const isSelected = (cardIndex: number, optionText: string) => {
-  return selectedAnswers.value[cardIndex] === optionText;
-};
+  return selectedAnswers.value[cardIndex] === optionText
+}
 
 const handleCheckAnswer = () => {
-  if (!photoContent.value.length) return;
+  if (!photoContent.value.length) return
 
-  const allAnswered = photoContent.value.every((_, index) => selectedAnswers.value[index]);
-  if (!allAnswered) return;
+  const allAnswered = photoContent.value.every((_, index) => selectedAnswers.value[index])
+  if (!allAnswered) return
 
   const allCorrect = photoContent.value.every((card, index) => {
-    const selectedText = selectedAnswers.value[index];
-    const option = card.options.find((o: any) => o.text === selectedText);
-    return option?.isCorrect === true;
-  });
+    const selectedText = selectedAnswers.value[index]
+    const option = card.options.find((o: any) => o.text === selectedText)
+    return option?.isCorrect === true
+  })
 
-  isCorrect.value = allCorrect;
-  showPopup.value = true;
-};
+  isCorrect.value = allCorrect
+  showPopup.value = true
+}
 
 const handlePrimaryAction = async () => {
-  if (isCorrect.value) {
+  if (!isCorrect.value) {
+    showPopup.value = false
+    return
+  }
+
+  if (isSubmitting.value) return
+  isSubmitting.value = true
+
+  try {
+    const taskNumberToSubmit = gameStore.getCurrentTaskNumber(
+      STOP_POINT_INDEX,
+      currentLevelNumber.value,
+    )
+
+    await gameStore.submitTask(STOP_POINT_INDEX, taskNumberToSubmit, true)
+
     if (currentLevelNumber.value < totalLevels) {
-      currentLevelNumber.value++
+      currentLevelNumber.value = gameStore.getCurrentTaskNumber(
+        STOP_POINT_INDEX,
+        currentLevelNumber.value,
+      )
+
       showPopup.value = false
       selectedAnswers.value = {}
-      await loadLevel();
+      await loadLevel()
     } else {
-      router.push('/pupil/temp-game-map');
+      router.push('/pupil/temp-game-map')
     }
-  } else {
-    showPopup.value = false
+  } finally {
+    isSubmitting.value = false
   }
-};
+}
 
 const goToMap = () => {
-  router.push('/pupil/temp-game-map');
+  router.push('/pupil/temp-game-map')
 }
+
 const popupSubtitle = computed(() => {
   if (isCorrect.value) {
     return currentLevelNumber.value === totalLevels
-        ? 'Du har falkeblikk for detaljer!'
-        : `Du fullførte nivå ${currentLevelNumber.value} av ${totalLevels}.`;
+      ? 'Du har falkeblikk for detaljer!'
+      : `Du fullførte nivå ${currentLevelNumber.value} av ${totalLevels}.`
   }
-  return 'Dette ser ut som en mistenkelig e-post.';
-});
+
+  return 'Se nøye på detaljene og prøv igjen.'
+})
 </script>
 
 <template>
@@ -159,7 +188,7 @@ const popupSubtitle = computed(() => {
             <button
                 class="check-button"
                 @click="handleCheckAnswer"
-                :disabled="levelStore.isLoading || Object.keys(selectedAnswers).length < photoContent.length"
+                :disabled="levelStore.isLoading || isSubmitting || Object.keys(selectedAnswers).length < photoContent.length"
             >
               {{ levelStore.isLoading ? 'Henter...' : 'Sjekk svar' }}
             </button>

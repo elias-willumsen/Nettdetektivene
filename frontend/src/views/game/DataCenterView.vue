@@ -6,13 +6,16 @@ import TaskResultPopup from '@/components/game/TaskResultPopup.vue'
 import {
   useLevelStore,
   type FinalBossContent,
-  type AnswerOption
+  type AnswerOption,
 } from '@/stores/levelStore.ts'
+import { useGameStore } from '@/stores/gameStore'
 
 const router = useRouter()
 const levelStore = useLevelStore()
+const gameStore = useGameStore()
 
 const LOCATION_ID = 3
+const STOP_POINT_INDEX = 3
 const TOTAL_LEVELS = 5
 
 const showPopup = ref(false)
@@ -20,6 +23,7 @@ const showIntroPopup = ref(false)
 const isCorrect = ref<boolean | null>(null)
 const selectedOptionIndex = ref<number | null>(null)
 const currentLevelNumber = ref(1)
+const isSubmitting = ref(false)
 
 const bossContent = computed(() => {
   if (levelStore.currentLevel?.taskType === 'FINAL_BOSS') {
@@ -37,6 +41,9 @@ const bossProgressPercent = computed(() => {
 })
 
 onMounted(async () => {
+  await gameStore.loadProgress()
+  currentLevelNumber.value = gameStore.getCurrentTaskNumber(STOP_POINT_INDEX, 1)
+
   await levelStore.fetchIntroNote(LOCATION_ID)
 
   if (levelStore.introNote) {
@@ -76,16 +83,35 @@ function resetPopupState() {
 }
 
 async function handlePrimaryAction() {
-  if (isCorrect.value) {
+  if (!isCorrect.value) {
+    resetPopupState()
+    return
+  }
+
+  if (isSubmitting.value) return
+  isSubmitting.value = true
+
+  try {
+    const taskNumberToSubmit = gameStore.getCurrentTaskNumber(
+      STOP_POINT_INDEX,
+      currentLevelNumber.value,
+    )
+
+    await gameStore.submitTask(STOP_POINT_INDEX, taskNumberToSubmit, true)
+
     if (currentLevelNumber.value < TOTAL_LEVELS) {
-      currentLevelNumber.value++
+      currentLevelNumber.value = gameStore.getCurrentTaskNumber(
+        STOP_POINT_INDEX,
+        currentLevelNumber.value,
+      )
+
       resetPopupState()
       await loadCurrentLevel()
     } else {
       router.push('/pupil/temp-game-map')
     }
-  } else {
-    resetPopupState()
+  } finally {
+    isSubmitting.value = false
   }
 }
 
@@ -189,7 +215,7 @@ const popupPrimaryButtonText = computed(() => {
 
         <button
           class="submit-button"
-          :disabled="selectedOptionIndex === null || showPopup || levelStore.isLoading"
+          :disabled="selectedOptionIndex === null || showPopup || levelStore.isLoading || isSubmitting"
           @click="submitAnswer"
         >
           {{ levelStore.isLoading ? 'Laster...' : 'Sjekk svar' }}

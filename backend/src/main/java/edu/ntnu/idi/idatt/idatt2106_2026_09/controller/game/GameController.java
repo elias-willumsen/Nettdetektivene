@@ -146,13 +146,9 @@ public class GameController {
     @GetMapping("/session")
     public ResponseEntity<GameProgressResponse> getCurrentSession(Authentication authentication) {
         User user = authenticatedUserResolver.resolve(authentication);
-    
-        System.out.println("GAME SESSION USER: " + user.getUsername());
-    
+
         GameProgressResponse response = gameProgressService.getOrCreateProgress(user);
-    
-        System.out.println("GAME SESSION OK: " + response.sessionId());
-    
+
         return ResponseEntity.ok(response);
     }
 

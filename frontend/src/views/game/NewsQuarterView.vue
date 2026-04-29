@@ -1,66 +1,95 @@
 <script setup lang="ts">
-import { ref, onMounted } from "vue";
-import { useRouter } from "vue-router";
-import { useLevelStore } from "@/stores/levelStore.ts";
-import GameHeader from "@/components/game/GameHeader.vue";
-import TaskResultPopup from "@/components/game/TaskResultPopup.vue";
-import IntroPopup from "@/views/game/IntroNote.vue";
+import { ref, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
+import { useLevelStore } from '@/stores/levelStore.ts'
+import { useGameStore } from '@/stores/gameStore'
+import GameHeader from '@/components/game/GameHeader.vue'
+import TaskResultPopup from '@/components/game/TaskResultPopup.vue'
+import IntroPopup from '@/views/game/IntroNote.vue'
 
-const levelStore = useLevelStore();
-const router = useRouter();
+const levelStore = useLevelStore()
+const gameStore = useGameStore()
+const router = useRouter()
 
-const showPopup = ref(false);
-const showIntroPopup = ref(false);
-const isCorrect = ref(false);
-const selectedArticleIndex = ref<number | null>(null);
+const showPopup = ref(false)
+const showIntroPopup = ref(false)
+const isCorrect = ref(false)
+const selectedArticleIndex = ref<number | null>(null)
 
-const currentLevelNumber = ref(1);
-const totalLevels = 3;
-const locationId = 0;
+const currentLevelNumber = ref(1)
+const totalLevels = 3
+
+const locationId = 0
+const STOP_POINT_INDEX = 0
+const isSubmitting = ref(false)
 
 onMounted(async () => {
-  await levelStore.fetchIntroNote(locationId);
+  await gameStore.loadProgress()
+  currentLevelNumber.value = gameStore.getCurrentTaskNumber(STOP_POINT_INDEX, 1)
+
+  await levelStore.fetchIntroNote(locationId)
   if (levelStore.introNote) {
-    showIntroPopup.value = true;
+    showIntroPopup.value = true
   }
-  await levelStore.fetchLevel(locationId, currentLevelNumber.value);
-});
+
+  await levelStore.fetchLevel(locationId, currentLevelNumber.value)
+})
 
 const closeIntroPopup = () => {
-  showIntroPopup.value = false;
-};
+  showIntroPopup.value = false
+}
 
 const getCategory = (index: number) => {
-  return index === 0 ? 'AKTUELT' : 'NYHETER';
-};
+  return index === 0 ? 'AKTUELT' : 'NYHETER'
+}
 
 const handleCheckAnswer = () => {
-  if (selectedArticleIndex.value === null || !levelStore.currentLevel) return;
-  const articles = levelStore.currentLevel.content as any[];
-  const chosen = articles[selectedArticleIndex.value];
+  if (selectedArticleIndex.value === null || !levelStore.currentLevel) return
+
+  const articles = levelStore.currentLevel.content as any[]
+  const chosen = articles[selectedArticleIndex.value]
 
   if (chosen) {
-    isCorrect.value = chosen.isCorrect;
-    showPopup.value = true;
+    isCorrect.value = chosen.isCorrect
+    showPopup.value = true
   }
-};
+}
 
 const handlePrimaryAction = async () => {
-  if (isCorrect.value) {
-    if (currentLevelNumber.value < totalLevels) {
-      currentLevelNumber.value++;
-      showPopup.value = false;
-      selectedArticleIndex.value = null;
-      await levelStore.fetchLevel(locationId, currentLevelNumber.value);
-    } else {
-      router.push('/pupil/temp-game-map');
-    }
-  } else {
-    showPopup.value = false;
+  if (!isCorrect.value) {
+    showPopup.value = false
+    return
   }
-};
 
-const goToMap = () => router.push('/pupil/temp-game-map');
+  if (isSubmitting.value) return
+  isSubmitting.value = true
+
+  try {
+    const taskNumberToSubmit = gameStore.getCurrentTaskNumber(
+      STOP_POINT_INDEX,
+      currentLevelNumber.value,
+    )
+
+    await gameStore.submitTask(STOP_POINT_INDEX, taskNumberToSubmit, true)
+
+    if (currentLevelNumber.value < totalLevels) {
+      currentLevelNumber.value = gameStore.getCurrentTaskNumber(
+        STOP_POINT_INDEX,
+        currentLevelNumber.value,
+      )
+
+      showPopup.value = false
+      selectedArticleIndex.value = null
+      await levelStore.fetchLevel(locationId, currentLevelNumber.value)
+    } else {
+      router.push('/pupil/temp-game-map')
+    }
+  } finally {
+    isSubmitting.value = false
+  }
+}
+
+const goToMap = () => router.push('/pupil/temp-game-map')
 </script>
 
 <template>
@@ -107,7 +136,7 @@ const goToMap = () => router.push('/pupil/temp-game-map');
       <div class="button-box">
         <button
             class="check-button"
-            :disabled="selectedArticleIndex === null"
+            :disabled="selectedArticleIndex === null || showPopup || levelStore.isLoading || isSubmitting"
             @click="handleCheckAnswer"
         >
           Sjekk svar

@@ -71,23 +71,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             Claims claims = jwtService.extractValidatedClaims(token);
             String username = claims.getSubject();
 
-            System.out.println("JWT username: " + username);
-
             User user = userRepository.findByUsername(username).orElse(null);
 
-            System.out.println("User from DB: " + user);
-
-            if (user != null) {
-                System.out.println("User active: " + user.isActive());
-                System.out.println("User role: " + user.getRole());
-            }
-
-            if (user == null || !user.isActive() || user.getRole() == null) {
-                System.out.println("AUTH FAILED:");
-                System.out.println("user == null: " + (user == null));
-                System.out.println("isActive: " + (user != null && user.isActive()));
-                System.out.println("role: " + (user != null ? user.getRole() : null));
-                        
+            if (user == null || !user.isActive() || user.getRole() == null) {      
                 filterChain.doFilter(request, response);
                 return;
             }

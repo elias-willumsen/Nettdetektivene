@@ -91,13 +91,10 @@ public class GameProgressService {
      * Finds the user's session or creates a new one in the database.
      */
     private GameSession getOrCreateSession(User user) {
-        System.out.println("STEP 1: entering getOrCreateSession");
-    
+
         var existing = gameSessionRepository.findByUserUsername(user.getUsername());
-        System.out.println("STEP 2: existing = " + existing);
-    
+
         return existing.orElseGet(() -> {
-            System.out.println("STEP 3: creating new session");
             return createSession(user);
         });
     }
@@ -106,17 +103,12 @@ public class GameProgressService {
      * Creates, starts and persists a new session for the user.
      */
     private GameSession createSession(User user) {
-        System.out.println("STEP 4: createSession start");
 
         GameSession session = new GameSession(user);
 
-        System.out.println("STEP 5: before startGame");
         gameEngine.startGame(session);
 
-        System.out.println("STEP 6: before save");
         GameSession saved = gameSessionRepository.save(session);
-
-        System.out.println("STEP 7: saved session id = " + saved.getId());
 
         return saved;
     }
