@@ -40,13 +40,13 @@ CREATE TABLE classroom_teachers (
                     FOREIGN KEY (username) REFERENCES users(username) ON DELETE CASCADE
 );
 
-CREATE TABLE classroom_students (
+CREATE TABLE classroom_pupils (
                 classroom_id BINARY(16) NOT NULL,
                 username VARCHAR(31) NOT NULL,
                 PRIMARY KEY (classroom_id, username),
-                CONSTRAINT fk_classroom_students_classroom
+                CONSTRAINT fk_classroom_pupils_classroom
                     FOREIGN KEY (classroom_id) REFERENCES classrooms(classroom_id) ON DELETE CASCADE,
-                CONSTRAINT fk_classroom_students_user
+                CONSTRAINT fk_classroom_pupils_user
                     FOREIGN KEY (username) REFERENCES users(username) ON DELETE CASCADE
 );
 
@@ -209,7 +209,7 @@ CREATE TABLE censored_words (
 );
 
 CREATE INDEX idx_classroom_teachers_username ON classroom_teachers(username);
-CREATE INDEX idx_classroom_students_username ON classroom_students(username);
+CREATE INDEX idx_classroom_pupils_username ON classroom_pupils(username);
 CREATE INDEX idx_user_school_school_id ON user_school_connector(school_id);
 CREATE INDEX idx_avatar_assets_type_sort ON avatar_assets(asset_type_id, sort_order);
 CREATE INDEX idx_levels_stop_sort ON levels(stop_id, sort_order);

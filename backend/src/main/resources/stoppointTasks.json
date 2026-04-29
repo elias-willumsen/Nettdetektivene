@@ -443,30 +443,87 @@
         },
         {
           "level": 5,
-          "taskType": "FINAL_BOSS",
-          "description": "Siste angrep: Datatyven kombinerer alle triksene sine.",
-          "explanation": "Når både lenke, bilde og innhold virker mistenkelig samtidig, må du bruke alt du har lært og undersøke før du handler.",
+          "taskType": "FINAL_BOSS_MULTI",
+          "description": "Finalen: Datatyven bruker e-post, bilde, lenke og fristende belønning samtidig.",
+          "explanation": "Datatyven brukte flere faresignaler samtidig: tidspress, premie, mistenkelig lenke og profesjonelt utseende. Du må undersøke alt før du handler.",
           "content": {
             "scenarioTitle": "Datatyvens siste angrep",
-            "scenarioText": "Du får en melding med en dramatisk nyhet, et mistenkelig bilde og en lenke som lover en rask belønning. Flere ting virker rare samtidig.",
-            "bossProgressText": "Siste kamp. Nå må du bruke alt du har lært."
-          },
-          "options": [
-            {
-              "text": "Jeg klikker raskt før tilbudet forsvinner",
-              "isCorrect": false
+            "scenarioText": "Du får en melding som ser ut til å komme fra skolen. Hvordan kan du være sikker på at dette er en ekte melding?",
+            "bossProgressText": "Siste kamp. Nå må du bruke alt du har lært.",
+            "introTitle": "Final boss: Datatyvens siste angrep",
+            "introText": "Datatyven prøver nå å lure deg med alt på en gang: e-post, bilder, lenke og fristende belønning. Bruk alt du har lært og avslør fellen før tiden går ut.",
+            "miniChallenges": [
+              {
+                "type": "email",
+                "title": "Undersøk e-posten",
+                "question": "Hva er mest mistenkelig i denne e-posten?",
+                "content": {
+                  "sender": "konkurranse@trd-skoleportal.com",
+                  "subject": "Bli med i skolens nye spillapp – få 100 bonuspoeng og vinn en sykkel!",
+                  "body": "Hei elev! Skolen har laget en ny spillapp for elever. Registrer deg før kl. 12:00 for å få bonuspoeng ved oppstart og mulighet til å vinne en sykkel i trekningen. For å delta må du opprette konto via lenken under."
+                },
+                "options": [
+                  { "text": "Den handler om skolen", "isCorrect": false },
+                  { "text": "Den lover premie og ber deg handle raskt", "isCorrect": true },
+                  { "text": "Den bruker et hyggelig språk", "isCorrect": false },
+                  { "text": "Den nevner en app", "isCorrect": false }
+                ],
+                "explanation": "Premier og tidspress er vanlige triks for å få deg til å handle raskt."
+              },
+              {
+                "type": "link",
+                "title": "Undersøk lenken",
+                "question": "Hva bør du sjekke med lenken?",
+                "content": {
+                  "linkText": "www.trondheim-skoleportal.com/nettdetektivene-bonus"
+                },
+                "options": [
+                  { "text": "Klikke på det for å sjekke hva den handler om.", "isCorrect": false },
+                  { "text": "Om nettadressen faktisk tilhører skolen eller en trygg skoleportal.", "isCorrect": true },
+                  { "text": "Den inneholder skolens navn og man kan stole på det.", "isCorrect": false },
+                  { "text": "Den ser ryddig ut", "isCorrect": false }
+                ],
+                "explanation": "Bare fordi en lenke ser troverdig ut betyr det ikke at den er ekte."
+              },
+              {
+                "type": "image",
+                "title": "Undersøk bildet",
+                "question": "Hvorfor beviser ikke bildet at e-posten er ekte?",
+                "content": {
+                  "imageUrl": "final-boss-warning.png",
+                  "caption": "Meldingen viser et bilde av skolen og appen for å virke mer troverdig."
+                },
+                "options": [
+                  { "text": "Fordi skolen vises i bildet", "isCorrect": false },
+                  { "text": "Fordi dette bildet ser KI generert ut", "isCorrect": false },
+                  { "text": "Fordi et ekte bilde av en skole kan finnes på nettet og brukes i en falsk e-post.", "isCorrect": true },
+                  { "text": "Fordi det er ikke relatert med hva inneholder i e-posten.", "isCorrect": false }
+                ],
+                "explanation": "Bilder og profesjonelt design kan brukes for å få svindel til å se ekte ut."
+              }
+            ],
+            "finalQuestion": {
+              "question": "Hva er det tryggeste du bør gjøre?",
+              "options": [
+                { "text": "Trykke på lenken raskt for å få bonuspoengene før klokken 12.", "isCorrect": false },
+                { "text": "Åpne lenken og se hva som skjer, men vente med å skrive inn informasjon.", "isCorrect": false },
+                { "text": "Sjekke avsenderadressen og lenken nøye, og spørre en lærer eller en voksen før jeg gjør noe.", "isCorrect": true },
+                { "text": "Videresende meldingen til venner så de også kan være med i trekningen.", "isCorrect": false }
+              ]
             },
-            {
-              "text": "Jeg bruker det jeg har lært og sjekker alt før jeg gjør noe",
-              "isCorrect": true
-            },
-            {
-              "text": "Jeg sender meldingen videre for å høre hva andre tror",
-              "isCorrect": false
-            }
-          ]
-        }
+            "successTitle": "Du beseiret Datatyven!",
+            "successSubtitle": "Du gjennomskuet hele fellen.",
+            "successMainText": "Du lot deg ikke lure av premie, fine bilder og tidspress.",
+            "errorTitle": "Datatyven lurte deg denne gangen...",
+            "errorSubtitle": "I finalen må du oppdage flere faresignaler samtidig.",
+            "errorTipText": "Meldingen virker profesjonell, men den bruker tidspress, premie og en mistenkelig lenke. Bilder og skolens navn alene betyr ikke at meldingen er ekte.",
+            "noteText": "Du har fullført final boss og fått en spesiell belønning!",
+            "notebookTip": "Selv om en melding ser profesjonell ut og bruker bilder fra skolen, må du alltid sjekke avsender, lenke og innhold kritisk."
+          }
+        }  
       ]
     }
   ]
 }
+
+

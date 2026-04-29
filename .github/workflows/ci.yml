@@ -157,11 +157,13 @@ jobs:
           cat backend/backend.log || true
           ps aux | grep java || true
 
-      - name: Run Cypress E2E
-        working-directory: frontend
-        env:
-          CI: true
-        run: npm run test:e2e
+      - name: Cypress run
+        uses: cypress-io/github-action@v7
+        with:
+          working-directory: frontend
+          start: npm run start:frontend
+          wait-on: 'http://127.0.0.1:8080'
+          wait-on-timeout: 120
 
       - name: Upload Cypress artifacts
         if: always()

@@ -27,6 +27,65 @@ export interface FinalBossContent {
   bossProgressText: string;
 }
 
+export interface MiniChallengeOption {
+  text: string;
+  isCorrect: boolean;
+}
+
+export interface EmailMiniChallengeContent {
+  sender: string;
+  subject: string;
+  body: string;
+  imageUrl?: string;
+  linkText?: string;
+}
+
+export interface LinkMiniChallengeContent {
+  linkText: string;
+}
+
+export interface ImageMiniChallengeContent {
+  imageUrl: string;
+  caption: string;
+}
+
+export type MiniChallengeContent =
+  | EmailMiniChallengeContent
+  | LinkMiniChallengeContent
+  | ImageMiniChallengeContent;
+
+export interface MiniChallenge {
+  type: string;
+  title: string;
+  question: string;
+  content: MiniChallengeContent;
+  options: MiniChallengeOption[];
+  explanation: string;
+}
+
+export interface FinalQuestion {
+  question: string;
+  options: MiniChallengeOption[];
+}
+
+export interface FinalBossMultiContent {
+  scenarioTitle: string;
+  scenarioText: string;
+  bossProgressText: string;
+  introTitle: string;
+  introText: string;
+  miniChallenges: MiniChallenge[];
+  finalQuestion: FinalQuestion;
+  successTitle: string;
+  successSubtitle: string;
+  successMainText: string;
+  errorTitle: string;
+  errorSubtitle: string;
+  errorTipText: string;
+  noteText: string;
+  notebookTip: string;
+}
+
 export interface SuspiciousItem {
   field: 'sender' | 'title' | 'text' | 'link';
   reason: string;
@@ -49,7 +108,7 @@ export type IntroNote = {
   text: string;
 }
 
-export type LevelContent = Article[] | EmailContent[] | ImageAuthCard[] | FinalBossContent;
+export type LevelContent = | Article[] | EmailContent[] | ImageAuthCard[] | FinalBossContent | FinalBossMultiContent;
 
 export interface LevelData {
   level: number;
