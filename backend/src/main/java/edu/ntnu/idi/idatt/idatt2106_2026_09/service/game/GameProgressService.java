@@ -1,0 +1,165 @@
+package edu.ntnu.idi.idatt.idatt2106_2026_09.service.game;
+
+import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.game.GameProgressResponse;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.game.StopPointProgressResponse;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.game.TaskAttemptRequest;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.game.TaskAttemptResponse;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.game.TaskAttemptWithProgressResponse;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.game.TaskProgressResponse;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.game.GameSessionNotFoundException;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.model.game.GameSession;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.model.game.StopPointProgress;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.model.game.TaskProgress;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.model.management.User;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.repository.game.GameSessionRepository;
+import org.springframework.transaction.annotation.Transactional;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
+import java.util.Comparator;
+import java.util.List;
+import java.util.UUID;
+import java.util.stream.IntStream;
+
+/**
+ * Coordinates persistent game progression for authenticated pupils.
+ *
+ * <p>This service is the bridge between the existing {@link GameEngine} and the
+ * database. The engine still owns the progression rules, while this service
+ * owns loading the correct user session, creating it when needed, saving the
+ * result, and mapping entities to DTOs for the frontend.</p>
+ */
+@Service
+@RequiredArgsConstructor
+public class GameProgressService {
+
+    private final GameSessionRepository gameSessionRepository;
+    private final GameEngine gameEngine;
+
+    /**
+     * Returns the user's existing session, or creates and starts one if none exists.
+     *
+     * @param user authenticated user
+     * @return persisted progress for the user
+     */
+    @Transactional
+    public GameProgressResponse getOrCreateProgress(User user) {
+        return toProgressResponse(getOrCreateSession(user));
+    }
+
+    /**
+     * Processes a task attempt for the authenticated user and persists the result.
+     *
+     * @param user authenticated user
+     * @param request task attempt payload
+     * @return task feedback plus updated progress
+     */
+    @Transactional
+    public TaskAttemptWithProgressResponse attemptTask(User user, TaskAttemptRequest request) {
+        GameSession session = getOrCreateSession(user);
+        TaskAttemptResponse attempt = gameEngine.attemptTask(session, request);
+        GameSession savedSession = gameSessionRepository.save(session);
+        return new TaskAttemptWithProgressResponse(attempt, toProgressResponse(savedSession));
+    }
+
+    /**
+     * Processes a task attempt and returns the legacy response shape used by the current frontend.
+     *
+     * @param user authenticated user
+     * @param request task attempt payload
+     * @return task feedback in the old top-level response format
+     */
+    @Transactional
+    public TaskAttemptResponse attemptTaskLegacy(User user, TaskAttemptRequest request) {
+        return attemptTask(user, request).attempt();
+    }
+
+    /**
+     * Finds an existing persisted session by ID.
+     *
+     * @param sessionId session ID
+     * @return persisted progress for the session
+     */
+    @Transactional
+    public GameProgressResponse getProgressBySessionId(UUID sessionId) {
+        GameSession session = gameSessionRepository.findById(sessionId)
+                .orElseThrow(() -> new GameSessionNotFoundException(sessionId.toString()));
+        return toProgressResponse(session);
+    }
+
+    /**
+     * Finds the user's session or creates a new one in the database.
+     */
+    private GameSession getOrCreateSession(User user) {
+        System.out.println("STEP 1: entering getOrCreateSession");
+    
+        var existing = gameSessionRepository.findByUserUsername(user.getUsername());
+        System.out.println("STEP 2: existing = " + existing);
+    
+        return existing.orElseGet(() -> {
+            System.out.println("STEP 3: creating new session");
+            return createSession(user);
+        });
+    }
+
+    /**
+     * Creates, starts and persists a new session for the user.
+     */
+    private GameSession createSession(User user) {
+        System.out.println("STEP 4: createSession start");
+
+        GameSession session = new GameSession(user);
+
+        System.out.println("STEP 5: before startGame");
+        gameEngine.startGame(session);
+
+        System.out.println("STEP 6: before save");
+        GameSession saved = gameSessionRepository.save(session);
+
+        System.out.println("STEP 7: saved session id = " + saved.getId());
+
+        return saved;
+    }
+
+    /**
+     * Maps a session entity to a stable DTO for frontend use.
+     */
+    private GameProgressResponse toProgressResponse(GameSession session) {
+        List<StopPointProgress> stopPoints = session.getStopPoints().stream()
+                .sorted(Comparator.comparingInt(StopPointProgress::getSequenceNumber))
+                .toList();
+
+        List<StopPointProgressResponse> stopPointResponses = IntStream.range(0, stopPoints.size())
+                .mapToObj(index -> toStopPointResponse(index, stopPoints.get(index)))
+                .toList();
+
+        return new GameProgressResponse(
+                session.getId(),
+                session.getStatus(),
+                stopPointResponses
+        );
+    }
+
+    /**
+     * Maps a stop point entity to a DTO.
+     */
+    private StopPointProgressResponse toStopPointResponse(int index, StopPointProgress stopPoint) {
+        List<TaskProgressResponse> taskResponses = stopPoint.getTasks().stream()
+                .sorted(Comparator.comparingInt(TaskProgress::getTaskNumber))
+                .map(task -> new TaskProgressResponse(
+                        task.getTaskNumber(),
+                        task.isUnlocked(),
+                        task.isCompleted()
+                ))
+                .toList();
+
+        return new StopPointProgressResponse(
+                index,
+                stopPoint.getSequenceNumber(),
+                stopPoint.getName(),
+                stopPoint.isUnlocked(),
+                stopPoint.isCompleted(),
+                taskResponses
+        );
+    }
+}
