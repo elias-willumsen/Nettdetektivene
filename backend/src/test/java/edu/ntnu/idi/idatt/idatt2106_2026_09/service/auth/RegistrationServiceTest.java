@@ -2,11 +2,16 @@ package edu.ntnu.idi.idatt.idatt2106_2026_09.service.auth;
 
 import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.auth.RegisterRequest;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.auth.RegisterResponse;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.model.avatar.AvatarAsset;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.model.enums.SystemRole;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.model.management.School;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.model.management.User;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.repository.avatar.AvatarAssetRepository;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.repository.avatar.UserAvatarRepository;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.repository.avatar.UserAvatarUnlockedAssetRepository;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.repository.managment.SchoolRepository;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.repository.managment.UserRepository;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -39,8 +44,30 @@ class RegistrationServiceTest {
     @Mock
     private PasswordEncoder passwordEncoder;
 
+    @Mock
+    private UserAvatarRepository userAvatarRepository;
+
+    @Mock
+    private AvatarAssetRepository avatarAssetRepository;
+
+    @Mock
+    private UserAvatarUnlockedAssetRepository userAvatarUnlockedAssetRepository;
+
     @InjectMocks
     private RegistrationService registrationService;
+
+    @BeforeEach
+    void setUp() {
+        AvatarAsset starterAsset = new AvatarAsset();
+        starterAsset.setAssetKey("hatt");
+
+        when(userAvatarRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+        when(avatarAssetRepository.findByAssetKeyIgnoreCaseAndAssetType_TypeNameIgnoreCaseAndActiveTrue(
+                "hatt",
+                "object"
+        )).thenReturn(Optional.of(starterAsset));
+        when(userAvatarUnlockedAssetRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+    }
 
     /**
      * Ensures new registrations set both the primary school and the
