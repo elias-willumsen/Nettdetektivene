@@ -4,7 +4,7 @@ import { useRouter } from 'vue-router'
 import { useLevelStore } from '@/stores/levelStore.ts'
 import GameHeader from '@/components/game/GameHeader.vue'
 import TaskResultPopup from '@/components/game/TaskResultPopup.vue'
-import IntroPopup from '@/views/game/IntroNote.vue'
+import IntroPopup from '@/components/game/IntroNotePopup.vue'
 
 const levelStore = useLevelStore()
 const router = useRouter()
