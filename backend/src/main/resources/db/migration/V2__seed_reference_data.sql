@@ -1,10 +1,6 @@
 -- LOCAL
 -- USE sandbox_db
 
--- REMOTE
-USE eliasaw_idatt2106_gruppe09_db;
-
-
 -- SCHOOLS
 INSERT INTO schools (school_id, school_name)
 VALUES
@@ -45,7 +41,7 @@ VALUES
     (X'00000000000000000000000000000013', 'admin1');
 
 -- CLASSROOM STUDENTS
-INSERT INTO classroom_students (classroom_id, username)
+INSERT INTO classroom_pupils (classroom_id, username)
 VALUES
     (X'00000000000000000000000000000011', 'feidafe'),
     (X'00000000000000000000000000000012', 'eliafe');

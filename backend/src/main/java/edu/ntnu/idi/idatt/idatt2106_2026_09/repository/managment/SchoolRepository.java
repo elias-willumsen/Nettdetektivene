@@ -4,6 +4,7 @@ import edu.ntnu.idi.idatt.idatt2106_2026_09.model.management.School;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -38,4 +39,10 @@ public interface SchoolRepository extends JpaRepository<School, UUID> {
     boolean existsBySchoolName(
             String schoolName
     );
+
+    /**
+     * Returns all schools ordered by name.
+     * @return all schools
+     */
+    List<School> findAllByOrderBySchoolNameAsc();
 }
