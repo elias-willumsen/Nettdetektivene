@@ -33,16 +33,16 @@ public class UserAvatar {
     private String gender = "Jente";
 
     @Column(name = "skin_color", nullable = false, length = 20)
-    private String skinColor = "#f6d347";
+    private String skinColor = "#eadb9c";
 
     @Column(name = "hair_color", nullable = false, length = 20)
-    private String hairColor = "#3d2900";
+    private String hairColor = "#000000";
 
     @Column(name = "eye_color", nullable = false, length = 20)
-    private String eyeColor = "#29c4dc";
+    private String eyeColor = "#000000";
 
     @Column(name = "clothing_color", nullable = false, length = 20)
-    private String clothingColor = "#5d55d2";
+    private String clothingColor = "#343434";
 
     @Column(name = "display_name", nullable = false, length = 31)
     private String displayName;

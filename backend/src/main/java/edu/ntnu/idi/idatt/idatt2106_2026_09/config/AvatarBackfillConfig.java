@@ -13,6 +13,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Configuration
 public class AvatarBackfillConfig {
 
+  private static final String DEFAULT_OBJECT_KEY = "detective_hat";
+
   @Bean
   @ConditionalOnProperty(
           name = "app.seed-avatar-defaults",
@@ -34,7 +36,8 @@ public class AvatarBackfillConfig {
     @Transactional
     public void backfill() {
       insertMissingUserAvatars();
-      insertMissingUnlockedHatAssets();
+      insertMissingUnlockedStarterAssets();
+      insertMissingStarterSelections();
     }
 
     private void insertMissingUserAvatars() {
@@ -63,26 +66,27 @@ public class AvatarBackfillConfig {
                 uuidToBytes(UUID.randomUUID()),
                 username,
                 "Jente",
-                "#f6d347",
-                "#3d2900",
-                "#29c4dc",
-                "#5d55d2",
+                "#eadb9c",
+                "#000000",
+                "#000000",
+                "#343434",
                 username
         );
       }
     }
 
-    private void insertMissingUnlockedHatAssets() {
+    private void insertMissingUnlockedStarterAssets() {
       var rows = jdbcTemplate.query("""
                 SELECT users.username, avatar_assets.id AS asset_id
                 FROM users
                 JOIN avatar_assets
-                    ON avatar_assets.asset_key = 'hatt'
+                    ON avatar_assets.asset_key = ?
                 LEFT JOIN user_avatar_unlocked_assets unlocked
                     ON unlocked.username = users.username
                    AND unlocked.asset_id = avatar_assets.id
                 WHERE unlocked.username IS NULL
                 """,
+              ps -> ps.setString(1, DEFAULT_OBJECT_KEY),
               (rs, rowNum) -> new UserAssetRow(
                       rs.getString("username"),
                       rs.getBytes("asset_id")
@@ -105,6 +109,45 @@ public class AvatarBackfillConfig {
       }
     }
 
+    private void insertMissingStarterSelections() {
+      var rows = jdbcTemplate.query("""
+                SELECT user_avatars.id AS avatar_id,
+                       avatar_assets.asset_type_id AS asset_type_id,
+                       avatar_assets.id AS asset_id
+                FROM user_avatars
+                JOIN avatar_assets
+                    ON avatar_assets.asset_key = ?
+                LEFT JOIN user_avatar_asset_selection selection
+                    ON selection.avatar_id = user_avatars.id
+                   AND selection.asset_type_id = avatar_assets.asset_type_id
+                WHERE selection.avatar_id IS NULL
+                """,
+              ps -> ps.setString(1, DEFAULT_OBJECT_KEY),
+              (rs, rowNum) -> new AvatarSelectionRow(
+                      rs.getBytes("avatar_id"),
+                      rs.getBytes("asset_type_id"),
+                      rs.getBytes("asset_id")
+              )
+      );
+
+      for (AvatarSelectionRow row : rows) {
+        jdbcTemplate.update("""
+                    INSERT INTO user_avatar_asset_selection (
+                        avatar_id,
+                        asset_type_id,
+                        asset_id,
+                        selected_at
+                    )
+                    VALUES (?, ?, ?, ?)
+                    """,
+                row.avatarId(),
+                row.assetTypeId(),
+                row.assetId(),
+                Timestamp.from(Instant.now())
+        );
+      }
+    }
+
     private byte[] uuidToBytes(UUID uuid) {
       byte[] bytes = new byte[16];
 
@@ -120,5 +163,7 @@ public class AvatarBackfillConfig {
     }
 
     private record UserAssetRow(String username, byte[] assetId) {}
+
+    private record AvatarSelectionRow(byte[] avatarId, byte[] assetTypeId, byte[] assetId) {}
   }
 }

@@ -5,11 +5,13 @@ import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.auth.RegisterResponse;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.auth.AuthenticationRequestException;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.model.avatar.AvatarAsset;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.model.avatar.UserAvatar;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.model.avatar.UserAvatarAssetSelection;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.model.avatar.UserAvatarUnlockedAsset;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.model.enums.SystemRole;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.model.management.School;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.model.management.User;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.repository.avatar.AvatarAssetRepository;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.repository.avatar.UserAvatarAssetSelectionRepository;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.repository.avatar.UserAvatarRepository;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.repository.avatar.UserAvatarUnlockedAssetRepository;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.repository.managment.SchoolRepository;
@@ -36,7 +38,7 @@ public class RegistrationService {
 
     static final String SUCCESS_MESSAGE =
             "Kontoen er registrert. Du kan nå logge inn med Feide mock innloggingsskjema.";
-    private static final String STARTER_OBJECT_KEY = "hatt";
+    private static final String STARTER_OBJECT_KEY = "detective_hat";
     private static final String OBJECT_TYPE = "object";
 
     private final UserRepository userRepository;
@@ -44,6 +46,7 @@ public class RegistrationService {
     private final UserAvatarRepository userAvatarRepository;
     private final AvatarAssetRepository avatarAssetRepository;
     private final UserAvatarUnlockedAssetRepository userAvatarUnlockedAssetRepository;
+    private final UserAvatarAssetSelectionRepository userAvatarAssetSelectionRepository;
     private final PasswordEncoder passwordEncoder;
 
     /**
@@ -109,6 +112,12 @@ public class RegistrationService {
         unlockedAsset.setUser(user);
         unlockedAsset.setAsset(starterAsset);
         userAvatarUnlockedAssetRepository.save(unlockedAsset);
+
+        UserAvatarAssetSelection selection = new UserAvatarAssetSelection();
+        selection.setAvatar(avatar);
+        selection.setAssetType(starterAsset.getAssetType());
+        selection.setAsset(starterAsset);
+        userAvatarAssetSelectionRepository.save(selection);
     }
 
     /**

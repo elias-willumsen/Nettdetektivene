@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import avatarIcon from '@/assets/images/avatar_icon.png'
+import { computed, onMounted, ref } from 'vue'
 import wardrobeIcon from '@/assets/images/wardrobe.svg'
 import newsquarterImage from '@/assets/images/newsquarter.png'
 import postofficeImage from '@/assets/images/postoffice.png'
@@ -12,14 +12,18 @@ import medalIcon from '@/assets/images/medalje.svg'
 import hatIcon from '@/assets/images/avatar/accessories/top_hat.svg'
 import trophyIcon from '@/assets/images/trophy.svg'
 import profileBackground from '@/assets/images/profile_background.svg'
+import AvatarFigure from '@/components/avatar/AvatarFigure.vue'
+import { avatarApi, type AvatarResponse } from '@/api/avatarService'
+import { defaultColors } from '@/components/avatar/avatarFigureConfig'
 
-const detectiveName = 'Detektiv X'
+const defaultDisplayName = localStorage.getItem('username') || 'Detektiv X'
 const collectedMedals = 3
 const totalMedals = 14
 const currentLevel = 3
 const currentXp = 1280
 const xpToNextLevel = 720
 const xpProgress = 64
+const profileAvatar = ref<AvatarResponse | null>(null)
 
 const progressStops = [
   { title: 'Nyheter', image: newsquarterImage, stars: 3, totalStars: 3, locked: false },
@@ -30,6 +34,29 @@ const progressStops = [
 
 function filledStars(total: number) {
   return Array.from({ length: total }, (_, index) => index)
+}
+
+const profileDisplayName = computed(() => profileAvatar.value?.displayName || defaultDisplayName)
+const profileGender = computed(() => profileAvatar.value?.gender || 'Jente')
+const profileAccessory = computed(() => profileAvatar.value?.equippedObjectKey || null)
+const profileColors = computed(() => ({
+  Hudfarge: profileAvatar.value?.skinColor || defaultColors.Hudfarge,
+  Hår: profileAvatar.value?.hairColor || defaultColors.Hår,
+  Øyne: profileAvatar.value?.eyeColor || defaultColors.Øyne,
+  Klær: profileAvatar.value?.clothingColor || defaultColors.Klær,
+}))
+
+onMounted(() => {
+  void loadProfileAvatar()
+})
+
+async function loadProfileAvatar() {
+  try {
+    const response = await avatarApi.getMine()
+    profileAvatar.value = response.data
+  } catch {
+    profileAvatar.value = null
+  }
 }
 </script>
 
@@ -49,10 +76,16 @@ function filledStars(total: number) {
             <div class="ui-tape tape tape-right"></div>
 
             <div class="surface-frame portrait-frame">
-              <img :src="avatarIcon" alt="Avatar" class="portrait-image" />
+              <div class="portrait-figure-shell">
+                <AvatarFigure
+                  :gender="profileGender"
+                  :colors="profileColors"
+                  :equipped-accessory-key="profileAccessory"
+                />
+              </div>
             </div>
 
-            <p class="detective-name">{{ detectiveName }}</p>
+            <p class="detective-name">{{ profileDisplayName }}</p>
           </article>
 
           <router-link to="/pupil/avatar" class="surface-card wardrobe-card">
@@ -195,17 +228,16 @@ function filledStars(total: number) {
 }
 
 .portrait-frame {
-  aspect-ratio: 1 / 1.12;
+  aspect-ratio: 1 / 1.42;
   display: flex;
   align-items: center;
   justify-content: center;
   margin-bottom: 0.75rem;
-  padding: 0.75rem;
+  padding: 0.45rem 0.75rem 0.3rem;
 }
 
-.portrait-image {
-  width: min(100%, 230px);
-  height: auto;
+.portrait-figure-shell {
+  width: min(100%, 190px);
 }
 
 .detective-name {
