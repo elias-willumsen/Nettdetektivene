@@ -1,25 +1,33 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import BasicIntro from '../common/BasicIntro.vue';
+import BasicIntro from '../common/BasicIntro.vue'
 import AvatarFigure from '@/components/avatar/AvatarFigure.vue'
 import { avatarApi, type AvatarResponse } from '@/api/avatarService'
 import { defaultColors } from '@/components/avatar/avatarFigureConfig'
+import { useHelpStore } from '@/stores/helpStore'
 
 const router = useRouter()
+const helpStore = useHelpStore()
+
 const showIntro = ref(false)
 const menuAvatar = ref<AvatarResponse | null>(null)
 
 const steps = [
-  {compId: "#contentBodyId", characterPos: "", txt:"Dette er hovedkartet :) Trykk på skjermen for å fortsette"},
-  { compId: "#divProfile", characterPos: "right", txt: "Trykk her for å åpne din profil"},{ compId: "#picMap", characterPos: "down", txt: "Dette er hovedkartet, hvor spillene befinner seg"},
-  { compId: "#divMedal", characterPos: "right", txt: "Dette er medaljene dine"},{ compId: "#divTask", characterPos: "right", txt: "Dette er målet ditt"},
-  { compId: "#divHelp", characterPos: "right", txt: "Trykk på denne for å se meg igjen"},{ compId: "#divNote", characterPos: "right", txt: "Dette er dine notater"},
-  { compId: "#divMystery", characterPos: "right", txt: "Denne funker ikke:("}, { compId: "#divLeader", characterPos: "right", txt: "Her ser du hvilket klasserom som leder"},
+  { compId: '#contentBodyId', characterPos: '', txt: 'Dette er hovedkartet :) Trykk på skjermen for å fortsette' },
+  { compId: '#divProfile', characterPos: 'right', txt: 'Trykk her for å åpne din profil' },
+  { compId: '#picMap', characterPos: 'down', txt: 'Dette er hovedkartet, hvor spillene befinner seg' },
+  { compId: '#divMedal', characterPos: 'right', txt: 'Dette er medaljene dine' },
+  { compId: '#divTask', characterPos: 'right', txt: 'Dette er målet ditt' },
+  { compId: '#divHelp', characterPos: 'right', txt: 'Trykk på denne for å se meg igjen' },
+  { compId: '#divNote', characterPos: 'right', txt: 'Dette er dine notater' },
+  { compId: '#divMystery', characterPos: 'right', txt: 'Her finner du ukens mysterium' },
+  { compId: '#divLeader', characterPos: 'right', txt: 'Her ser du hvilket klasserom som leder' },
 ]
 
 const menuGender = computed(() => menuAvatar.value?.gender || 'Jente')
 const menuAccessory = computed(() => menuAvatar.value?.equippedObjectKey || null)
+
 const menuColors = computed(() => ({
   Hudfarge: menuAvatar.value?.skinColor || defaultColors.Hudfarge,
   Hår: menuAvatar.value?.hairColor || defaultColors.Hår,
@@ -28,6 +36,7 @@ const menuColors = computed(() => ({
 }))
 
 onMounted(() => {
+  helpStore.clearHelpContent()
   void loadMenuAvatar()
 })
 
@@ -39,7 +48,6 @@ async function loadMenuAvatar() {
     menuAvatar.value = null
   }
 }
-
 </script>
 <template>
   <teleport to="body">

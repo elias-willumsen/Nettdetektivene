@@ -24,6 +24,7 @@
 import { computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { useAudioStore } from '@/stores/audioStore'
+import { useHelpStore } from '@/stores/helpStore'
 import backgroundMusic from '@/assets/audio/Gruppe9.wav'
 import PupilNavbar from '@/components/pupil/PupilNavbar.vue'
 
@@ -49,10 +50,10 @@ const layoutStyle = computed(() => (props.bgImage ? { '--page-bg': `url(${props.
 onMounted(() => {
   audio.init(backgroundMusic)
 
-  // Browsers block autoplay until the user interacts, start on first click/keypress
   const start = () => {
     audio.play()
   }
+
   window.addEventListener('click', start, { once: true })
   window.addEventListener('keydown', start, { once: true })
 })
