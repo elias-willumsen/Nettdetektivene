@@ -82,6 +82,10 @@ class GameControllerTest {
         when(authenticatedUserResolver.resolve(any(Authentication.class))).thenReturn(user);
     }
 
+    /**
+     * Ensures that the legacy startSession endpoint returns the expected JSON payload.
+     * @throws Exception if any request fails
+     */
     @Test
     void startSession_shouldKeepLegacyEndpointAndReturnPersistedSessionId() throws Exception {
         when(gameProgressService.getOrCreateProgress(user)).thenReturn(progress);
@@ -93,6 +97,10 @@ class GameControllerTest {
                 .andExpect(content().string("\"" + sessionId + "\""));
     }
 
+    /**
+     * Ensures that the new startSession endpoint returns the expected JSON payload.
+     * @throws Exception if any request fails
+     */
     @Test
     void getSession_withExistingId_shouldReturnLegacySessionIdShape() throws Exception {
         when(gameProgressService.getProgressBySessionId(sessionId)).thenReturn(progress);
@@ -102,6 +110,10 @@ class GameControllerTest {
                 .andExpect(content().string("\"" + sessionId + "\""));
     }
 
+    /**
+     * Ensures that the new startSession endpoint returns 404 when the session does not exist.
+     * @throws Exception if any request fails
+     */
     @Test
     void getSession_withUnknownId_shouldReturn404() throws Exception {
         UUID unknownId = UUID.randomUUID();
@@ -112,6 +124,10 @@ class GameControllerTest {
                 .andExpect(status().isNotFound());
     }
 
+    /**
+     * Ensures that the legacy submitTask endpoint returns the expected JSON payload.
+     * @throws Exception if any request fails
+     */
     @Test
     void submitTask_legacyEndpoint_shouldReturnTopLevelTaskAttemptResponse() throws Exception {
         TaskAttemptRequest request = new TaskAttemptRequest(0, 1, true, null);
@@ -137,6 +153,10 @@ class GameControllerTest {
                 .andExpect(jsonPath("$.progress").doesNotExist());
     }
 
+    /**
+     * Ensures that the legacy submitTask endpoint returns the expected JSON payload when the task is incorrect.
+     * @throws Exception if any request fails
+     */
     @Test
     void submitTask_legacyEndpoint_withIncorrectAnswer_shouldReturnRetryFeedback() throws Exception {
         TaskAttemptRequest request = new TaskAttemptRequest(0, 1, false, "CLICKED_SUSPICIOUS_LINK");
@@ -162,6 +182,10 @@ class GameControllerTest {
                 .andExpect(jsonPath("$.explanation").value("Du klikket på en mistenkelig lenke."));
     }
 
+    /**
+     * Ensures that the legacy submitTask endpoint returns 404 when the session does not exist.
+     * @throws Exception if any request fails
+     */
     @Test
     void submitTask_legacyEndpoint_whenStopPointLocked_shouldReturn409() throws Exception {
         TaskAttemptRequest request = new TaskAttemptRequest(1, 1, true, null);
@@ -175,6 +199,10 @@ class GameControllerTest {
                 .andExpect(status().isConflict());
     }
 
+    /**
+     * Ensures that the legacy submitTask endpoint returns 404 when the session does not exist.
+     * @throws Exception if any request fails
+     */
     @Test
     void submitTask_legacyEndpoint_whenTaskLocked_shouldReturn409() throws Exception {
         TaskAttemptRequest request = new TaskAttemptRequest(0, 2, true, null);
@@ -188,6 +216,10 @@ class GameControllerTest {
                 .andExpect(status().isConflict());
     }
 
+    /**
+     * Ensures that the legacy submitTask endpoint returns 404 when the session does not exist.
+     * @throws Exception if any request fails
+     */
     @Test
     void submitTask_legacyEndpoint_whenTaskAlreadyCompleted_shouldReturn409() throws Exception {
         TaskAttemptRequest request = new TaskAttemptRequest(0, 1, true, null);
@@ -201,6 +233,10 @@ class GameControllerTest {
                 .andExpect(status().isConflict());
     }
 
+    /**
+     * Ensures that the legacy submitTask endpoint returns 400 when the stopPointIndex is out of range.
+     * @throws Exception if any request fails
+     */
     @Test
     void submitTask_legacyEndpoint_withOutOfRangeIndex_shouldReturn400() throws Exception {
         TaskAttemptRequest request = new TaskAttemptRequest(99, 1, true, null);
@@ -214,6 +250,10 @@ class GameControllerTest {
                 .andExpect(status().isBadRequest());
     }
 
+    /**
+     * Ensures that the legacy submitTask endpoint returns 400 when the payload is invalid.
+     * @throws Exception if any request fails
+     */
     @Test
     void submitTask_legacyEndpoint_withInvalidPayload_shouldReturn400() throws Exception {
         String invalidPayload = """
@@ -231,6 +271,10 @@ class GameControllerTest {
                 .andExpect(status().isBadRequest());
     }
 
+    /**
+     * Ensures that the new getCurrentSession endpoint returns the expected JSON payload.
+     * @throws Exception if any request fails
+     */
     @Test
     void getCurrentSession_newEndpoint_shouldReturnFullProgress() throws Exception {
         when(gameProgressService.getOrCreateProgress(user)).thenReturn(progress);
@@ -244,6 +288,10 @@ class GameControllerTest {
                 .andExpect(jsonPath("$.stopPoints[0].tasks[0].taskNumber").value(1));
     }
 
+    /**
+     * Ensures that the new submitTask endpoint returns the expected JSON payload.
+     * @throws Exception if any request fails
+     */
     @Test
     void submitTask_newEndpoint_shouldReturnAttemptAndUpdatedProgress() throws Exception {
         TaskAttemptRequest request = new TaskAttemptRequest(0, 1, true, null);
@@ -268,6 +316,11 @@ class GameControllerTest {
                 .andExpect(jsonPath("$.progress.sessionId").value(sessionId.toString()));
     }
 
+    /**
+     * Creates a sample progress response for testing.
+     * @param sessionId the session id
+     * @return the sample progress response
+     */
     private GameProgressResponse sampleProgress(UUID sessionId) {
         return new GameProgressResponse(
                 sessionId,

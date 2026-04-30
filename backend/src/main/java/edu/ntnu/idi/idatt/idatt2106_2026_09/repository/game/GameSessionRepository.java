@@ -11,9 +11,19 @@ import java.util.UUID;
 @Repository
 public interface GameSessionRepository extends JpaRepository<GameSession, UUID> {
 
+    /**
+     * Finds a game session by its user username.
+     * @param username user username
+     * @return optional game session
+     */
     @EntityGraph(attributePaths = {"stopPoints"})
     Optional<GameSession> findByUserUsername(String username);
 
+    /**
+     * Finds a game session by its identifier.
+     * @param id must not be {@literal null}.
+     * @return the game session with the given identifier or {@literal Optional#empty()} if none found.
+     */
     @Override
     @EntityGraph(attributePaths = {"stopPoints"})
     Optional<GameSession> findById(UUID id);
