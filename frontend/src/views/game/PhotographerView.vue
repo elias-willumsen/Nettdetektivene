@@ -6,9 +6,11 @@ import { useGameStore } from '@/stores/gameStore'
 import GameHeader from '@/components/game/GameHeader.vue'
 import TaskResultPopup from '@/components/game/TaskResultPopup.vue'
 import IntroPopup from '@/components/game/IntroNotePopup.vue'
+import { useHelpStore } from '@/stores/helpStore'
 
 const router = useRouter()
 const levelStore = useLevelStore()
+const helpStore = useHelpStore()
 const gameStore = useGameStore()
 
 const showPopup = ref(false)
@@ -45,8 +47,17 @@ onMounted(async () => {
     : gameStore.getCurrentTaskNumber(STOP_POINT_INDEX, 1)
 
   await levelStore.fetchIntroNote(LOCATION_ID)
+  
   if (levelStore.introNote) {
     showIntroPopup.value = true
+  
+    helpStore.setHelpContent({
+      title: levelStore.introNote.title,
+      text: levelStore.introNote.text,
+      img: levelStore.introNote.img,
+      buttonColor: '#3498db',
+      backgroundColor: '#e1f5fe',
+    })
   }
 
   await loadLevel()

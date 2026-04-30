@@ -1,4 +1,17 @@
 <script setup lang="ts">
+import { onMounted } from 'vue'
+import { useHelpStore } from '@/stores/helpStore'
+
+const helpStore = useHelpStore()
+
+onMounted(() => {
+  helpStore.setHelpContent({
+    title: 'Spillkart',
+    text: 'Her kan du velge hvilket stoppested du vil gå til. Spillene skal spilles i rekkefølgen Nyhetskvartalet, Fotografen, Postkontoret og Datasenteret. Når et stoppested er fullført, kan du gå tilbake og spille det på nytt.',
+    buttonColor: '#caa400',
+    backgroundColor: '#fff8cf',
+  })
+})
 </script>
 
 <template>
