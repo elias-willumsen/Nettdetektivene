@@ -33,25 +33,25 @@ class StopPointServiceTest {
 
     @Test
     void getPathStops_shouldReturnEmptyListWhenNoStopsExist() {
-        when(stopPointRepository.findAll()).thenReturn(List.of());
+        when(stopPointRepository.findAllByOrderBySortOrderAsc()).thenReturn(List.of());
         when(completedStopRepository.findByIdUsername("pupil")).thenReturn(List.of());
 
         List<StopPointResponseStripped> result = stopPointService.getPathStops("pupil");
 
         assertTrue(result.isEmpty());
-        verify(stopPointRepository).findAll();
+        verify(stopPointRepository).findAllByOrderBySortOrderAsc();
         verify(completedStopRepository).findByIdUsername("pupil");
     }
 
     @Test
-    void getPathStops_shouldMapMultipleStopsAndMarkCompletedOnesAsLocked() {
+    void getPathStops_shouldUnlockCompletedStopsAndTheNextStop() {
         UUID completedStopId = UUID.randomUUID();
         UUID remainingStopId = UUID.randomUUID();
 
-        StopPointStripped completedStop = stopPoint(completedStopId, "Stop 1", "/assets/stop-1.png");
-        StopPointStripped remainingStop = stopPoint(remainingStopId, "Stop 2", "/assets/stop-2.png");
+        StopPointStripped completedStop = stopPoint(completedStopId, "Stop 1", "/assets/stop-1.png", 1);
+        StopPointStripped remainingStop = stopPoint(remainingStopId, "Stop 2", "/assets/stop-2.png", 2);
 
-        when(stopPointRepository.findAll()).thenReturn(List.of(completedStop, remainingStop));
+        when(stopPointRepository.findAllByOrderBySortOrderAsc()).thenReturn(List.of(completedStop, remainingStop));
         when(completedStopRepository.findByIdUsername("pupil")).thenReturn(List.of(
                 completedStop("pupil", completedStop)
         ));
@@ -59,12 +59,39 @@ class StopPointServiceTest {
         List<StopPointResponseStripped> result = stopPointService.getPathStops("pupil");
 
         assertEquals(2, result.size());
-        assertEquals(new StopPointResponseStripped("Stop 1", "/assets/stop-1.png", true), result.get(0));
+        assertEquals(new StopPointResponseStripped("Stop 1", "/assets/stop-1.png", false), result.get(0));
         assertEquals(new StopPointResponseStripped("Stop 2", "/assets/stop-2.png", false), result.get(1));
     }
 
-    private StopPointStripped stopPoint(UUID id, String title, String assetUrl) {
-        return new StopPointStripped(id, title, assetUrl);
+    @Test
+    void getPathStops_shouldKeepInsertedStopsBeforeProgressUnlocked() {
+        StopPointStripped firstStop = stopPoint(UUID.randomUUID(), "Stop 1", "/assets/stop-1.png", 1);
+        StopPointStripped insertedStop = stopPoint(UUID.randomUUID(), "Inserted Stop", "/assets/stop-inserted.png", 2);
+        StopPointStripped completedStop = stopPoint(UUID.randomUUID(), "Stop 2", "/assets/stop-2.png", 3);
+        StopPointStripped nextStop = stopPoint(UUID.randomUUID(), "Stop 3", "/assets/stop-3.png", 4);
+        StopPointStripped lockedStop = stopPoint(UUID.randomUUID(), "Stop 4", "/assets/stop-4.png", 5);
+
+        when(stopPointRepository.findAllByOrderBySortOrderAsc()).thenReturn(
+                List.of(firstStop, insertedStop, completedStop, nextStop, lockedStop)
+        );
+        when(completedStopRepository.findByIdUsername("pupil")).thenReturn(List.of(
+                completedStop("pupil", firstStop),
+                completedStop("pupil", completedStop)
+        ));
+
+        List<StopPointResponseStripped> result = stopPointService.getPathStops("pupil");
+
+        assertEquals(List.of(
+                new StopPointResponseStripped("Stop 1", "/assets/stop-1.png", false),
+                new StopPointResponseStripped("Inserted Stop", "/assets/stop-inserted.png", false),
+                new StopPointResponseStripped("Stop 2", "/assets/stop-2.png", false),
+                new StopPointResponseStripped("Stop 3", "/assets/stop-3.png", false),
+                new StopPointResponseStripped("Stop 4", "/assets/stop-4.png", true)
+        ), result);
+    }
+
+    private StopPointStripped stopPoint(UUID id, String title, String assetUrl, int sortOrder) {
+        return new StopPointStripped(id, title, assetUrl, sortOrder);
     }
 
     private CompletedStopPointStripped completedStop(String username, StopPointStripped stopPoint) {

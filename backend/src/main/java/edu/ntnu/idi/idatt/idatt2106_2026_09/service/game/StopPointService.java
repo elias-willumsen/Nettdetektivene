@@ -1,6 +1,7 @@
 package edu.ntnu.idi.idatt.idatt2106_2026_09.service.game;
 
 import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.stopPoint.StopPointResponseStripped;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.model.game.unlockedStop.StopPointStripped;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.repository.game.CompletedStopRepository;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.repository.game.StopPointRepository;
 import lombok.RequiredArgsConstructor;
@@ -9,6 +10,7 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.IntStream;
 import java.util.stream.Collectors;
 
 @Service
@@ -19,18 +21,32 @@ public class StopPointService {
   private final CompletedStopRepository completedStopRepository;
 
   public List<StopPointResponseStripped> getPathStops(String username) {
+    List<StopPointStripped> orderedStops = pathStopRepository.findAllByOrderBySortOrderAsc();
     Set<UUID> completedStopIds = completedStopRepository.findByIdUsername(username)
             .stream()
             .map(completedStop -> completedStop.getStop().getId())
             .collect(Collectors.toSet());
+    int highestCompletedIndex = -1;
 
-    return pathStopRepository.findAll()
-            .stream()
-            .map(pathStop -> new StopPointResponseStripped(
-                    pathStop.getTitle(),
-                    pathStop.getAssetUrl(),
-                    completedStopIds.contains(pathStop.getId())
-            ))
+    for (int i = 0; i < orderedStops.size(); i++) {
+      if (completedStopIds.contains(orderedStops.get(i).getId())) {
+        highestCompletedIndex = i;
+      }
+    }
+
+    int unlockedThroughIndex = highestCompletedIndex + 1;
+
+    return IntStream.range(0, orderedStops.size())
+            .mapToObj(stopIndex -> {
+              StopPointStripped pathStop = orderedStops.get(stopIndex);
+              boolean locked = stopIndex > unlockedThroughIndex;
+
+              return new StopPointResponseStripped(
+                      pathStop.getTitle(),
+                      pathStop.getAssetUrl(),
+                      locked
+              );
+            })
             .toList();
   }
 }

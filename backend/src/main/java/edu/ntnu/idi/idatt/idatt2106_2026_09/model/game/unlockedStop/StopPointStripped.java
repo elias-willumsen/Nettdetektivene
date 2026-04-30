@@ -34,4 +34,11 @@ public class StopPointStripped {
   @Setter
   @Column(name = "asset_url", updatable = false, length = ValidationConstants.ASSET_NAME_MAX)
   private String assetUrl;
+
+  @Column(name = "sort_order", updatable = false)
+  private int sortOrder;
+
+  public StopPointStripped(UUID id, String title, String assetUrl) {
+    this(id, title, assetUrl, 0);
+  }
 }
