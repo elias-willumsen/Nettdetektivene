@@ -4,7 +4,6 @@ import { useRouter } from "vue-router";
 import { useLevelStore } from "@/stores/levelStore.ts";
 import GameHeader from "@/components/game/GameHeader.vue";
 import TaskResultPopup from "@/components/game/TaskResultPopup.vue";
-import IntroPopup from "@/components/game/IntroNotePopup.vue";
 
 const props = defineProps<{
   levelData: any;
@@ -35,6 +34,7 @@ const fallingEmails = ref<any[]>([]);
 const catcherX = ref(50);
 const gameActive = ref(false);
 const catchCount = ref(0);
+const missCount = ref(0);
 let gameLoop: number;
 let spawnTimer: any;
 
@@ -127,6 +127,7 @@ const startEmailGame = () => {
   stopEmailGame();
   gameActive.value = true;
   catchCount.value = 0;
+  missCount.value = 0;
   fallingEmails.value = [];
   spawnTimer = setInterval(() => {
     if (!gameActive.value) return;
@@ -145,18 +146,30 @@ const startEmailGame = () => {
     if (!gameActive.value) return;
     fallingEmails.value.forEach((email) => {
       email.y += email.speed;
+
       if (email.y > 70 && email.y < 85 && Math.abs(email.x - catcherX.value) < 15) {
         if (!email.isCorrect) {
           catchCount.value++;
           removeEmail(email.id);
-          if (catchCount.value >= 3) triggerWin();
+          if (catchCount.value >= 10) triggerWin();
         } else {
-          triggerLoss("Oops! Du kastet en viktig e-post!");
+          missCount.value++;
+          removeEmail(email.id);
+          if (missCount.value >= 3) {
+            triggerLoss("Du kastet for mange viktige e-poster!");
+          }
         }
       }
       if (email.y > 105) {
-        if (!email.isCorrect) triggerLoss("En farlig e-post slapp forbi deg!");
-        else removeEmail(email.id);
+        if (!email.isCorrect) {
+          missCount.value++;
+          removeEmail(email.id);
+          if (missCount.value >= 3) {
+            triggerLoss("En farlig e-post snek seg inn i systemet!");
+          }
+        } else {
+          removeEmail(email.id);
+        }
       }
     });
     gameLoop = requestAnimationFrame(update);
@@ -232,7 +245,6 @@ const handlePrimaryAction = async () => {
     if (props.levelData?.taskType === "EMAIL_SORTING") startEmailGame();
   }
 };
-
 const goToMap = () => {
   router.push("/pupil/game-map");
 };
@@ -259,7 +271,7 @@ const goToMap = () => {
         <template v-if="props.levelData?.taskType === 'NEWS_SORTING'">
           <div class="drop-zone archive" :class="{ highlight: cardX < -100 }">
             <img :src="getImageUrl('folder.svg')" class="zone-img" />
-            <span>EKTE</span>
+            <span>BEHOLD</span>
           </div>
           <div class="card-area">
             <div
@@ -277,20 +289,24 @@ const goToMap = () => {
           </div>
           <div class="drop-zone shredder" :class="{ highlight: cardX > 100 }">
             <img :src="getImageUrl('trash.svg')" class="zone-img" />
-            <span>FALSK</span>
+            <span>KAST</span>
           </div>
         </template>
 
         <template v-else-if="props.levelData?.taskType === 'EMAIL_SORTING'">
           <div class="email-stage">
+
+            <div class="game-ui">
+              <div class="catch-counter">Fanget: {{ catchCount }}</div>
+              <div class="miss-lives">
+                <span v-for="n in 3" :key="n" :class="{ 'active-x': n <= missCount }">
+                  {{ n <= missCount ? 'X' : 'O' }}
+                </span>
+              </div>
+            </div>
+
             <div v-for="email in fallingEmails" :key="email.id" class="falling-item" :style="{ left: email.x + '%', top: email.y + '%' }">
               <div class="email-bubble">📧 {{ email.title }}</div>
-            </div>
-            <div class="catcher-container" :style="{ left: catcherX + '%' }">
-              <div class="catcher-visual">
-                <img :src="getImageUrl('trash.svg')" class="catcher-img" />
-                <div class="catcher-label">SØPPEL</div>
-              </div>
             </div>
             <div class="slider-track">
               <input type="range" v-model="catcherX" min="10" max="90" class="game-slider" />
@@ -305,7 +321,7 @@ const goToMap = () => {
               <div v-for="errId in foundErrors" :key="errId" class="success-marker" :style="{ left: getDetectorData.errors.find((i:any)=>i.id===errId).x + '%', top: getDetectorData.errors.find((i:any)=>i.id===errId).y + '%' }">🔍</div>
               <div class="flashlight" :style="{ left: magnifierPos.x + 'px', top: magnifierPos.y + 'px' }"></div>
             </div>
-            <div class="progress-counter" v-if="getDetectorData">BEVIS FUNNET: {{ foundErrors.length }} / {{ getDetectorData.errors.length }}</div>
+            <div class="progress-counter" v-if="getDetectorData">Bevis funnet: {{ foundErrors.length }} / {{ getDetectorData.errors.length }}</div>
           </div>
         </template>
       </div>
@@ -327,13 +343,13 @@ const goToMap = () => {
 <style scoped>
 .datacenter-page {
   width: 100%;
-  height: 100vh;
-  background: #dcd9ea;
+  height: calc(100vh - 120px);
   overflow: hidden;
   touch-action: none;
   display: flex;
   justify-content: center;
-}.page-container {
+}
+.page-container {
    width: 100%;
    max-width: 1200px;
    height: 100%;
@@ -345,28 +361,29 @@ const goToMap = () => {
   flex: 1;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 0 40px;
+  justify-content: center;
+  padding: 20px 40px;
   position: relative;
-  margin-top: 20px;
-  margin-bottom: 120px;
+  overflow: hidden;
 }
 
 .news-card {
-  width: 380px;
+  width: 25vw;
   background: white;
   color: #333;
   padding: 40px;
-  border-radius: 15px;
+  border-radius: 5px;
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
   cursor: grab;
   text-align: center;
+  font-family: 'Georgia', serif;
+  font-weight: bold;
 }
 
 .drop-zone {
-  width: 160px;
-  height: 160px;
-  border: 3px dashed rgba(255, 255, 255, 0.2);
+  width: 200px;
+  height: 200px;
+  border: 3px dashed rgba(255, 255, 255, 0.3);
   border-radius: 20px;
   display: flex;
   flex-direction: column;
@@ -377,8 +394,25 @@ const goToMap = () => {
 }
 
 .zone-img {
-  width: 70px;
+  width: 100px;
   margin-bottom: 10px;
+}
+.drop-zone.highlight {
+  border-style: solid;
+  transition: all 0.2s ease;
+  transform: scale(1.05);
+}
+
+.drop-zone.archive.highlight {
+  background-color: rgba(74, 222, 128, 0.8);
+  border-color: #22c55e;
+  color: #052e16;
+}
+
+.drop-zone.shredder.highlight {
+  background-color: rgba(255, 77, 77, 0.8);
+  border-color: #ef4444;
+  color: #450a0a;
 }
 
 .email-stage {
@@ -386,13 +420,51 @@ const goToMap = () => {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: rgba(0, 0, 0, 0.3);
+  background: rgb(143, 134, 175);
   border-radius: 30px;
+  margin-bottom: 10px;
+}
+.game-ui {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  right: 20px;
+  display: flex;
+  justify-content: space-between;
+  z-index: 20;
+  pointer-events: none;
 }
 
+.catch-counter {
+  background: #8166E0;
+  color: white;
+  padding: 5px 15px;
+  border-radius: 10px;
+  font-weight: bold;
+}
+
+.miss-lives {
+  display: flex;
+  gap: 10px;
+  font-size: 1.5rem;
+  font-weight: 900;
+  color: rgba(255, 255, 255, 0.3);
+}
+
+.active-x {
+  color: #ff4d4d;
+  text-shadow: 0 0 10px rgba(255, 77, 77, 0.8);
+  animation: shake 0.2s ease-in-out;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
 .falling-item {
   position: absolute;
-  width: 300px;
+  width: 250px;
   transform: translateX(-50%);
   z-index: 5;
   pointer-events: none;
@@ -402,30 +474,17 @@ const goToMap = () => {
   background: white;
   color: #301f53;
   padding: 20px 25px;
-  border-radius: 15px;
-  font-size: 1.4rem;
-  font-weight: 800;
+  font-size: 1.2rem;
+  font-weight: 600;
   border: 3px solid #8166E0;
-}
-
-.catcher-container {
-  position: absolute;
-  bottom: 100px;
-  width: 120px;
-  transform: translateX(-50%);
-  z-index: 10;
-}
-
-.catcher-img {
-  width: 110px;
 }
 
 .slider-track {
   position: absolute;
-  bottom: 40px;
+  bottom: 30px;
   left: 10%;
   width: 80%;
-  height: 60px;
+  height: 50px;
   display: flex;
   align-items: center;
 }
@@ -434,18 +493,27 @@ const goToMap = () => {
   width: 100%;
   -webkit-appearance: none;
   background: rgba(255, 255, 255, 0.2);
-  height: 15px;
-  border-radius: 10px;
+  height: 12px;
+  border-radius: 8px;
 }
 
 .game-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
-  width: 45px;
-  height: 45px;
-  background: #8166E0;
-  border-radius: 50%;
-  border: 4px solid white;
-  cursor: pointer;
+  width: 80px;
+  height: 80px;
+  background: url('@/assets/images/trash.svg') no-repeat center;
+  background-size: contain;
+  cursor: grab;
+  border: none;
+}
+
+.game-slider::-moz-range-thumb {
+  width: 80px;
+  height: 80px;
+  background: url('@/assets/images/trash.svg') no-repeat center;
+  background-size: contain;
+  cursor: grab;
+  border: none;
 }
 
 .detector-stage {
@@ -454,32 +522,34 @@ const goToMap = () => {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   cursor: none;
 }
 
 .image-box {
   position: relative;
-  width: 95%;
-  max-width: 950px;
+  height: 80vh;
+  width: auto;
   aspect-ratio: 16 / 9;
   border: 5px solid #8166E0;
-  border-radius: 20px;
   overflow: hidden;
   background: #000;
+  margin: 0 auto;
 }
 
 .detective-img {
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
   opacity: 0.35;
   filter: brightness(0.6);
+  display: block;
 }
 
 .flashlight {
   position: fixed;
-  width: 220px;
-  height: 220px;
+  width: 9vw;
+  height: 9vw;
   border-radius: 50%;
   pointer-events: none;
   transform: translate(-50%, -50%);
@@ -498,13 +568,14 @@ const goToMap = () => {
 }
 
 .progress-counter {
-  margin-top: 20px;
+  margin-top: 10px;
   background: #8166E0;
   color: white;
-  padding: 10px 40px;
-  border-radius: 30px;
-  font-weight: 900;
-  font-size: 1.6rem;
+  padding: 10px 30px;
+  margin-bottom: 30px;
+  border-radius: 20px;
+  font-weight: 800;
+  font-size: 1.2rem;
 }
 
 @keyframes pulse {

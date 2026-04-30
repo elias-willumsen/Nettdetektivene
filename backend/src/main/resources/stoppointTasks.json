@@ -10,7 +10,7 @@
           "level": 1,
           "taskType": "ARTICLE_CHOICE",
           "description": "Clickbait prøver å lure deg. Finn artikkelen som er en ekte nyhet.",
-          "explanation": "Artikkel A er typisk 'clickbait'. Den bruker store bokstaver og lover deg noe utrolig for å lure deg til å klikke. Ekte nyheter (B) forteller deg hva saken handler om allerede i overskriften.",
+          "explanation": "Artikkel A er typisk 'clickbait'. Den bruker store bokstaver og lover deg noe utrolig for å lure deg til å klikke. Ekte nyheter forteller deg hva saken handler om allerede i overskriften.",
           "content": [
             {
               "articleId": 1,
@@ -405,12 +405,26 @@
               "title": "FRA: Lotto-online | Du vant 1 000 000kr!",
               "isCorrect": false,
               "explanation": "For godt til å være sant... dessverre"
-            }
-          ,
+            },
             {
               "title": "FRA: Sikk3rhet | Passordet ditt ble lekket, klikk her for å lage nytt.",
               "isCorrect": false,
               "explanation": "Sikk3rhet var et uvanlig navn på en avsender..."
+            },
+            {
+              "title": "FRA: Lisa P. | Frist for matte lekse er på fredag",
+              "isCorrect": true,
+              "explanation": "Dette er en vanlig melding fra læreren."
+            },
+            {
+              "title": "FRA: Prins | Send penger, så får du dobbelt tilbake",
+              "isCorrect": false,
+              "explanation": "For godt til å være sant... dessverre"
+            },
+            {
+              "title": "FRA: Lego.dk | Takk for din bestilling!",
+              "isCorrect": true,
+              "explanation": "Helt vanlig. Lego takker deg for din bestilling. Lek i vei!"
             }
           ]
         },
@@ -428,7 +442,7 @@
                 { "id": "err3", "x": 50, "y": 45, "explanation": "Enhjørning horn" },
                 { "id": "err4", "x": 88, "y": 71, "explanation": "Geit med hånd" },
                 { "id": "err5", "x": 91, "y": 27, "explanation": "Eple i lufta" },
-                { "id": "err6", "x": 30, "y": 39, "explanation": "Sklie slutter feil" }
+                { "id": "err6", "x": 30, "y": 42, "explanation": "Sklie slutter feil" }
               ]
             }
           ]
