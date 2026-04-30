@@ -18,18 +18,27 @@
 
     <footer class="bottom-bar">
       <div class="left-controls">
-        <!-- Avatar / profil -->
-        <button
-          class="icon-btn"
-          @mouseenter="audio.speak('Min profil')"
-          @mouseleave="audio.cancelSpeak()"
-        >
-          <router-link to="/pupil/profile">
-            <img src="@/assets/images/avatar_icon.png" alt="Min profil" class="avatar-img" />
+        <div class="profile-control">
+          <router-link
+            to="/pupil/profile"
+            class="profile-link"
+            aria-label="Min profil"
+            @mouseenter="audio.speak('Min profil')"
+            @mouseleave="audio.cancelSpeak()"
+          >
+            <div class="avatar-footer-viewport">
+              <div class="avatar-footer-figure">
+                <AvatarFigure
+                  :gender="footerGender"
+                  :colors="footerColors"
+                  :equipped-accessory-key="footerAccessory"
+                />
+              </div>
+            </div>
           </router-link>
-        </button>
+          <span class="profile-display-name">{{ footerDisplayName }}</span>
+        </div>
 
-        <!-- TTS toggle (speaker icon) -->
         <button
           class="icon-btn"
           :title="audio.isTtsEnabled ? 'Slå av opplesing' : 'Slå på opplesing'"
@@ -46,9 +55,7 @@
           />
         </button>
 
-        <!-- Music: icon + inline volume slider in one hover group -->
         <div class="music-control" @mouseenter="showVolume = true" @mouseleave="showVolume = false">
-          <!-- Music toggle button -->
           <button
             class="icon-btn music-btn"
             :title="audio.isMuted ? 'Slå på musikk' : 'Slå av musikk'"
@@ -63,10 +70,6 @@
             />
           </button>
 
-          <!--
-            Volume slider, slides in HORIZONTALLY next to the button, no space upwards.
-            Stays entirely inside the bottom bar; no clipping issues.
-          -->
           <div class="volume-tray" :class="{ open: showVolume }" aria-label="Volum">
             <span class="vol-emoji" aria-hidden="true">🔇</span>
             <input
@@ -108,15 +111,20 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, onMounted } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useAudioStore } from '@/stores/audioStore'
 import backgroundMusic from '@/assets/audio/Gruppe9.wav'
+import AvatarFigure from '@/components/avatar/AvatarFigure.vue'
+import { avatarApi, type AvatarResponse } from '@/api/avatarService'
+import { defaultColors } from '@/components/avatar/avatarFigureConfig'
 
 const route = useRoute()
 const audio = useAudioStore()
 
 const showVolume = ref(false)
+const footerAvatar = ref<AvatarResponse | null>(null)
+const defaultDisplayName = localStorage.getItem('username') || 'Detektiv X'
 
 const layoutVariant = computed(() => {
   switch (route.name) {
@@ -133,9 +141,20 @@ const layoutVariant = computed(() => {
 
 const props = defineProps<{ bgImage?: string }>()
 const layoutStyle = computed(() => (props.bgImage ? { '--page-bg': `url(${props.bgImage})` } : {}))
+const footerDisplayName = computed(() => footerAvatar.value?.displayName || defaultDisplayName)
+const footerGender = computed(() => footerAvatar.value?.gender || 'Jente')
+const footerAccessory = computed(() => footerAvatar.value?.equippedObjectKey || null)
+const footerColors = computed(() => ({
+  Hudfarge: footerAvatar.value?.skinColor || defaultColors.Hudfarge,
+  Hår: footerAvatar.value?.hairColor || defaultColors.Hår,
+  Øyne: footerAvatar.value?.eyeColor || defaultColors.Øyne,
+  Klær: footerAvatar.value?.clothingColor || defaultColors.Klær,
+}))
 
 onMounted(() => {
   audio.init(backgroundMusic)
+  void loadFooterAvatar()
+
   // Browsers block autoplay until the user interacts, start on first click/keypress
   const start = () => {
     audio.play()
@@ -144,8 +163,24 @@ onMounted(() => {
   window.addEventListener('keydown', start, { once: true })
 })
 
+watch(
+  () => route.fullPath,
+  () => {
+    void loadFooterAvatar()
+  },
+)
+
 function onVolumeInput(e: Event) {
   audio.setVolume(parseFloat((e.target as HTMLInputElement).value))
+}
+
+async function loadFooterAvatar() {
+  try {
+    const response = await avatarApi.getMine()
+    footerAvatar.value = response.data
+  } catch {
+    footerAvatar.value = null
+  }
 }
 </script>
 
@@ -244,17 +279,54 @@ function onVolumeInput(e: Event) {
   justify-content: center;
 }
 
+.profile-control {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1rem;
+  transform: translateY(8px);
+}
+
+.profile-link {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  text-decoration: none;
+}
+
+.avatar-footer-viewport {
+  width: 72px;
+  height: 76px;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.avatar-footer-figure {
+  width: 92px;
+  flex-shrink: 0;
+  transform: translateY(10px);
+}
+
+.profile-display-name {
+  max-width: 92px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: center;
+  color: var(--color-ink-strong);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .icon-dimmed {
   opacity: 0.35;
   filter: grayscale(0.7);
 }
 
 /* Music control + inline volume tray */
-/*
-  The entire hover group sits in .music-control.
-  .volume-tray expands horizontally when .open, completely inside bottom-bar,
-  so overflow:hidden on .page-container never clips it.
-*/
 .music-control {
   display: flex;
   align-items: flex-end;
@@ -263,7 +335,7 @@ function onVolumeInput(e: Event) {
 
 .music-btn {
   flex-shrink: 0;
-  z-index: 1; /* stay on top of tray during transition */
+  z-index: 1;
 }
 
 .volume-tray {
@@ -284,7 +356,7 @@ function onVolumeInput(e: Event) {
 }
 
 .volume-tray.open {
-  max-width: 160px; /* enough for 🔇 + slider + 🔊 */
+  max-width: 160px;
   opacity: 1;
   padding: 0 6px;
 }
@@ -325,10 +397,6 @@ function onVolumeInput(e: Event) {
 }
 
 /* Individual icon sizes */
-.avatar-img {
-  width: 90px;
-  border-radius: 50%;
-}
 .speaker-icon {
   height: 50px;
 }
@@ -358,8 +426,19 @@ function onVolumeInput(e: Event) {
     padding-right: 0;
   }
 
-  .avatar-img {
-    width: 68px;
+  .avatar-footer-viewport {
+    width: 58px;
+    height: 62px;
+  }
+
+  .avatar-footer-figure {
+    width: 76px;
+    transform: translateY(8px);
+  }
+
+  .profile-display-name {
+    max-width: 76px;
+    font-size: 0.7rem;
   }
   .speaker-icon {
     height: 40px;
