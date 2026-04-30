@@ -37,19 +37,19 @@ public class UserAvatar {
 
     /** The avatar's skin color. */
     @Column(name = "skin_color", nullable = false, length = 20)
-    private String skinColor = "#f6d347";
+    private String skinColor = "#eadb9c";
 
     /** The avatar's hair color. */
     @Column(name = "hair_color", nullable = false, length = 20)
-    private String hairColor = "#3d2900";
+    private String hairColor = "#000000";
 
     /** The avatar's eye color. */
     @Column(name = "eye_color", nullable = false, length = 20)
-    private String eyeColor = "#29c4dc";
+    private String eyeColor = "#000000";
 
     /** The avatar's clothing color. */
     @Column(name = "clothing_color", nullable = false, length = 20)
-    private String clothingColor = "#5d55d2";
+    private String clothingColor = "#343434";
 
     /** The avatar's display name. */
     @Column(name = "display_name", nullable = false, length = 31)
