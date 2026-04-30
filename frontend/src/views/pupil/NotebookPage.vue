@@ -1,19 +1,23 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import { useHelpStore } from '@/stores/helpStore'
+import { useNotebookStore } from '@/stores/notebookStore'
 
-const helpStore = useHelpStore()
+const notebookStore = useNotebookStore()
 
 onMounted(() => {
-  helpStore.setHelpContent({
-    title: 'Mine notater',
-    text: 'Her vil du kunne se nyttige tips og kunnskap du har samlet mens du spiller. Notatblokken er ment å hjelpe deg å huske det du lærer om falske nyheter, phishing, KI-bilder og trygg nettbruk.',
-    buttonColor: '#8f6b3d',
-    backgroundColor: '#fff8cf',
-  })
+  notebookStore.loadNotebook()
 })
 </script>
+<template>
+  <section v-for="section in notebookStore.sections" :key="section.stopPointIndex">
+    <h2>{{ section.name }}</h2>
 
-<template></template>
+    <p v-if="section.tips.length === 0">Ingen tips låst opp enda.</p>
 
-<style scoped></style>
+    <article v-for="tip in section.tips" :key="tip.taskNumber">
+      <h3>Oppgave {{ tip.taskNumber }}: {{ tip.title }}</h3>
+      <p>{{ tip.tip }}</p>
+    </article>
+  </section>
+</template>
+<style></style>
