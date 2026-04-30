@@ -73,7 +73,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
             User user = userRepository.findByUsername(username).orElse(null);
 
-            if (user == null || !user.isActive() || user.getRole() == null) {
+            if (user == null || !user.isActive() || user.getRole() == null) {      
                 filterChain.doFilter(request, response);
                 return;
             }
