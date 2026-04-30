@@ -5,6 +5,9 @@ import firstPlaceMedal from '@/assets/images/forsteplass.svg'
 import secondPlaceMedal from '@/assets/images/andreplass.svg'
 import thirdPlaceMedal from '@/assets/images/tredjeplass.svg'
 
+import { leaderboardApi } from '@/api/leaderboardService'
+import {ref, onMounted} from 'vue'
+
 type LeaderboardEntry = {
   id: number
   className: string
@@ -13,12 +16,38 @@ type LeaderboardEntry = {
   medal?: string
 }
 
-const leaderboardEntries: LeaderboardEntry[] = [
-  { id: 1, className: 'klasse 1', points: 1000, isCurrentClass: true, medal: firstPlaceMedal },
-  { id: 2, className: 'klasse 3', points: 900, medal: secondPlaceMedal },
-  { id: 3, className: 'klasse 2', points: 750, medal: thirdPlaceMedal },
-  { id: 4, className: 'klasse 4', points: 700 },
-]
+const classrooms = ref<LeaderboardEntry[]>([])
+const medals = [firstPlaceMedal, secondPlaceMedal, thirdPlaceMedal]
+
+async function getScore() {
+  try {
+    const response = await leaderboardApi.getScore({
+      request: localStorage.getItem('username')
+    })
+
+    const classroomTitles : string[] = response.data.classroomTitle.split(',').map(c => c.trim());
+
+    response.data.leaderboardResponses.sort(function(a, b){return b.score-a.score});
+
+    classrooms.value = response.data.leaderboardResponses.map(
+      (item, index): LeaderboardEntry => ({
+        id: index +1,
+        className: item.classTitle,
+        points: item.score,
+        isCurrentClass: classroomTitles.includes(item.classTitle),
+        medal: medals[index]
+      })
+    )
+
+  } catch (error) {
+
+  }
+}
+
+onMounted(()=> {
+  getScore()
+})
+
 </script>
 
 <template>
@@ -37,7 +66,7 @@ const leaderboardEntries: LeaderboardEntry[] = [
 
       <article class="leaderboard-board surface-card">
         <div class="leaderboard-list">
-          <div v-for="entry in leaderboardEntries" :key="entry.id" class="leaderboard-row-wrap">
+          <div v-for="entry in classrooms" :key="entry.id" class="leaderboard-row-wrap">
             <div class="leaderboard-medal-slot">
               <img
                 v-if="entry.medal"
