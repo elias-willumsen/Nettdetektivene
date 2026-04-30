@@ -4,6 +4,19 @@ import leaderboardTitle from '@/assets/images/leaderboard_tittel.svg'
 import firstPlaceMedal from '@/assets/images/forsteplass.svg'
 import secondPlaceMedal from '@/assets/images/andreplass.svg'
 import thirdPlaceMedal from '@/assets/images/tredjeplass.svg'
+import { onMounted } from 'vue'
+import { useHelpStore } from '@/stores/helpStore'
+
+const helpStore = useHelpStore()
+
+onMounted(() => {
+  helpStore.setHelpContent({
+    title: 'Ledertavle',
+    text: 'Her kan du se en oversikt over klasser og poeng. Ledertavlen viser hvem som ligger best an, og markerer din klasse når den er med i listen.',
+    buttonColor: '#5ec4ef',
+    backgroundColor: '#eefbea',
+  })
+})
 
 type LeaderboardEntry = {
   id: number

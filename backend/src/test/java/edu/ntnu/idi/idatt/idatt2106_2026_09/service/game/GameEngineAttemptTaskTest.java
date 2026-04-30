@@ -270,7 +270,7 @@ class GameEngineAttemptTaskTest {
         gameEngine.attemptTask(session, new TaskAttemptRequest(3, 2, true, null));
         gameEngine.attemptTask(session, new TaskAttemptRequest(3, 3, true, null));
         gameEngine.attemptTask(session, new TaskAttemptRequest(3, 4, true, null));
-        TaskAttemptResponse response = gameEngine.attemptTask(session, new TaskAttemptRequest(3, 5, true, null));
+        TaskAttemptResponse response = gameEngine.attemptTask(session, new TaskAttemptRequest(3, 4, true, null));
     
         assertTrue(response.gameCompleted());
         assertEquals(GameStatus.COMPLETED, session.getStatus());
