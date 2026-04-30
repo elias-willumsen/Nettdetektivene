@@ -101,7 +101,7 @@ const goToNextLevelOrMap = async () => {
     return
   }
 
-  router.push('/pupil/temp-game-map')
+  router.push('/pupil/game-map')
 }
 
 const handlePrimaryAction = async () => {

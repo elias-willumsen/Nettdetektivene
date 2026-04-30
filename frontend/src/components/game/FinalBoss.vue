@@ -216,7 +216,7 @@ async function handlePrimaryAction() {
   }
 }
 
-function goToMap() { router.push('/pupil/temp-game-map') }
+function goToMap() { router.push('/pupil/game-map') }
 
 const popupTitle = computed(() => {
   if (isMultiFinalBoss.value && multiBossContent.value) return isCorrect.value ? multiBossContent.value.successTitle : multiBossContent.value.errorTitle

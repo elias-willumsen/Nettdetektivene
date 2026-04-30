@@ -234,7 +234,7 @@ const handlePrimaryAction = async () => {
 };
 
 const goToMap = () => {
-  router.push("/pupil/temp-game-map");
+  router.push("/pupil/game-map");
 };
 </script>
 
@@ -317,7 +317,7 @@ const goToMap = () => {
         :title="isCorrect ? 'Du stoppet Datatyven!' : 'Sikkerhetsbrudd!'"
         :subtitle="isCorrect ? 'Du har stålkontroll på informasjonen.' : 'Datatyven lurte deg denne gangen.'"
         :tip-text="!isCorrect ? currentExplanation : ''"
-        :primary-button-text="isCorrect ? (currentLevelNumber < 4 ? 'Neste nivå' : 'Fullfør') : 'Prøv på nytt'"
+        :primary-button-text="isCorrect ? (currentLevelNumber < totalLevels ? 'Neste nivå' : 'Fullfør') : 'Prøv på nytt'"
         @primary="handlePrimaryAction"
         @secondary="goToMap"
     />
