@@ -13,7 +13,7 @@ import jakarta.validation.constraints.Size;
 @Schema(description = "Response of classroom with class score")
 public record LeaderboardResponse( 
     @NotBlank(message = "Classroom title must not be blank")
-    @Size(max = 50, message = "Classroom tilte can not exceed 50 characters")
+    @Size(max = ValidationConstants.CLASSROOM_NAME_MAX, message = "Classroom tilte can not exceed 50 characters")
     @Schema(description = "Classroom tile", example = "Klasse 3B")
     String classTitle,
 
