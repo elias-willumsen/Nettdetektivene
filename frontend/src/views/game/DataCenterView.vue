@@ -38,10 +38,24 @@ onMounted(async () => {
 })
 
 async function loadCurrentLevel() {
+  console.log('[DataCenter] loadCurrentLevel', {
+    LOCATION_ID,
+    currentLevelNumber: currentLevelNumber.value,
+    urlShouldBe: `/locations/${LOCATION_ID}/level/${currentLevelNumber.value}`,
+  })
+
   await levelStore.fetchLevel(LOCATION_ID, currentLevelNumber.value)
 }
 
 async function handleComplete() {
+  console.log('[DataCenter] handleComplete called', {
+    currentLevelNumber: currentLevelNumber.value,
+    TOTAL_LEVELS,
+    isReplayMode: isReplayMode.value,
+    isSubmitting: isSubmitting.value,
+    currentTaskType: levelStore.currentLevel?.taskType,
+  })
+
   if (isSubmitting.value) return
   isSubmitting.value = true
 
@@ -52,18 +66,41 @@ async function handleComplete() {
         currentLevelNumber.value,
       )
 
+      console.log('[DataCenter] submitting backend progress', {
+        STOP_POINT_INDEX,
+        taskNumberToSubmit,
+        currentLevelNumber: currentLevelNumber.value,
+      })
+
       await gameStore.submitTask(STOP_POINT_INDEX, taskNumberToSubmit, true)
+    } else {
+      console.log('[DataCenter] replay mode, skipping backend submit')
     }
 
-    if (currentLevelNumber.value < TOTAL_LEVELS) {
+    const nextLevelNumber = currentLevelNumber.value + 1
+
+    console.log('[DataCenter] calculated next level', {
+      currentLevelNumber: currentLevelNumber.value,
+      nextLevelNumber,
+      TOTAL_LEVELS,
+      shouldLoadNextLevel: nextLevelNumber <= TOTAL_LEVELS,
+    })
+
+    if (nextLevelNumber <= TOTAL_LEVELS) {
       currentLevelNumber.value = isReplayMode.value
-        ? currentLevelNumber.value + 1
-        : gameStore.getCurrentTaskNumber(STOP_POINT_INDEX, currentLevelNumber.value + 1)
+        ? nextLevelNumber
+        : gameStore.getCurrentTaskNumber(STOP_POINT_INDEX, nextLevelNumber)
+
+      console.log('[DataCenter] loading next level', {
+        currentLevelNumber: currentLevelNumber.value,
+        urlShouldBe: `/locations/${LOCATION_ID}/level/${currentLevelNumber.value}`,
+      })
 
       await loadCurrentLevel()
       return
     }
 
+    console.log('[DataCenter] finished stop point, going to map')
     router.push('/pupil/game-map')
   } finally {
     isSubmitting.value = false
@@ -79,19 +116,21 @@ async function handleComplete() {
     </div>
 
     <div v-else-if="levelStore.currentLevel" class="data-center-page">
-      <FinalBoss
-        v-if="levelStore.currentLevel.taskType === 'FINAL_BOSS_MULTI'"
-        :levelData="levelStore.currentLevel"
-        :currentLevelNumber="currentLevelNumber"
-        @completed="handleComplete"
-      />
-
-      <StandardTasks
-        v-else
-        :levelData="levelStore.currentLevel"
-        :currentLevelNumber="currentLevelNumber"
-        @completed="handleComplete"
-      />
+        <FinalBoss
+          v-if="levelStore.currentLevel.taskType === 'FINAL_BOSS_MULTI'"
+          :key="`final-boss-${currentLevelNumber}`"
+          :levelData="levelStore.currentLevel"
+          :currentLevelNumber="currentLevelNumber"
+          @completed="handleComplete"
+        />
+            
+        <StandardTasks
+          v-else
+          :key="`standard-task-${currentLevelNumber}`"
+          :levelData="levelStore.currentLevel"
+          :currentLevelNumber="currentLevelNumber"
+          @completed="handleComplete"
+        />
 
       <IntroPopup
         :visible="showIntroPopup"

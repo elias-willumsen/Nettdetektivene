@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import GameHeader from '@/components/game/GameHeader.vue'
 import TaskResultPopup from '@/components/game/TaskResultPopup.vue'
 import {
   useLevelStore,
@@ -9,7 +8,6 @@ import {
   type FinalBossMultiContent,
   type AnswerOption,
 } from '@/stores/levelStore.ts'
-import IntroPopup from "@/components/game/IntroNotePopup.vue";
 
 const router = useRouter()
 const levelStore = useLevelStore()
@@ -36,7 +34,6 @@ function getDataCenterImageUrl(imagePath: string | undefined): string {
 }
 
 const showPopup = ref(false)
-const showIntroPopup = ref(false)
 const isCorrect = ref<boolean | null>(null)
 const selectedOptionIndex = ref<number | null>(null)
 
@@ -135,10 +132,6 @@ const linkContent = computed(() => (linkMiniChallenge.value?.content ?? {}) as R
 const imageContent = computed(() => (imageMiniChallenge.value?.content ?? {}) as Record<string, string>)
 
 onMounted(() => {
-  if (levelStore.introNote) {
-    showIntroPopup.value = true
-  }
-
   if (isMultiFinalBoss.value && multiBossContent.value) {
     solvedMiniChallenges.value = multiBossContent.value.miniChallenges.map(() => false)
   }
@@ -170,8 +163,9 @@ function openMiniChallenge(index: number) {
 }
 
 function closeMiniQuestionModal() {
-    showMiniQuestionModal.value = false
-    activeMiniIndex.value = null
+  showMiniQuestionModal.value = false
+  activeMiniIndex.value = null
+  selectedMiniOptionIndex.value = null
 }
 
 function selectMiniOption(index: number) {
@@ -179,14 +173,26 @@ function selectMiniOption(index: number) {
 }
 
 function submitActiveMiniAnswer() {
-  if (selectedMiniOptionIndex.value === null || !activeMiniChallenge.value || activeMiniIndex.value === null) return
-  const selected = activeMiniChallenge.value.options[selectedMiniOptionIndex.value]
-  if (selected) {
-    miniStepCorrect.value = selected.isCorrect
-    miniStepExplanation.value = activeMiniChallenge.value.explanation
-    if (selected.isCorrect) solvedMiniChallenges.value[activeMiniIndex.value] = true
-    showMiniPopup.value = true
+  if (
+    selectedMiniOptionIndex.value === null ||
+    !activeMiniChallenge.value ||
+    activeMiniIndex.value === null
+  ) {
+    return
   }
+
+  const selected = activeMiniChallenge.value.options[selectedMiniOptionIndex.value]
+  if (!selected) return
+
+  miniStepCorrect.value = selected.isCorrect
+  miniStepExplanation.value = activeMiniChallenge.value.explanation
+
+  if (selected.isCorrect) {
+    solvedMiniChallenges.value[activeMiniIndex.value] = true
+  }
+
+  showMiniQuestionModal.value = false
+  showMiniPopup.value = true
 }
 
 function openFinalQuestion() { if (allMiniChallengesSolved.value) showFinalQuestion.value = true }
@@ -200,6 +206,22 @@ function submitFinalMultiAnswer() {
     isCorrect.value = selected.isCorrect
     showPopup.value = true
   }
+}
+
+function handleMiniPopupPrimary() {
+  showMiniPopup.value = false
+
+  if (miniStepCorrect.value) {
+    activeMiniIndex.value = null
+    selectedMiniOptionIndex.value = null
+    miniStepCorrect.value = null
+    miniStepExplanation.value = ''
+    return
+  }
+
+  selectedMiniOptionIndex.value = null
+  miniStepCorrect.value = null
+  showMiniQuestionModal.value = true
 }
 
 async function handlePrimaryAction() {
@@ -331,6 +353,18 @@ const popupPrimaryButtonText = computed(() => {
       </section>
 
       <TaskResultPopup
+        :visible="showMiniPopup"
+        :is-correct="miniStepCorrect ?? false"
+        :title="miniStepCorrect ? 'Bra observert!' : 'Ikke helt...'"
+        :subtitle="
+          miniStepCorrect ? 'Du fant riktig faresignal.' : 'Se nøye på dette sporet en gang til.'
+        "
+        :tip-text="!miniStepCorrect ? miniStepExplanation : ''"
+        :note-text="miniStepCorrect ? 'Spor analysert.' : ''"
+        :primary-button-text="miniStepCorrect ? 'Lukk spor' : 'Prøv på nytt'"
+        @primary="handleMiniPopupPrimary"
+      />
+      <TaskResultPopup
           :visible="showPopup"
           :is-correct="isCorrect ?? false"
           :title="popupTitle"
@@ -347,17 +381,6 @@ const popupPrimaryButtonText = computed(() => {
         "
           @primary="handlePrimaryAction"
           @secondary="goToMap"
-      />
-
-      <IntroPopup
-          :visible="showIntroPopup"
-          :title="levelStore.introNote?.title || ''"
-          :text="levelStore.introNote?.text || ''"
-          :img="levelStore.introNote?.img || ''"
-          buttonColor="#000000"
-          backgroundColor="red"
-          textColor="#ffffff"
-          @start="showIntroPopup = false"
       />
     </div>
   </section>
