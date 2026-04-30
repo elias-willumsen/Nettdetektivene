@@ -1,14 +1,12 @@
 package edu.ntnu.idi.idatt.idatt2106_2026_09.model.game.unlockedStop;
-
-import edu.ntnu.idi.idatt.idatt2106_2026_09.validation.ValidationConstants;
 import jakarta.persistence.*;
-        import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.NotBlank;
 import lombok.*;
-        import java.util.UUID;
 
 /**
- * JPA entity representing the state of a stop point
+ * JPA entity representing the state of a stop point.
+ * This combines CompletedStop in order to obtain which stops are unlocked
+ * for a given user.
  */
 @Entity
 @Table(
@@ -23,7 +21,7 @@ import lombok.*;
 public class CompletedStopPointStripped {
 
   @EmbeddedId
-  private CompletedStopId id;
+  private CompletedStop id;
 
   @NotBlank
   @Setter

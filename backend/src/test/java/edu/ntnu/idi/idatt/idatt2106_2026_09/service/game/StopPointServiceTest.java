@@ -1,7 +1,7 @@
 package edu.ntnu.idi.idatt.idatt2106_2026_09.service.game;
 
 import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.stopPoint.StopPointResponseStripped;
-import edu.ntnu.idi.idatt.idatt2106_2026_09.model.game.unlockedStop.CompletedStopId;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.model.game.unlockedStop.CompletedStop;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.model.game.unlockedStop.CompletedStopPointStripped;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.model.game.unlockedStop.StopPointStripped;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.repository.game.CompletedStopRepository;
@@ -96,7 +96,7 @@ class StopPointServiceTest {
 
     private CompletedStopPointStripped completedStop(String username, StopPointStripped stopPoint) {
         CompletedStopPointStripped completedStop = new CompletedStopPointStripped();
-        completedStop.setId(new CompletedStopId(username, stopPoint.getId()));
+        completedStop.setId(new CompletedStop(username, stopPoint.getId()));
         completedStop.setStop(stopPoint);
         return completedStop;
     }

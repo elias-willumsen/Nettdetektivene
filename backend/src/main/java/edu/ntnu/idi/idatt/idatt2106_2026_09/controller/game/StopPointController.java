@@ -38,6 +38,7 @@ public class StopPointController {
 
   /**
    * Available stops
+   * Creates out of the completed stops, in order to know which ones are available.
    */
   @Operation(
           summary = "List available stops",

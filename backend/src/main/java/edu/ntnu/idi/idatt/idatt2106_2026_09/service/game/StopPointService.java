@@ -13,6 +13,11 @@ import java.util.UUID;
 import java.util.stream.IntStream;
 import java.util.stream.Collectors;
 
+/**
+ * Service to fulfill the API request to get what stops a player has unlocked.
+ * This also takes into account, that stops that are added before an already completed stop,
+ * also is unlocked, and the fact that the start, also is unlocked.
+ */
 @Service
 @RequiredArgsConstructor
 public class StopPointService {
@@ -20,6 +25,11 @@ public class StopPointService {
   private final StopPointRepository pathStopRepository;
   private final CompletedStopRepository completedStopRepository;
 
+  /**
+   * Method to fulfill the API request to get what stops a player has unlocked.
+   * This also takes into account, that stops that are added before an already completed stop,
+   * also is unlocked, and the fact that the start, also is unlocked.
+   */
   public List<StopPointResponseStripped> getPathStops(String username) {
     List<StopPointStripped> orderedStops = pathStopRepository.findAllByOrderBySortOrderAsc();
     Set<UUID> completedStopIds = completedStopRepository.findByIdUsername(username)

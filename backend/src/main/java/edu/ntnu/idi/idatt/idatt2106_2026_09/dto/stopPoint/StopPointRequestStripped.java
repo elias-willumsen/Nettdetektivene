@@ -8,7 +8,7 @@ import jakarta.validation.constraints.Size;
 /**
  * Request payload representing the stops a user have available.
  *
- * @param username String
+ * @param username String with the username. Should only be used by authorized users.
  */
 @Schema(description = "Requests stops that are available on a given user")
 public record StopPointRequestStripped(
