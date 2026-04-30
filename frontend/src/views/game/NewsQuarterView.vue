@@ -5,7 +5,7 @@ import { useLevelStore } from '@/stores/levelStore.ts'
 import { useGameStore } from '@/stores/gameStore'
 import GameHeader from '@/components/game/GameHeader.vue'
 import TaskResultPopup from '@/components/game/TaskResultPopup.vue'
-import IntroPopup from '@/views/game/IntroNote.vue'
+import IntroPopup from '@/components/game/IntroNotePopup.vue'
 
 const levelStore = useLevelStore()
 const gameStore = useGameStore()
@@ -39,10 +39,6 @@ onMounted(async () => {
   await levelStore.fetchLevel(locationId, currentLevelNumber.value)
 })
 
-const closeIntroPopup = () => {
-  showIntroPopup.value = false
-}
-
 const getCategory = (index: number) => {
   return index === 0 ? 'AKTUELT' : 'NYHETER'
 }
@@ -67,7 +63,7 @@ const goToNextLevelOrMap = async () => {
     return
   }
 
-  router.push('/pupil/temp-game-map')
+  router.push('/pupil/game-map')
 }
 
 const handlePrimaryAction = async () => {
@@ -102,14 +98,14 @@ const handlePrimaryAction = async () => {
       selectedArticleIndex.value = null
       await levelStore.fetchLevel(locationId, currentLevelNumber.value)
     } else {
-      router.push('/pupil/temp-game-map')
+      router.push('/pupil/game-map')
     }
   } finally {
     isSubmitting.value = false
   }
 }
 
-const goToMap = () => router.push('/pupil/temp-game-map')
+const goToMap = () => router.push('/pupil/game-map')
 </script>
 
 <template>
@@ -175,6 +171,7 @@ const goToMap = () => router.push('/pupil/temp-game-map')
       :visible="showIntroPopup"
       :title="levelStore.introNote?.title || ''"
       :text="levelStore.introNote?.text || ''"
+      :img="levelStore.introNote?.img || ''"
       button-color="#8BEB75"
       @start="showIntroPopup = false"
     />
