@@ -1,32 +1,56 @@
 import api from './index'
 
-export interface StartGameSessionPayload {
-  classroomId?: string
+export interface TaskProgressResponse {
+  taskNumber: number
+  unlocked: boolean
+  completed: boolean
 }
 
-export interface GameSession {
-  id: string
-  userId: string
-  startedAt: string
-  endedAt?: string
+export interface StopPointProgressResponse {
+  stopPointIndex: number
+  sequenceNumber: number
+  name: string
+  unlocked: boolean
+  completed: boolean
+  tasks: TaskProgressResponse[]
 }
 
-export interface SubmitTaskAnswerPayload {
-  taskId: string
-  answer: unknown
+export interface GameProgressResponse {
+  sessionId: string
+  status: string
+  stopPoints: StopPointProgressResponse[]
 }
 
-export interface TaskSubmissionResponse {
+export interface TaskAttemptRequest {
+  stopPointIndex: number
+  taskNumber: number
+  correct: boolean
+  feedbackKey?: string | null
+}
+
+export interface TaskAttemptResponse {
   success: boolean
-  message?: string
+  message: string
+  explanation?: string | null
+  canRetry: boolean
+  nextTaskUnlocked: boolean
+  stopPointCompleted: boolean
+  gameCompleted: boolean
+}
+
+export interface TaskAttemptWithProgressResponse {
+  attempt: TaskAttemptResponse
+  progress: GameProgressResponse
 }
 
 export const gameApi = {
-  // Start a new game session
-  startSession: (payload: StartGameSessionPayload) =>
-    api.post<GameSession>('/game/sessions', payload),
+  getProgress: () =>
+    api.get<GameProgressResponse>('http://localhost:8080/game/session'),
 
-  // Submit a task answer
-  submitTask: (sessionId: string, payload: SubmitTaskAnswerPayload) =>
-    api.post<TaskSubmissionResponse>(`/game/sessions/${sessionId}/tasks`, payload),
+  // SEND svar og få oppdatert progresjon tilbake
+  submitTask: (payload: TaskAttemptRequest) =>
+    api.post<TaskAttemptWithProgressResponse>(
+      'http://localhost:8080/game/session/tasks',
+      payload,
+    ),
 }

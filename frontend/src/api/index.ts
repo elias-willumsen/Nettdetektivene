@@ -16,6 +16,12 @@ const api = axios.create({
 })
 
 export function attachAuthHeader(config: InternalAxiosRequestConfig): InternalAxiosRequestConfig {
+  const url = config.url ?? ''
+
+  if (url.startsWith('/auth/')) {
+    return config
+  }
+
   const token = localStorage.getItem('token')
 
   if (!token) {

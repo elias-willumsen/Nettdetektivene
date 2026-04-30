@@ -22,6 +22,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+/**
+ * Integration tests for classroom member management.
+ */
 @SpringBootTest
 @AutoConfigureMockMvc
 @TestPropertySource(properties = {
@@ -37,6 +40,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
 class ClassroomMembersIntegrationTest extends IntegrationTestSupport {
 
+    /**
+     * Verifies that a teacher can add and remove pupils and co-teachers to a classroom.
+     * @throws Exception if any request fails
+     */
     @Test
     void listPupilsShouldReturnClassroomPupils() throws Exception {
         String schoolName = uniqueValue("no");
@@ -66,6 +73,10 @@ class ClassroomMembersIntegrationTest extends IntegrationTestSupport {
                 .andExpect(jsonPath("$[0].username").value(pupil.getUsername()));
     }
 
+    /**
+     * Verifies that a teacher can add and remove pupils and co-teachers to a classroom.
+     * @throws Exception if any request fails
+     */
     @Test
     void listTeachersShouldReturnClassroomTeachers() throws Exception {
         String schoolName = uniqueValue("no");
@@ -96,6 +107,13 @@ class ClassroomMembersIntegrationTest extends IntegrationTestSupport {
                         containsInAnyOrder(teacherUsername, coTeacher.getUsername())));
     }
 
+    /**
+     * Creates a classroom with the given title.
+     * @param accessToken the access token of the teacher
+     * @param title the title of the classroom
+     * @return the ID of the created classroom
+     * @throws Exception if the request fails
+     */
     private UUID createClassroom(String accessToken, String title) throws Exception {
         String payload = """
                 {
@@ -115,6 +133,13 @@ class ClassroomMembersIntegrationTest extends IntegrationTestSupport {
         return UUID.fromString(response.get("id").asText());
     }
 
+    /**
+     * Adds a pupil to a classroom.
+     * @param accessToken the access token of the teacher
+     * @param classroomId the ID of the classroom
+     * @param username the username of the pupil
+     * @throws Exception if the request fails
+     */
     private void addPupil(String accessToken, UUID classroomId, String username) throws Exception {
         String payload = """
                 {
@@ -129,6 +154,13 @@ class ClassroomMembersIntegrationTest extends IntegrationTestSupport {
                 .andExpect(status().isOk());
     }
 
+    /**
+     * Adds a teacher to a classroom.
+     * @param accessToken the access token of the teacher
+     * @param classroomId the ID of the classroom
+     * @param username the username of the teacher
+     * @throws Exception if the request fails
+     */
     private void addTeacher(String accessToken, UUID classroomId, String username) throws Exception {
         String payload = """
                 {

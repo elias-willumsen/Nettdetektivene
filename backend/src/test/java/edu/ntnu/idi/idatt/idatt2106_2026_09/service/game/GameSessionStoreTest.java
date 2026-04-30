@@ -21,6 +21,9 @@ class GameSessionStoreTest {
         store = new GameSessionStore();
     }
 
+    /**
+     * Ensures that the session store returns a session with an ID.
+     */
     @Test
     void createSession_shouldReturnSessionWithId() {
         GameSession session = store.createSession();
@@ -29,6 +32,9 @@ class GameSessionStoreTest {
         assertNotNull(session.getId());
     }
 
+    /**
+     * Ensures that the session store can retrieve a previously created session.
+     */
     @Test
     void createSession_shouldStoreSoItCanBeRetrieved() {
         GameSession created = store.createSession();
@@ -38,6 +44,9 @@ class GameSessionStoreTest {
         assertEquals(created.getId(), retrieved.getId());
     }
 
+    /**
+     * Ensures that the session store returns a new session each time.
+     */
     @Test
     void createSession_eachCallShouldReturnDistinctSession() {
         GameSession first  = store.createSession();
@@ -46,6 +55,9 @@ class GameSessionStoreTest {
         assertNotEquals(first.getId(), second.getId());
     }
 
+    /**
+     * Ensures that the session store throws an exception when retrieving an unknown session.
+     */
     @Test
     void getSession_withUnknownId_shouldThrowGameSessionNotFoundException() {
         UUID unknownId = UUID.randomUUID();
@@ -54,6 +66,9 @@ class GameSessionStoreTest {
                 () -> store.getSession(unknownId));
     }
 
+    /**
+     * Ensures that the exception message contains the session ID.
+     */
     @Test
     void getSession_exceptionMessage_shouldContainSessionId() {
         UUID unknownId = UUID.randomUUID();
@@ -64,6 +79,9 @@ class GameSessionStoreTest {
         assertTrue(ex.getMessage().contains(unknownId.toString()));
     }
 
+    /**
+     * Ensures that the session store can remove a previously created session.
+     */
     @Test
     void removeSession_shouldMakeSessionUnavailable() {
         GameSession session = store.createSession();
@@ -75,6 +93,9 @@ class GameSessionStoreTest {
                 () -> store.getSession(id));
     }
 
+    /**
+     * Ensures that removing an unknown session does not throw an exception.
+     */
     @Test
     void removeSession_withUnknownId_shouldNotThrow() {
         assertDoesNotThrow(() -> store.removeSession(UUID.randomUUID()));

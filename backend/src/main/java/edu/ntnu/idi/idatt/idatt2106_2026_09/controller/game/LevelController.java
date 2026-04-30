@@ -27,8 +27,6 @@ import java.io.InputStream;
  */
 @Tag(name = "Levels", description = "Endpoints for retrieving static game-level content")
 @RestController
-// @RequestMapping("/api")
-// @CrossOrigin(origins = {"http://localhost", "http://127.0.0.1"})
 public class LevelController {
 
     private final JsonNode fullGameData;
