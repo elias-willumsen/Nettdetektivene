@@ -208,11 +208,12 @@ const goToMap = () => router.push('/pupil/game-map')
 
 <style scoped>
 .news-page {
-  height: 100vh;
+  min-height: 100vh;
   display: flex;
   flex-direction: column;
   background: #e7ffdf;
   overflow: hidden;
+  padding-bottom: 130px;
 }
 
 .articles-grid {
