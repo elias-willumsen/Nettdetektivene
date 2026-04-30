@@ -1,10 +1,14 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import BasicIntro from '../common/BasicIntro.vue';
+import AvatarFigure from '@/components/avatar/AvatarFigure.vue'
+import { avatarApi, type AvatarResponse } from '@/api/avatarService'
+import { defaultColors } from '@/components/avatar/avatarFigureConfig'
 
 const router = useRouter()
 const showIntro = ref(false)
+const menuAvatar = ref<AvatarResponse | null>(null)
 
 const steps = [
   {compId: "#contentBodyId", characterPos: "", txt:"Dette er hovedkartet :) Trykk på skjermen for å fortsette"},
@@ -13,6 +17,28 @@ const steps = [
   { compId: "#divHelp", characterPos: "right", txt: "Trykk på denne for å se meg igjen"},{ compId: "#divNote", characterPos: "right", txt: "Dette er dine notater"},
   { compId: "#divMystery", characterPos: "right", txt: "Denne funker ikke:("}, { compId: "#divLeader", characterPos: "right", txt: "Her ser du hvilket klasserom som leder"},
 ]
+
+const menuGender = computed(() => menuAvatar.value?.gender || 'Jente')
+const menuAccessory = computed(() => menuAvatar.value?.equippedObjectKey || null)
+const menuColors = computed(() => ({
+  Hudfarge: menuAvatar.value?.skinColor || defaultColors.Hudfarge,
+  Hår: menuAvatar.value?.hairColor || defaultColors.Hår,
+  Øyne: menuAvatar.value?.eyeColor || defaultColors.Øyne,
+  Klær: menuAvatar.value?.clothingColor || defaultColors.Klær,
+}))
+
+onMounted(() => {
+  void loadMenuAvatar()
+})
+
+async function loadMenuAvatar() {
+  try {
+    const response = await avatarApi.getMine()
+    menuAvatar.value = response.data
+  } catch {
+    menuAvatar.value = null
+  }
+}
 
 </script>
 <template>
@@ -28,9 +54,17 @@ const steps = [
     <div class="content">
       <div class="contentHead">
         <div class="divMenu" id="divProfile">
-          <div id="polaroid">
-            <img  id="avatar" src="../../assets/images/avatar_icon.png" @click="router.push('/pupil/profile')"/>
-            <img  src="../../assets/images/polaroid.svg" @click="router.push('/pupil/profile')"/>
+          <div id="polaroid" @click="router.push('/pupil/profile')">
+            <div class="menu-avatar-viewport">
+              <div class="menu-avatar-shell">
+                <AvatarFigure
+                  :gender="menuGender"
+                  :colors="menuColors"
+                  :equipped-accessory-key="menuAccessory"
+                />
+              </div>
+            </div>
+            <img src="../../assets/images/polaroid.svg" />
             <span class="divTxt">Min Profil</span>
           </div>
         </div>
@@ -42,7 +76,7 @@ const steps = [
 
         <div class="divMenu" id="divTask" >
           <img class="divPic" src="../../assets/images/postit.svg" @click="router.push('/pupil/instruction')"/>
-          <span class="divTxt">Ditt oppdarg</span>
+          <span class="divTxt">Ditt oppdrag</span>
         </div>
       </div>
 
@@ -262,9 +296,28 @@ const steps = [
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
+  z-index: 1;
 }
 
-#polaroid #avatar {
-  transform: translate(-50%, -50%) scale(0.8);
+.menu-avatar-viewport {
+  position: absolute;
+  top: 12%;
+  left: 50%;
+  width: 53%;
+  height: 61%;
+  overflow: hidden;
+  transform: translateX(-50%);
+  z-index: 0;
+  pointer-events: none;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.menu-avatar-shell {
+  height: 168%;
+  aspect-ratio: 501 / 800;
+  flex-shrink: 0;
+  transform: translateY(-4%);
 }
 </style>
