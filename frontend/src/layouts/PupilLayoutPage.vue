@@ -36,6 +36,7 @@
               </div>
             </div>
           </router-link>
+
           <span class="profile-display-name">{{ footerDisplayName }}</span>
         </div>
 
@@ -88,14 +89,15 @@
       </div>
 
       <div class="right-controls">
-        <router-link
-          to="/pupil/help"
+        <button
           class="icon-btn"
+          type="button"
+          @click="openHelp"
           @mouseenter="audio.speak('Hjelp')"
           @mouseleave="audio.cancelSpeak()"
         >
           <img src="@/assets/images/question_icon.png" alt="Hjelp" class="help-img" />
-        </router-link>
+        </button>
 
         <router-link
           to="/pupil/note"
@@ -107,6 +109,8 @@
         </router-link>
       </div>
     </footer>
+
+    <GlobalHelpPopup />
   </div>
 </template>
 
@@ -114,13 +118,16 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useAudioStore } from '@/stores/audioStore'
+import { useHelpStore } from '@/stores/helpStore'
 import backgroundMusic from '@/assets/audio/Gruppe9.wav'
+import GlobalHelpPopup from '@/components/game/GlobalHelpPopup.vue'
 import AvatarFigure from '@/components/avatar/AvatarFigure.vue'
 import { avatarApi, type AvatarResponse } from '@/api/avatarService'
 import { defaultColors } from '@/components/avatar/avatarFigureConfig'
 
 const route = useRoute()
 const audio = useAudioStore()
+const helpStore = useHelpStore()
 
 const showVolume = ref(false)
 const footerAvatar = ref<AvatarResponse | null>(null)
@@ -140,10 +147,15 @@ const layoutVariant = computed(() => {
 })
 
 const props = defineProps<{ bgImage?: string }>()
-const layoutStyle = computed(() => (props.bgImage ? { '--page-bg': `url(${props.bgImage})` } : {}))
+
+const layoutStyle = computed(() =>
+  props.bgImage ? { '--page-bg': `url(${props.bgImage})` } : {},
+)
+
 const footerDisplayName = computed(() => footerAvatar.value?.displayName || defaultDisplayName)
 const footerGender = computed(() => footerAvatar.value?.gender || 'Jente')
 const footerAccessory = computed(() => footerAvatar.value?.equippedObjectKey || null)
+
 const footerColors = computed(() => ({
   Hudfarge: footerAvatar.value?.skinColor || defaultColors.Hudfarge,
   Hår: footerAvatar.value?.hairColor || defaultColors.Hår,
@@ -155,10 +167,10 @@ onMounted(() => {
   audio.init(backgroundMusic)
   void loadFooterAvatar()
 
-  // Browsers block autoplay until the user interacts, start on first click/keypress
   const start = () => {
     audio.play()
   }
+
   window.addEventListener('click', start, { once: true })
   window.addEventListener('keydown', start, { once: true })
 })
@@ -172,6 +184,10 @@ watch(
 
 function onVolumeInput(e: Event) {
   audio.setVolume(parseFloat((e.target as HTMLInputElement).value))
+}
+
+function openHelp() {
+  helpStore.openHelp()
 }
 
 async function loadFooterAvatar() {

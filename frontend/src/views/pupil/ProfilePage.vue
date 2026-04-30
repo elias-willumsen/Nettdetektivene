@@ -12,9 +12,12 @@ import medalIcon from '@/assets/images/medalje.svg'
 import hatIcon from '@/assets/images/avatar/accessories/top_hat.svg'
 import trophyIcon from '@/assets/images/trophy.svg'
 import profileBackground from '@/assets/images/profile_background.svg'
+import { useHelpStore } from '@/stores/helpStore'
 import AvatarFigure from '@/components/avatar/AvatarFigure.vue'
 import { avatarApi, type AvatarResponse } from '@/api/avatarService'
 import { defaultColors } from '@/components/avatar/avatarFigureConfig'
+
+const helpStore = useHelpStore()
 
 const defaultDisplayName = localStorage.getItem('username') || 'Detektiv X'
 const collectedMedals = 3
@@ -23,6 +26,7 @@ const currentLevel = 3
 const currentXp = 1280
 const xpToNextLevel = 720
 const xpProgress = 64
+
 const profileAvatar = ref<AvatarResponse | null>(null)
 
 const progressStops = [
@@ -31,10 +35,6 @@ const progressStops = [
   { title: 'Fotobutikk', image: photoboothImage, stars: 0, totalStars: 3, locked: true },
   { title: 'Datasenter', image: datacenterImage, stars: 0, totalStars: 5, locked: true },
 ]
-
-function filledStars(total: number) {
-  return Array.from({ length: total }, (_, index) => index)
-}
 
 const profileDisplayName = computed(() => profileAvatar.value?.displayName || defaultDisplayName)
 const profileGender = computed(() => profileAvatar.value?.gender || 'Jente')
@@ -46,7 +46,19 @@ const profileColors = computed(() => ({
   Klær: profileAvatar.value?.clothingColor || defaultColors.Klær,
 }))
 
+function filledStars(total: number) {
+  return Array.from({ length: total }, (_, index) => index)
+}
+
 onMounted(() => {
+  helpStore.setHelpContent({
+    title: 'Min profil',
+    text: 'Her kan du se avataren din, garderoben, fremgangen din i spillene, medaljer, neste premie og nivået ditt. Trykk på garderoben for å endre avatar.',
+    buttonColor: '#ffa11c',
+    backgroundColor: '#fff8cf',
+    buttonText: 'Skjønner',
+  })
+
   void loadProfileAvatar()
 })
 
