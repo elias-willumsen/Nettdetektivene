@@ -76,7 +76,7 @@ class GameEngineTest {
         assertEquals(3, session.getStopPoints().get(0).getTasks().size());
         assertEquals(3, session.getStopPoints().get(1).getTasks().size());
         assertEquals(3, session.getStopPoints().get(2).getTasks().size());
-        assertEquals(5, session.getStopPoints().get(3).getTasks().size());
+        assertEquals(4, session.getStopPoints().get(3).getTasks().size());
     }
 
     // Initial unlock state
