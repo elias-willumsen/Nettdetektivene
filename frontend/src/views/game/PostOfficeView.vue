@@ -5,10 +5,12 @@ import TaskResultPopup from '@/components/game/TaskResultPopup.vue'
 import GameHeader from '@/components/game/GameHeader.vue'
 import { useGameStore } from '@/stores/gameStore'
 import { useLevelStore, type EmailContent, type AnswerOption } from '@/stores/levelStore.ts'
-import IntroPopup from '@/views/game/IntroNote.vue'
+import IntroPopup from '@/components/game/IntroNotePopup.vue'
+import { useHelpStore } from '@/stores/helpStore'
 
 const router = useRouter()
 const levelStore = useLevelStore()
+const helpStore = useHelpStore()
 const gameStore = useGameStore()
 
 const LOCATION_ID = 1
@@ -62,7 +64,18 @@ onMounted(async () => {
     : gameStore.getCurrentTaskNumber(STOP_POINT_INDEX, 1)
 
   await levelStore.fetchIntroNote(LOCATION_ID)
-  if (levelStore.introNote) showIntroPopup.value = true
+  
+  if (levelStore.introNote) {
+    showIntroPopup.value = true
+  
+    helpStore.setHelpContent({
+      title: levelStore.introNote.title,
+      text: levelStore.introNote.text,
+      img: levelStore.introNote.img,
+      buttonColor: '#DEC85BFF',
+      backgroundColor: '#fff8cf',
+    })
+  }
 
   await loadCurrentLevel()
 })
@@ -145,7 +158,7 @@ async function goToNextLevelOrMap() {
     return
   }
 
-  router.push('/pupil/temp-game-map')
+  router.push('/pupil/game-map')
 }
 
 async function handlePrimaryAction() {
@@ -189,18 +202,17 @@ async function handlePrimaryAction() {
       return
     }
 
-    router.push('/pupil/temp-game-map')
+    router.push('/pupil/game-map')
   } finally {
     isSubmitting.value = false
   }
 }
 
+
+const goToMap = () => router.push('/pupil/game-map')
+
 const closeIntroPopup = () => {
   showIntroPopup.value = false
-}
-
-const goToMap = () => {
-  router.push('/pupil/temp-game-map')
 }
 
 const popupSubtitle = computed(() => {
@@ -372,6 +384,7 @@ const popupPrimaryText = computed(() => {
         :visible="showIntroPopup"
         :title="levelStore.introNote?.title || ''"
         :text="levelStore.introNote?.text || ''"
+        :img="levelStore.introNote?.img || ''"
         button-color="#DEC85BFF"
         @start="showIntroPopup = false"
       />

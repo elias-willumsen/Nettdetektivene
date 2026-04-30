@@ -4,23 +4,31 @@ defineProps<{
   title: string
   text: string
   buttonColor?: string
+  img?: string
+  backgroundColor?: string
+  textColor?: string
 }>()
 
 const emit = defineEmits(['start'])
+
+const getImageUrl = (name: string) => {
+  return new URL(`../../assets/images/${name}`, import.meta.url).href;
+};
 </script>
 
 <template>
   <div v-if="visible" class="intro-popup-overlay">
-    <div class="intro-popup-card" :style="{ borderColor: buttonColor || '#8BEB75' }">
-      <h2 class="intro-popup-title">{{ title }}</h2>
-      <p class="intro-popup-text">{{ text }}</p>
+    <div class="intro-popup-card" :style="{ borderColor: buttonColor || '#8BEB75', backgroundColor: backgroundColor || '#fff'}">
+      <h2 class="intro-popup-title" :style="{color: textColor ||'#444' }">{{ title }}</h2>
+      <p class="intro-popup-text" :style="{color: textColor ||'#444' }">{{ text }}</p>
+      <img v-if="img" :src="getImageUrl(img)" alt="datatyven">
 
       <button
         class="intro-popup-button"
         :style="{ backgroundColor: buttonColor || '#8BEB75' }"
         @click="emit('start')"
       >
-        Start oppdrag
+        Kult!
       </button>
     </div>
   </div>
@@ -59,7 +67,6 @@ const emit = defineEmits(['start'])
   font-size: 1.1rem;
   line-height: 1.6;
   margin-bottom: 25px;
-  color: #444;
 }
 
 .intro-popup-button {
@@ -75,5 +82,10 @@ const emit = defineEmits(['start'])
 
 .intro-popup-button:hover {
   transform: scale(1.05);
+}
+img {
+  height: 15vh;
+  width: auto;
+
 }
 </style>

@@ -256,7 +256,6 @@ const burstPieces = computed(() =>
   border: 2px solid currentColor;
 }
 
-/* BIG EXPLOSION LAYER */
 .burst-layer {
   position: fixed;
   inset: 0;
@@ -326,7 +325,6 @@ const burstPieces = computed(() =>
   }
 }
 
-/* CONTINUED CONFETTI RAIN */
 .confetti-layer {
   position: fixed;
   inset: 0;

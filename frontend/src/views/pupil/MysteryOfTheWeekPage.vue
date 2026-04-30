@@ -1,4 +1,19 @@
-<script setup lang="ts"></script>
+<script setup lang="ts">
+import { onMounted } from 'vue'
+import { useHelpStore } from '@/stores/helpStore'
+
+const helpStore = useHelpStore()
+
+onMounted(() => {
+  helpStore.setHelpContent({
+    title: 'Ukens mysterium',
+    text: 'Dette var mystisk...',
+    buttonColor: '#dede06',
+    backgroundColor: '#1f1f1f',
+    textColor: '#ffffff',
+  })
+})
+</script>
 <template>
     <div class="wrapper" >
         <div class="content">

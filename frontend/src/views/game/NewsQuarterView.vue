@@ -5,10 +5,12 @@ import { useLevelStore } from '@/stores/levelStore.ts'
 import { useGameStore } from '@/stores/gameStore'
 import GameHeader from '@/components/game/GameHeader.vue'
 import TaskResultPopup from '@/components/game/TaskResultPopup.vue'
-import IntroPopup from '@/views/game/IntroNote.vue'
+import IntroPopup from '@/components/game/IntroNotePopup.vue'
+import { useHelpStore } from '@/stores/helpStore'
 
 const levelStore = useLevelStore()
 const gameStore = useGameStore()
+const helpStore = useHelpStore()
 const router = useRouter()
 
 const showPopup = ref(false)
@@ -33,15 +35,19 @@ onMounted(async () => {
     : gameStore.getCurrentTaskNumber(STOP_POINT_INDEX, 1)
 
   await levelStore.fetchIntroNote(locationId)
+  
   if (levelStore.introNote) {
     showIntroPopup.value = true
+  
+    helpStore.setHelpContent({
+      title: levelStore.introNote.title,
+      text: levelStore.introNote.text,
+      img: levelStore.introNote.img,
+      buttonColor: '#8BEB75',
+    })
   }
   await levelStore.fetchLevel(locationId, currentLevelNumber.value)
 })
-
-const closeIntroPopup = () => {
-  showIntroPopup.value = false
-}
 
 const getCategory = (index: number) => {
   return index === 0 ? 'AKTUELT' : 'NYHETER'
@@ -67,7 +73,7 @@ const goToNextLevelOrMap = async () => {
     return
   }
 
-  router.push('/pupil/temp-game-map')
+  router.push('/pupil/game-map')
 }
 
 const handlePrimaryAction = async () => {
@@ -102,14 +108,14 @@ const handlePrimaryAction = async () => {
       selectedArticleIndex.value = null
       await levelStore.fetchLevel(locationId, currentLevelNumber.value)
     } else {
-      router.push('/pupil/temp-game-map')
+      router.push('/pupil/game-map')
     }
   } finally {
     isSubmitting.value = false
   }
 }
 
-const goToMap = () => router.push('/pupil/temp-game-map')
+const goToMap = () => router.push('/pupil/game-map')
 </script>
 
 <template>
@@ -175,6 +181,7 @@ const goToMap = () => router.push('/pupil/temp-game-map')
       :visible="showIntroPopup"
       :title="levelStore.introNote?.title || ''"
       :text="levelStore.introNote?.text || ''"
+      :img="levelStore.introNote?.img || ''"
       button-color="#8BEB75"
       @start="showIntroPopup = false"
     />
@@ -201,9 +208,11 @@ const goToMap = () => router.push('/pupil/temp-game-map')
 
 <style scoped>
 .news-page {
-  padding-bottom: 50px;
-  min-height: 100vh;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
   background: #e7ffdf;
+  overflow: hidden;
 }
 
 .articles-grid {
@@ -314,6 +323,7 @@ const goToMap = () => router.push('/pupil/temp-game-map')
 .button-box {
   display: flex;
   justify-content: center;
+  margin-bottom: 50px;
 }
 
 .check-button {
@@ -321,6 +331,8 @@ const goToMap = () => router.push('/pupil/temp-game-map')
   color: white;
   border: none;
   border-radius: 50px;
+  position: sticky;
+  bottom: 20px;
   padding: 15px 60px;
   font-size: 1.1rem;
   font-weight: bold;

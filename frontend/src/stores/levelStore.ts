@@ -6,10 +6,9 @@ export interface AnswerOption {
   isCorrect: boolean
 }
 
-export interface ImageAuthCard {
-  id: string
-  img: string
-  options: AnswerOption[]
+export interface SuspiciousItem {
+  field: 'sender' | 'title' | 'text' | 'link'
+  reason: string
 }
 
 export interface Article {
@@ -21,10 +20,22 @@ export interface Article {
   source?: string
 }
 
-export interface FinalBossContent {
-  scenarioTitle: string
-  scenarioText: string
-  bossProgressText: string
+export interface EmailContent {
+  emailId: number
+  sender: string
+  title: string
+  text: string
+  link?: string
+  isPhishing: boolean
+  suspiciousItems: SuspiciousItem[]
+  options: AnswerOption[]
+  explanation: string
+}
+
+export interface ImageAuthCard {
+  id: string
+  img: string
+  options: AnswerOption[]
 }
 
 export interface MiniChallengeOption {
@@ -50,9 +61,9 @@ export interface ImageMiniChallengeContent {
 }
 
 export type MiniChallengeContent =
-  | EmailMiniChallengeContent
-  | LinkMiniChallengeContent
-  | ImageMiniChallengeContent
+    | EmailMiniChallengeContent
+    | LinkMiniChallengeContent
+    | ImageMiniChallengeContent
 
 export interface MiniChallenge {
   type: string
@@ -86,34 +97,25 @@ export interface FinalBossMultiContent {
   notebookTip: string
 }
 
-export interface SuspiciousItem {
-  field: 'sender' | 'title' | 'text' | 'link'
-  reason: string
-}
-
-export interface EmailContent {
-  emailId: number
-  sender: string
-  title: string
-  text: string
-  link?: string
-  isPhishing: boolean
-  suspiciousItems: SuspiciousItem[]
-  options: AnswerOption[]
-  explanation: string
-}
-
-export type IntroNote = {
-  title: string
-  text: string
+export interface FinalBossContent {
+  scenarioTitle: string
+  scenarioText: string
+  bossProgressText: string
 }
 
 export type LevelContent =
-  | Article[]
-  | EmailContent[]
-  | ImageAuthCard[]
-  | FinalBossContent
-  | FinalBossMultiContent
+    | Article[]
+    | EmailContent[]
+    | ImageAuthCard[]
+    | FinalBossContent
+    | FinalBossMultiContent
+    | any[]
+
+export interface IntroNote {
+  title: string
+  text: string
+  img?: string
+}
 
 export interface LevelData {
   level: number
@@ -135,11 +137,13 @@ export const useLevelStore = defineStore('levelStore', {
   actions: {
     async fetchIntroNote(locationId: number) {
       this.isLoading = true
+      this.error = null
       try {
         const response = await levelApi.fetchIntro(locationId)
         this.introNote = response.data
-      } catch (error) {
+      } catch (err: any) {
         this.error = 'Kunne ikke hente intro.'
+        console.error(err)
       } finally {
         this.isLoading = false
       }
@@ -147,11 +151,14 @@ export const useLevelStore = defineStore('levelStore', {
 
     async fetchLevel(locationId: number, levelNumber: number) {
       this.isLoading = true
+      this.error = null
+      this.currentLevel = null
       try {
         const response = await levelApi.fetchLevel(locationId, levelNumber)
         this.currentLevel = response.data
-      } catch (error) {
+      } catch (err: any) {
         this.error = 'Kunne ikke hente nivået.'
+        console.error(err)
       } finally {
         this.isLoading = false
       }
