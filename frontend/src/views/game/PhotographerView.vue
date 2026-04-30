@@ -2,12 +2,14 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useLevelStore } from '@/stores/levelStore.ts'
+import { useGameStore } from '@/stores/gameStore'
 import GameHeader from '@/components/game/GameHeader.vue'
 import TaskResultPopup from '@/components/game/TaskResultPopup.vue'
 import IntroPopup from '@/components/game/IntroNotePopup.vue'
 
 const router = useRouter()
 const levelStore = useLevelStore()
+const gameStore = useGameStore()
 
 const showPopup = ref(false)
 const showIntroPopup = ref(false)
@@ -16,7 +18,11 @@ const selectedAnswers = ref<Record<number, string>>({})
 
 const currentLevelNumber = ref(1)
 const totalLevels = 3
+
 const LOCATION_ID = 2
+const STOP_POINT_INDEX = 1
+const isSubmitting = ref(false)
+const isReplayMode = ref(false)
 
 const images = import.meta.glob<string>('@/assets/images/photographer/*.{png,jpg,jpeg,svg}', {
   eager: true,
@@ -31,6 +37,13 @@ const photoContent = computed(() => {
 })
 
 onMounted(async () => {
+  await gameStore.loadProgress()
+
+  isReplayMode.value = gameStore.isStopPointCompleted(STOP_POINT_INDEX)
+  currentLevelNumber.value = isReplayMode.value
+    ? 1
+    : gameStore.getCurrentTaskNumber(STOP_POINT_INDEX, 1)
+
   await levelStore.fetchIntroNote(LOCATION_ID)
   if (levelStore.introNote) {
     showIntroPopup.value = true
@@ -79,31 +92,69 @@ const handleCheckAnswer = () => {
   showPopup.value = true
 }
 
+const goToNextLevelOrMap = async () => {
+  if (currentLevelNumber.value < totalLevels) {
+    currentLevelNumber.value++
+    showPopup.value = false
+    selectedAnswers.value = {}
+    await loadLevel()
+    return
+  }
+
+  router.push('/pupil/temp-game-map')
+}
+
 const handlePrimaryAction = async () => {
-  if (isCorrect.value) {
+  if (!isCorrect.value) {
+    showPopup.value = false
+    return
+  }
+
+  if (isSubmitting.value) return
+  isSubmitting.value = true
+
+  try {
+    if (isReplayMode.value) {
+      await goToNextLevelOrMap()
+      return
+    }
+
+    const taskNumberToSubmit = gameStore.getCurrentTaskNumber(
+      STOP_POINT_INDEX,
+      currentLevelNumber.value,
+    )
+
+    await gameStore.submitTask(STOP_POINT_INDEX, taskNumberToSubmit, true)
+
     if (currentLevelNumber.value < totalLevels) {
-      currentLevelNumber.value++
+      currentLevelNumber.value = gameStore.getCurrentTaskNumber(
+        STOP_POINT_INDEX,
+        currentLevelNumber.value + 1,
+      )
+
       showPopup.value = false
       selectedAnswers.value = {}
       await loadLevel()
     } else {
       router.push('/pupil/game-map')
     }
-  } else {
-    showPopup.value = false
+  } finally {
+    isSubmitting.value = false
   }
 }
 
 const goToMap = () => {
   router.push('/pupil/game-map')
 }
+
 const popupSubtitle = computed(() => {
   if (isCorrect.value) {
     return currentLevelNumber.value === totalLevels
       ? 'Du har falkeblikk for detaljer!'
       : `Du fullførte nivå ${currentLevelNumber.value} av ${totalLevels}.`
   }
-  return 'Dette ser ut som en mistenkelig e-post.'
+
+  return 'Se nøye på detaljene og prøv igjen.'
 })
 </script>
 
@@ -151,11 +202,9 @@ const popupSubtitle = computed(() => {
 
           <div class="button-box">
             <button
-              class="check-button"
-              @click="handleCheckAnswer"
-              :disabled="
-                levelStore.isLoading || Object.keys(selectedAnswers).length < photoContent.length
-              "
+                class="check-button"
+                @click="handleCheckAnswer"
+                :disabled="levelStore.isLoading || isSubmitting || Object.keys(selectedAnswers).length < photoContent.length"
             >
               {{ levelStore.isLoading ? 'Henter...' : 'Sjekk svar' }}
             </button>

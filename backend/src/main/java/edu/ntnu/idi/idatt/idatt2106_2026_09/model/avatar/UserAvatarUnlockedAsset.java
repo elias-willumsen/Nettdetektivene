@@ -16,19 +16,23 @@ import lombok.Setter;
 @NoArgsConstructor
 public class UserAvatarUnlockedAsset {
 
+    /** The unique identifier of a user avatar unlocked asset. */
     @EmbeddedId
     private UserAvatarUnlockedAssetId id = new UserAvatarUnlockedAssetId();
 
+    /** The user who owns the asset. */
     @MapsId("username")
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "username", nullable = false)
     private User user;
 
+    /** The asset. */
     @MapsId("assetId")
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "asset_id", nullable = false)
     private AvatarAsset asset;
 
+    /** Constructor with user and asset. */
     public void setUser(User user) {
         this.user = user;
         if (user != null) {
@@ -36,6 +40,7 @@ public class UserAvatarUnlockedAsset {
         }
     }
 
+    /** Constructor with user and asset. */
     public void setAsset(AvatarAsset asset) {
         this.asset = asset;
         if (asset != null) {

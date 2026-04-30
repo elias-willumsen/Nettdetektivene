@@ -86,6 +86,10 @@ class ClassroomControllerTest {
 
     // -- POST /classrooms ------------------------------------------------------
 
+    /**
+     * Ensures that successfully creating a new classroom returns the expected JSON payload.
+     * @throws Exception if any request fails
+     */
     @Test
     void createClassroom_shouldReturn201() throws Exception {
         when(classroomService.createClassroom(any(), any())).thenReturn(sampleResponse);
@@ -108,6 +112,10 @@ class ClassroomControllerTest {
 
     // -- GET /classrooms -------------------------------------------------------
 
+    /**
+     *  Ensures that successfully listing classrooms returns the expected JSON payload.
+     * @throws Exception if any request fails
+     */
     @Test
     void listClassrooms_shouldReturn200WithList() throws Exception {
         when(classroomService.getClassroomsForTeacher(any())).thenReturn(List.of(sampleResponse));
@@ -119,6 +127,10 @@ class ClassroomControllerTest {
 
     // -- GET /classrooms/{id} --------------------------------------------------
 
+    /**
+     * Ensures that successfully getting a classroom returns the expected JSON payload.
+     * @throws Exception if any request fails
+     */
     @Test
     void getClassroom_shouldReturn200() throws Exception {
         when(classroomService.getClassroom(eq(CLASSROOM_ID), any())).thenReturn(sampleResponse);
@@ -128,6 +140,10 @@ class ClassroomControllerTest {
                 .andExpect(jsonPath("$.title").value("Klasse 3b"));
     }
 
+    /**
+     * Ensures that a 404 is returned when a classroom is not found.
+     * @throws Exception if any request fails
+     */
     @Test
     void getClassroom_notFound_shouldReturn404() throws Exception {
         when(classroomService.getClassroom(eq(UNKNOWN_CLASSROOM_ID), any()))
@@ -137,6 +153,10 @@ class ClassroomControllerTest {
                 .andExpect(status().isNotFound());
     }
 
+    /**
+     * Ensures that a 403 is returned when a user is not a teacher of the classroom.
+     * @throws Exception if any request fails
+     */
     @Test
     void getClassroom_notTeacher_shouldReturn403() throws Exception {
         when(classroomService.getClassroom(eq(CLASSROOM_ID), any()))
@@ -148,6 +168,10 @@ class ClassroomControllerTest {
 
     // -- PUT /classrooms/{id} --------------------------------------------------
 
+    /**
+     * Ensures that successfully updating a classroom returns the expected JSON payload.
+     * @throws Exception if any request fails
+     */
     @Test
     void updateClassroom_shouldReturn200() throws Exception {
         ClassroomResponse updated = new ClassroomResponse(
@@ -164,6 +188,10 @@ class ClassroomControllerTest {
                 .andExpect(jsonPath("$.title").value("Ny tittel"));
     }
 
+    /**
+     * Ensures that a 400 is returned when a classroom is not found.
+     * @throws Exception if any request fails
+     */
     @Test
     void updateClassroom_withBlankTitle_shouldReturn400() throws Exception {
         mockMvc.perform(put("/classrooms/" + CLASSROOM_ID)
@@ -174,6 +202,10 @@ class ClassroomControllerTest {
 
     // -- POST /classrooms/{id}/pupils ----------------------------------------
 
+    /**
+     * Ensures that successfully adding a pupil to a classroom returns the expected JSON payload.
+     * @throws Exception if any request fails
+     */
     @Test
     void addPupil_shouldReturn200() throws Exception {
         ClassroomResponse withPupil = new ClassroomResponse(
@@ -189,6 +221,10 @@ class ClassroomControllerTest {
                 .andExpect(jsonPath("$.pupilUsernames[0]").value("pupil1"));
     }
 
+    /**
+     * Ensures that a 400 is returned when a user is not found.
+     * @throws Exception if any request fails
+     */
     @Test
     void addPupil_userNotFound_shouldReturn404() throws Exception {
         when(classroomService.addPupil(eq(CLASSROOM_ID), any(), any()))
@@ -200,6 +236,10 @@ class ClassroomControllerTest {
                 .andExpect(status().isNotFound());
     }
 
+    /**
+     * Ensures that a 409 is returned when a user is already enrolled in the classroom.
+     * @throws Exception if any request fails
+     */
     @Test
     void addPupil_alreadyEnrolled_shouldReturn409() throws Exception {
         when(classroomService.addPupil(eq(CLASSROOM_ID), any(), any()))
@@ -213,6 +253,10 @@ class ClassroomControllerTest {
 
     // -- DELETE /classrooms/{id}/pupils/{username} ---------------------------
 
+    /**
+     * Ensures that successfully removing a pupil from a classroom returns the expected payload.
+     * @throws Exception if any request fails
+     */
     @Test
     void removePupil_shouldReturn200() throws Exception {
         when(classroomService.removePupil(eq(CLASSROOM_ID), eq("pupil1"), any())).thenReturn(sampleResponse);
@@ -223,6 +267,10 @@ class ClassroomControllerTest {
 
     // -- POST /classrooms/{id}/teachers ----------------------------------------
 
+    /**
+     * Ensures that successfully adding a teacher to a classroom returns the expected JSON payload.
+     * @throws Exception if any request fails
+     */
     @Test
     void addTeacher_shouldReturn200() throws Exception {
         ClassroomResponse withCoTeacher = new ClassroomResponse(
@@ -238,6 +286,10 @@ class ClassroomControllerTest {
                 .andExpect(jsonPath("$.teacherUsernames.length()").value(2));
     }
 
+    /**
+     * Ensures that a 400 is returned when a user is not found.
+     * @throws Exception if any request fails
+     */
     @Test
     void addTeacher_notTeacherRole_shouldReturn400() throws Exception {
         when(classroomService.addTeacher(eq(CLASSROOM_ID), any(), any()))
@@ -249,6 +301,10 @@ class ClassroomControllerTest {
                 .andExpect(status().isBadRequest());
     }
 
+    /**
+     * Ensures that a 409 is returned when a user is already in the classroom.
+     * @throws Exception if any request fails
+     */
     @Test
     void addTeacher_alreadyInClassroom_shouldReturn409() throws Exception {
         when(classroomService.addTeacher(eq(CLASSROOM_ID), any(), any()))
@@ -262,6 +318,10 @@ class ClassroomControllerTest {
 
     // -- DELETE /classrooms/{id}/leave -----------------------------------------
 
+    /**
+     * Ensures that successfully leaving a classroom returns 204 No Content.
+     * @throws Exception if any request fails
+     */
     @Test
     void leaveClassroom_shouldReturn204() throws Exception {
         doNothing().when(classroomService).leaveClassroom(eq(CLASSROOM_ID), any());
@@ -270,6 +330,10 @@ class ClassroomControllerTest {
                 .andExpect(status().isNoContent());
     }
 
+    /**
+     * Ensures that a 404 is returned when the classroom is not found.
+     * @throws Exception if any request fails
+     */
     @Test
     void leaveClassroom_lastTeacher_shouldReturn409() throws Exception {
         doThrow(new LastTeacherException(CLASSROOM_ID))
@@ -281,6 +345,10 @@ class ClassroomControllerTest {
 
     // -- DELETE /classrooms/{id} -----------------------------------------------
 
+    /**
+     * Ensures that successfully deleting a classroom returns 204 No Content.
+     * @throws Exception if any request fails
+     */
     @Test
     void deleteClassroom_shouldReturn204() throws Exception {
         doNothing().when(classroomService).deleteClassroom(eq(CLASSROOM_ID), any());
@@ -289,6 +357,10 @@ class ClassroomControllerTest {
                 .andExpect(status().isNoContent());
     }
 
+    /**
+     * Ensures that a 404 is returned when the classroom is not found.
+     * @throws Exception if any request fails
+     */
     @Test
     void deleteClassroom_notFound_shouldReturn404() throws Exception {
         doThrow(new ClassroomNotFoundException(UNKNOWN_CLASSROOM_ID))

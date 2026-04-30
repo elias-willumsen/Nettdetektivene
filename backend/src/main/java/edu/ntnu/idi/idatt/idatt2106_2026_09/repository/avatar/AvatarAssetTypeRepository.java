@@ -12,5 +12,10 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface AvatarAssetTypeRepository extends JpaRepository<AvatarAssetType, UUID> {
 
+    /**
+     * Finds an asset type by its name.
+     * @param typeName type name
+     * @return optional asset type
+     */
     Optional<AvatarAssetType> findByTypeNameIgnoreCase(String typeName);
 }
