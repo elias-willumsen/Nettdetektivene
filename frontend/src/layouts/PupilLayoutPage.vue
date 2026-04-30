@@ -16,94 +16,96 @@
       <router-view />
     </main>
 
-    <footer class="bottom-bar">
-      <div class="left-controls">
-        <!-- Avatar / profil -->
-        <button
-          class="icon-btn"
-          @mouseenter="audio.speak('Min profil')"
-          @mouseleave="audio.cancelSpeak()"
-        >
-          <router-link to="/pupil/profile">
-            <img src="@/assets/images/avatar_icon.png" alt="Min profil" class="avatar-img" />
-          </router-link>
-        </button>
-
-        <!-- TTS toggle (speaker icon) -->
-        <button
-          class="icon-btn"
-          :title="audio.isTtsEnabled ? 'Slå av opplesing' : 'Slå på opplesing'"
-          :aria-label="audio.isTtsEnabled ? 'Slå av opplesing' : 'Slå på opplesing'"
-          @click="audio.toggleTts()"
-          @mouseenter="audio.speak(audio.isTtsEnabled ? 'Slå av opplesing' : 'Slå på opplesing')"
-          @mouseleave="audio.cancelSpeak()"
-        >
-          <img
-            src="@/assets/images/speaker_icon.png"
-            alt="Opplesing"
-            class="speaker-icon"
-            :class="{ 'icon-dimmed': !audio.isTtsEnabled }"
-          />
-        </button>
-
-        <!-- Music: icon + inline volume slider in one hover group -->
-        <div class="music-control" @mouseenter="showVolume = true" @mouseleave="showVolume = false">
-          <!-- Music toggle button -->
+      <footer class="bottom-bar">
+        <div class="left-controls">
+          <!-- Avatar / profil -->
           <button
-            class="icon-btn music-btn"
-            :title="audio.isMuted ? 'Slå på musikk' : 'Slå av musikk'"
-            :aria-label="audio.isMuted ? 'Slå på musikk' : 'Slå av musikk'"
-            @click="audio.toggleMute()"
+            class="icon-btn"
+            @mouseenter="audio.speak('Min profil')"
+            @mouseleave="audio.cancelSpeak()"
+          >
+            <router-link to="/pupil/profile">
+              <img src="@/assets/images/avatar_icon.png" alt="Min profil" class="avatar-img" />
+            </router-link>
+          </button>
+        
+          <!-- TTS toggle (speaker icon) -->
+          <button
+            class="icon-btn"
+            :title="audio.isTtsEnabled ? 'Slå av opplesing' : 'Slå på opplesing'"
+            :aria-label="audio.isTtsEnabled ? 'Slå av opplesing' : 'Slå på opplesing'"
+            @click="audio.toggleTts()"
+            @mouseenter="audio.speak(audio.isTtsEnabled ? 'Slå av opplesing' : 'Slå på opplesing')"
+            @mouseleave="audio.cancelSpeak()"
           >
             <img
-              src="@/assets/images/music_icon.png"
-              alt="Musikk"
-              class="music-icon"
-              :class="{ 'icon-dimmed': audio.isMuted }"
+              src="@/assets/images/speaker_icon.png"
+              alt="Opplesing"
+              class="speaker-icon"
+              :class="{ 'icon-dimmed': !audio.isTtsEnabled }"
             />
           </button>
-
-          <!--
-            Volume slider, slides in HORIZONTALLY next to the button, no space upwards.
-            Stays entirely inside the bottom bar; no clipping issues.
-          -->
-          <div class="volume-tray" :class="{ open: showVolume }" aria-label="Volum">
-            <span class="vol-emoji" aria-hidden="true">🔇</span>
-            <input
-              type="range"
-              min="0"
-              max="1"
-              step="0.01"
-              class="volume-slider"
-              :value="audio.volume"
-              aria-label="Juster musikk-volum"
-              @input="onVolumeInput"
-            />
-            <span class="vol-emoji" aria-hidden="true">🔊</span>
+        
+          <!-- Music: icon + inline volume slider in one hover group -->
+          <div class="music-control" @mouseenter="showVolume = true" @mouseleave="showVolume = false">
+            <!-- Music toggle button -->
+            <button
+              class="icon-btn music-btn"
+              :title="audio.isMuted ? 'Slå på musikk' : 'Slå av musikk'"
+              :aria-label="audio.isMuted ? 'Slå på musikk' : 'Slå av musikk'"
+              @click="audio.toggleMute()"
+            >
+              <img
+                src="@/assets/images/music_icon.png"
+                alt="Musikk"
+                class="music-icon"
+                :class="{ 'icon-dimmed': audio.isMuted }"
+              />
+            </button>
+          
+            <!--
+              Volume slider, slides in HORIZONTALLY next to the button, no space upwards.
+              Stays entirely inside the bottom bar; no clipping issues.
+            -->
+            <div class="volume-tray" :class="{ open: showVolume }" aria-label="Volum">
+              <span class="vol-emoji" aria-hidden="true">🔇</span>
+              <input
+                type="range"
+                min="0"
+                max="1"
+                step="0.01"
+                class="volume-slider"
+                :value="audio.volume"
+                aria-label="Juster musikk-volum"
+                @input="onVolumeInput"
+              />
+              <span class="vol-emoji" aria-hidden="true">🔊</span>
+            </div>
           </div>
         </div>
-      </div>
-
-      <div class="right-controls">
-        <router-link
-          to="/pupil/help"
-          class="icon-btn"
-          @mouseenter="audio.speak('Hjelp')"
-          @mouseleave="audio.cancelSpeak()"
-        >
-          <img src="@/assets/images/question_icon.png" alt="Hjelp" class="help-img" />
-        </router-link>
-
-        <router-link
-          to="/pupil/note"
-          class="icon-btn notebook-btn"
-          @mouseenter="audio.speak('Mine notater')"
-          @mouseleave="audio.cancelSpeak()"
-        >
-          <img src="@/assets/images/notebook_icon.png" alt="Mine notater" class="notebook-img" />
-        </router-link>
-      </div>
-    </footer>
+      
+        <div class="right-controls">
+          <button
+            class="icon-btn"
+            type="button"
+            @click="openHelp"
+            @mouseenter="audio.speak('Hjelp')"
+            @mouseleave="audio.cancelSpeak()"
+          >
+            <img src="@/assets/images/question_icon.png" alt="Hjelp" class="help-img" />
+          </button>
+        
+          <router-link
+            to="/pupil/note"
+            class="icon-btn notebook-btn"
+            @mouseenter="audio.speak('Mine notater')"
+            @mouseleave="audio.cancelSpeak()"
+          >
+            <img src="@/assets/images/notebook_icon.png" alt="Mine notater" class="notebook-img" />
+          </router-link>
+        </div>
+      </footer>
+    <GlobalHelpPopup />
   </div>
 </template>
 
@@ -112,9 +114,12 @@ import { computed, ref, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { useAudioStore } from '@/stores/audioStore'
 import backgroundMusic from '@/assets/audio/Gruppe9.wav'
+import GlobalHelpPopup from '@/components/game/GlobalHelpPopup.vue'
+import { useHelpStore } from '@/stores/helpStore'
 
 const route = useRoute()
 const audio = useAudioStore()
+const helpStore = useHelpStore()
 
 const showVolume = ref(false)
 
@@ -146,6 +151,10 @@ onMounted(() => {
 
 function onVolumeInput(e: Event) {
   audio.setVolume(parseFloat((e.target as HTMLInputElement).value))
+}
+
+function openHelp() {
+  helpStore.openHelp()
 }
 </script>
 

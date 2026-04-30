@@ -12,6 +12,8 @@ import medalIcon from '@/assets/images/medalje.svg'
 import hatIcon from '@/assets/images/avatar/accessories/top_hat.svg'
 import trophyIcon from '@/assets/images/trophy.svg'
 import profileBackground from '@/assets/images/profile_background.svg'
+import { onMounted } from 'vue'
+import { useHelpStore } from '@/stores/helpStore'
 
 const detectiveName = 'Detektiv X'
 const collectedMedals = 3
@@ -20,6 +22,7 @@ const currentLevel = 3
 const currentXp = 1280
 const xpToNextLevel = 720
 const xpProgress = 64
+const helpStore = useHelpStore()
 
 const progressStops = [
   { title: 'Nyheter', image: newsquarterImage, stars: 3, totalStars: 3, locked: false },
@@ -31,6 +34,15 @@ const progressStops = [
 function filledStars(total: number) {
   return Array.from({ length: total }, (_, index) => index)
 }
+
+onMounted(() => {
+  helpStore.setHelpContent({
+    title: 'Min profil',
+    text: 'Her kan du se avataren din, garderoben, fremgangen din i spillene, medaljer, neste premie og nivået ditt. Trykk på garderoben for å endre avatar.',
+    buttonColor: '#ffa11c',
+    backgroundColor: '#fff8cf',
+  })
+})
 </script>
 
 <template>

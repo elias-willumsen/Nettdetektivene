@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import AvatarFigure from '@/components/avatar/AvatarFigure.vue'
+import { useHelpStore } from '@/stores/helpStore'
 import {
   accessoryCatalog,
   colorOptionMap,
@@ -136,7 +137,16 @@ function startEditingName() {
   isEditingName.value = true
 }
 
+const helpStore = useHelpStore()
+
 onMounted(() => {
+  helpStore.setHelpContent({
+    title: 'Min avatar',
+    text: 'Her kan du lage og endre avataren din. Velg kjønn, farger og tilbehør, og trykk Lagre når du er fornøyd. Noe tilbehør kan være låst til du får det senere.',
+    buttonColor: '#ffa11c',
+    backgroundColor: '#fff8cf',
+  })
+
   void loadAvatar()
 })
 </script>

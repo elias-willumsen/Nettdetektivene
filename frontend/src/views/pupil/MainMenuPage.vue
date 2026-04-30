@@ -1,19 +1,28 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import BasicIntro from '../common/BasicIntro.vue';
+import BasicIntro from '../common/BasicIntro.vue'
+import { useHelpStore } from '@/stores/helpStore'
 
 const router = useRouter()
+const helpStore = useHelpStore()
 const showIntro = ref(false)
 
-const steps = [
-  {compId: "#contentBodyId", characterPos: "", txt:"Dette er hovedkartet :) Trykk på skjermen for å fortsette"},
-  { compId: "#divProfile", characterPos: "right", txt: "Trykk her for å åpne din profil"},{ compId: "#picMap", characterPos: "down", txt: "Dette er hovedkartet, hvor spillene befinner seg"},
-  { compId: "#divMedal", characterPos: "right", txt: "Dette er medaljene dine"},{ compId: "#divTask", characterPos: "right", txt: "Dette er målet ditt"},
-  { compId: "#divHelp", characterPos: "right", txt: "Trykk på denne for å se meg igjen"},{ compId: "#divNote", characterPos: "right", txt: "Dette er dine notater"},
-  { compId: "#divMystery", characterPos: "right", txt: "Denne funker ikke:("}, { compId: "#divLeader", characterPos: "right", txt: "Her ser du hvilket klasserom som leder"},
-]
+onMounted(() => {
+  helpStore.clearHelpContent()
+})
 
+const steps = [
+  { compId: "#contentBodyId", characterPos: "", txt: "Dette er hovedkartet :) Trykk på skjermen for å fortsette" },
+  { compId: "#divProfile", characterPos: "right", txt: "Trykk her for å åpne din profil" },
+  { compId: "#picMap", characterPos: "down", txt: "Dette er hovedkartet, hvor spillene befinner seg" },
+  { compId: "#divMedal", characterPos: "right", txt: "Dette er medaljene dine" },
+  { compId: "#divTask", characterPos: "right", txt: "Dette er målet ditt" },
+  { compId: "#divHelp", characterPos: "right", txt: "Trykk på denne for å se meg igjen" },
+  { compId: "#divNote", characterPos: "right", txt: "Dette er dine notater" },
+  { compId: "#divMystery", characterPos: "right", txt: "Her finner du ukens mysterium" },
+  { compId: "#divLeader", characterPos: "right", txt: "Her ser du hvilket klasserom som leder" },
+]
 </script>
 <template>
   <teleport to="body">

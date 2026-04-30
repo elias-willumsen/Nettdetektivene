@@ -6,9 +6,11 @@ import { useGameStore } from '@/stores/gameStore'
 import StandardTasks from '@/components/game/StandardTasks.vue'
 import FinalBoss from '@/components/game/FinalBoss.vue'
 import IntroPopup from '@/components/game/IntroNotePopup.vue'
+import { useHelpStore } from '@/stores/helpStore'
 
 const router = useRouter()
 const levelStore = useLevelStore()
+const helpStore = useHelpStore()
 const gameStore = useGameStore()
 
 const LOCATION_ID = 3
@@ -32,6 +34,14 @@ onMounted(async () => {
 
   if (levelStore.introNote) {
     showIntroPopup.value = true
+    
+    helpStore.setHelpContent({
+      title: levelStore.introNote.title,
+      text: levelStore.introNote.text,
+      img: levelStore.introNote.img,
+      buttonColor: '#8166E0',
+      backgroundColor: '#c0b0fa',
+    })
   }
 
   await loadCurrentLevel()
