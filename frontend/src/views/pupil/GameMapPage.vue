@@ -2,6 +2,7 @@
 import { onMounted, ref } from 'vue'
 import { stopApi } from '@/api/stopService'
 import type { GetStopsItem } from '@/api/stopService'
+import StopComponent from '@/components/GameMapComponents/StopComponent.vue'
 
 const assetImages = import.meta.glob('@/assets/images/*', {
   eager: true,
@@ -75,10 +76,6 @@ onMounted(() => {
 </script>
 <template>
   <button @click="addItem">Click me!</button>
-  <div v-for="(item, index) in items" :key="index">
-    <img :src="item.image" :alt="item.title" />
-    <h2>{{ item.title }}</h2>
-    <img v-if="item.locked" src="@/assets/images/lock.svg" />
-  </div>
+  <StopComponent :items="items" />
 </template>
 <style scoped></style>
