@@ -81,7 +81,6 @@ onMounted(() => {
   min-height: 0;
   overflow-x: hidden;
   overflow-y: auto;
-  padding-bottom: 1130px;
   -webkit-overflow-scrolling: touch;
 }
 
