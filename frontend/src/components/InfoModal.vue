@@ -21,9 +21,9 @@ function closeModal() {
 
 <template>
   <Teleport to="body">
-    <div v-if="isOpen" class="blur-modal-overlay" @click.self="closeModal">
+    <div v-if="isOpen" class="info-modal-overlay" @click="closeModal">
       <div class="info-modal-backdrop"></div>
-      <div class="info-modal-panel">
+      <div class="info-modal-panel" @click.stop>
         <div class="info-modal-content">
           <slot></slot>
         </div>

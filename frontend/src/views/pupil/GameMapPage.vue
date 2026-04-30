@@ -335,6 +335,14 @@ onBeforeUnmount(() => {
   </section>
 </template>
 <style scoped>
+:deep(.blur-modal-overlay) {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+}
+
 .game-map {
   position: relative;
   width: 100vw;
@@ -434,7 +442,7 @@ onBeforeUnmount(() => {
   margin: 0;
   font-size: 1.05rem;
   font-weight: 600;
-  color: var(--color-paper-border);
+  color: var(--color-border-fail);
 }
 
 .locked-modal__button {
