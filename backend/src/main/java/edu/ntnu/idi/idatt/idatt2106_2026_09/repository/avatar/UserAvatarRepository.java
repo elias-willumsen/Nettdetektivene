@@ -12,5 +12,10 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface UserAvatarRepository extends JpaRepository<UserAvatar, UUID> {
 
+    /**
+     * Finds an avatar by its user username.
+     * @param username user username
+     * @return optional avatar
+     */
     Optional<UserAvatar> findByUserUsername(String username);
 }

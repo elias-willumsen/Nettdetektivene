@@ -37,11 +37,7 @@ const leaderboardEntries: LeaderboardEntry[] = [
 
       <article class="leaderboard-board surface-card">
         <div class="leaderboard-list">
-          <div
-            v-for="entry in leaderboardEntries"
-            :key="entry.id"
-            class="leaderboard-row-wrap"
-          >
+          <div v-for="entry in leaderboardEntries" :key="entry.id" class="leaderboard-row-wrap">
             <div class="leaderboard-medal-slot">
               <img
                 v-if="entry.medal"
@@ -51,10 +47,7 @@ const leaderboardEntries: LeaderboardEntry[] = [
               />
             </div>
 
-            <div
-              class="leaderboard-row"
-              :class="{ 'is-current-class': entry.isCurrentClass }"
-            >
+            <div class="leaderboard-row" :class="{ 'is-current-class': entry.isCurrentClass }">
               <div class="leaderboard-class">
                 <span class="leaderboard-class-name">{{ entry.className }}</span>
                 <span v-if="entry.isCurrentClass" class="leaderboard-class-note">Din klasse!</span>

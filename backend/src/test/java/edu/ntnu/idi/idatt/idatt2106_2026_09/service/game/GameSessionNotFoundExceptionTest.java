@@ -10,6 +10,9 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class GameSessionNotFoundExceptionTest {
 
+    /**
+     * Ensures the exception message contains the session ID.
+     */
     @Test
     void constructor_shouldSetMessageContainingSessionId() {
         String sessionId = "abc-123";
@@ -19,6 +22,9 @@ class GameSessionNotFoundExceptionTest {
         assertTrue(ex.getMessage().contains(sessionId));
     }
 
+    /**
+     * Ensures the exception is a {@link RuntimeException}.
+     */
     @Test
     void constructor_shouldProduceRuntimeException() {
         GameSessionNotFoundException ex = new GameSessionNotFoundException("any-id");

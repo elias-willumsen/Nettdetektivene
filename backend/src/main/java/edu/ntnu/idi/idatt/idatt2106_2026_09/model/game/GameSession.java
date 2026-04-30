@@ -61,9 +61,10 @@ public class GameSession {
         this.status = GameStatus.NOT_STARTED;
         this.stopPoints = new ArrayList<>();
 
-        addStopPoint(new StopPointProgress(1, "Nyhetskvartalet", true));
-        addStopPoint(new StopPointProgress(2, "Fotografen", false));
-        addStopPoint(new StopPointProgress(3, "Postkontoret", false));
+        addStopPoint(new StopPointProgress(1, "Nyhetskvartalet", true,3));
+        addStopPoint(new StopPointProgress(2, "Fotografen", false,3));
+        addStopPoint(new StopPointProgress(3, "Postkontoret", false,3));
+        addStopPoint(new StopPointProgress(4, "Datasenteret", false, 5));
     }
 
     /**

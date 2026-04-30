@@ -16,6 +16,12 @@ const api = axios.create({
 })
 
 export function attachAuthHeader(config: InternalAxiosRequestConfig): InternalAxiosRequestConfig {
+  const url = config.url ?? ''
+
+  if (url.startsWith('/auth/')) {
+    return config
+  }
+
   const token = localStorage.getItem('token')
 
   if (!token) {
@@ -96,10 +102,60 @@ export function toApiError(error: unknown): ApiError {
   return unknownError
 }
 
+function isIsoLocalDateTime(value: string): boolean {
+  return /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?$/.test(value)
+}
+
+function normalizeDateString(value: string): string {
+  if (value.endsWith('Z')) {
+    return value
+  }
+
+  return isIsoLocalDateTime(value) ? `${value}Z` : value
+}
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+function normalizeDates(value: unknown): unknown {
+  if (typeof value === 'string') {
+    return normalizeDateString(value)
+  }
+
+  if (Array.isArray(value)) {
+    return value.map((item) => normalizeDates(item))
+  }
+
+  if (isPlainObject(value)) {
+    const entries = Object.entries(value)
+
+    const allFieldsAreDates =
+      entries.length > 0 && entries.every(([, fieldValue]) => typeof fieldValue === 'string')
+
+    if (allFieldsAreDates) {
+      return entries.reduce<Record<string, unknown>>((acc, [key, fieldValue]) => {
+        acc[key] = normalizeDateString(fieldValue as string)
+        return acc
+      }, {})
+    }
+
+    return entries.reduce<Record<string, unknown>>((acc, [key, fieldValue]) => {
+      acc[key] = normalizeDates(fieldValue)
+      return acc
+    }, {})
+  }
+
+  return value
+}
+
 api.interceptors.request.use((config) => attachAuthHeader(config))
 
 api.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    response.data = normalizeDates(response.data)
+    return response
+  },
   (error) => {
     return Promise.reject(toApiError(error))
   },
