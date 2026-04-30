@@ -9,7 +9,7 @@ import lockIcon from '@/assets/images/lock.svg'
 import filledStar from '@/assets/images/filled_star.svg'
 import emptyStar from '@/assets/images/empty_star.svg'
 import medalIcon from '@/assets/images/medalje.svg'
-import hatIcon from '@/assets/images/hatt.svg'
+import hatIcon from '@/assets/images/avatar/accessories/top_hat.svg'
 import trophyIcon from '@/assets/images/trophy.svg'
 import profileBackground from '@/assets/images/profile_background.svg'
 

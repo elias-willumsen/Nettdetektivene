@@ -2,9 +2,10 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useLevelStore } from '@/stores/levelStore.ts'
+import { useGameStore } from '@/stores/gameStore'
 import GameHeader from '@/components/game/GameHeader.vue'
 import TaskResultPopup from '@/components/game/TaskResultPopup.vue'
-import IntroPopup from '@/views/game/IntroNote.vue'
+import IntroPopup from '@/components/game/IntroNotePopup.vue'
 
 interface PhotoOption {
   text: string
@@ -32,6 +33,7 @@ interface PhotoLabCard {
 
 const router = useRouter()
 const levelStore = useLevelStore()
+const gameStore = useGameStore()
 
 const showPopup = ref(false)
 const showIntroPopup = ref(false)
@@ -41,6 +43,9 @@ const currentLevelNumber = ref(1)
 const totalLevels = 3
 const LOCATION_ID = 2
 
+const STOP_POINT_INDEX = 1
+const isSubmitting = ref(false)
+const isReplayMode = ref(false)
 const activePhotoIndex = ref(0)
 const imageStageRef = ref<HTMLElement | null>(null)
 
@@ -56,13 +61,10 @@ const activeHint = ref<{ label: string; hint: string } | null>(null)
 const feedbackMessage = ref('')
 const feedbackIsPositive = ref(false)
 
-const images = import.meta.glob<string>(
-  '@/assets/images/photographer/**/*.{png,jpg,jpeg,svg}',
-  {
-    eager: true,
-    import: 'default'
-  }
-)
+const images = import.meta.glob<string>('@/assets/images/photographer/**/*.{png,jpg,jpeg,svg}', {
+  eager: true,
+  import: 'default',
+})
 
 const photoContent = computed<PhotoLabCard[]>(() => {
   if (
@@ -124,6 +126,13 @@ const allPhotosReady = computed(() => {
 })
 
 onMounted(async () => {
+  await gameStore.loadProgress()
+
+  isReplayMode.value = gameStore.isStopPointCompleted(STOP_POINT_INDEX)
+  currentLevelNumber.value = isReplayMode.value
+    ? 1
+    : gameStore.getCurrentTaskNumber(STOP_POINT_INDEX, 1)
+
   await levelStore.fetchIntroNote(LOCATION_ID)
 
   if (levelStore.introNote) {
@@ -326,23 +335,58 @@ function handleCheckAnswer() {
   showPopup.value = true
 }
 
-async function handlePrimaryAction() {
-  if (isCorrect.value) {
+const goToNextLevelOrMap = async () => {
+  if (currentLevelNumber.value < totalLevels) {
+    currentLevelNumber.value++
+    showPopup.value = false
+    await loadLevel()
+    return
+  }
+
+  router.push('/pupil/game-map')
+}
+
+const handlePrimaryAction = async () => {
+  if (!isCorrect.value) {
+    showPopup.value = false
+    return
+  }
+
+  if (isSubmitting.value) return
+  isSubmitting.value = true
+
+  try {
+    if (isReplayMode.value) {
+      await goToNextLevelOrMap()
+      return
+    }
+
+    const taskNumberToSubmit = gameStore.getCurrentTaskNumber(
+      STOP_POINT_INDEX,
+      currentLevelNumber.value,
+    )
+
+    await gameStore.submitTask(STOP_POINT_INDEX, taskNumberToSubmit, true)
+
     if (currentLevelNumber.value < totalLevels) {
-      currentLevelNumber.value++
+      currentLevelNumber.value = gameStore.getCurrentTaskNumber(
+        STOP_POINT_INDEX,
+        currentLevelNumber.value + 1,
+      )
+
       showPopup.value = false
       await loadLevel()
     } else {
-      router.push('/pupil/temp-game-map')
+      router.push('/pupil/game-map')
     }
-  } else {
-    showPopup.value = false
+  } finally {
+    isSubmitting.value = false
     resetCurrentLevelState()
   }
 }
 
-function goToMap() {
-  router.push('/pupil/temp-game-map')
+const goToMap = () => {
+  router.push('/pupil/game-map')
 }
 
 const popupSubtitle = computed(() => {
@@ -638,7 +682,8 @@ const popupSubtitle = computed(() => {
         :visible="showIntroPopup"
         :title="levelStore.introNote?.title || ''"
         :text="levelStore.introNote?.text || ''"
-        button-color="#2F80ED"
+        :img="levelStore.introNote?.img || ''"
+        button-color="#3498db"
         @start="showIntroPopup = false"
       />
 

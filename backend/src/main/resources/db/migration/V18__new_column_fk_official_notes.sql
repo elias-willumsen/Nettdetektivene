@@ -1,0 +1,1 @@
+ALTER TABLE official_notes ADD FOREIGN KEY (task_progress_id) REFERENCES task_progress(task_progress_id);

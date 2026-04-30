@@ -10,7 +10,7 @@
           "level": 1,
           "taskType": "ARTICLE_CHOICE",
           "description": "Clickbait prøver å lure deg. Finn artikkelen som er en ekte nyhet.",
-          "explanation": "Artikkel A er typisk 'clickbait'. Den bruker store bokstaver og lover deg noe utrolig for å lure deg til å klikke. Ekte nyheter (B) forteller deg hva saken handler om allerede i overskriften.",
+          "explanation": "Artikkel A er typisk 'clickbait'. Den bruker store bokstaver og lover deg noe utrolig for å lure deg til å klikke. Ekte nyheter forteller deg hva saken handler om allerede i overskriften.",
           "content": [
             {
               "articleId": 1,
@@ -59,7 +59,7 @@
             {
               "articleId": 1,
               "title": "ADVARSEL: Giftige bananer i butikkene! Spre ordet for å redde vennene dine!",
-              "text": "En hemmelig gruppe legger gift i bananer. Tusenvis er allerede syke! Politiet skjuler sannheten. Del denne saken med en gang!",
+              "text": "En hemmelig gruppe legger gift i bananer. Tusenvis er already syke! Politiet skjuler sannheten. Del denne saken med en gang!",
               "isCorrect": false
             },
             {
@@ -231,7 +231,7 @@
               ],
               "options": [
                 { "text": "Ringe nummeret raskt for å fikse viruset", "isCorrect": false },
-                { "text": "Klikke på lenken for å laste ned virusfjerning", "isCorrect": false },
+                { "text": "Klikke på lenken for å last ned virusfjerning", "isCorrect": false },
                 { "text": "Ignorere e-posten og spørre en voksen om hjelp", "isCorrect": true }
               ],
               "explanation": "Ingen seriøse dataselskaper sender uoppfordrede e-poster om virus. Frykt og hastverk brukes bevisst for å få deg til å handle uten å tenke. Spør alltid en voksen!"
@@ -579,115 +579,121 @@
     },
     {
       "stopId": 3,
-      "name":"DataSenteret",
+      "name": "DataSenteret",
       "title": "Final boss: Datasentret",
       "text": "Detektiv, du har vært en verdig motstander... \n\nMen jeg går ikke ned så lett! \nMoahahaha!",
+      "img": "boss_laugh.svg",
       "levels": [
         {
           "level": 1,
-          "taskType": "FINAL_BOSS",
-          "description": "Datatyven prøver å lure deg med en falsk premie.",
-          "explanation": "Meldinger som haster og lover premier kan være svindel. Det tryggeste er å stoppe opp og spørre en voksen før du gjør noe.",
-          "content": {
-            "scenarioTitle": "Mistenkelig premie",
-            "scenarioText": "Du får en melding om at du har vunnet en premie og må trykke på en lenke med en gang for å hente gevinsten.",
-            "bossProgressText": "Datatyven tester om du klikker uten å tenke."
-          },
-          "options": [
+          "taskType": "NEWS_SORTING",
+          "description": "Stopp Datatyvens useriøse artikler og click-bait!",
+          "explanation": "Bruken av 'hemmelig rapport' er et varselstegn. Ekte forskning er åpen og etterrettelig.",
+          "content": [
             {
-              "text": "Jeg klikker raskt på lenken for å sikre premien",
-              "isCorrect": false
+              "title": "Hemmelig rapport avslører: Melk er egentlig skadelig for skjelettet.",
+              "isCorrect": false,
+              "explanation": "Bruken av 'hemmelig rapport' er et varselstegn. Ekte forskning er åpen og etterrettelig."
             },
             {
-              "text": "Jeg spør en voksen før jeg gjør noe",
-              "isCorrect": true
+              "title": "Sjokk-video: Denne vanlige frukten kan kurere kreft på 24 timer!",
+              "isCorrect": false,
+              "explanation": "Bruk av ord som 'sjokk-video' og påstander om mirakelkurer på ekstremt kort tid er typiske kjennetegn på klikkagn og desinformasjon."
             },
             {
-              "text": "Jeg sender fra meg informasjon for å få premien",
-              "isCorrect": false
+              "title": "Statistisk sentralbyrå: Kraftig nedgang i antall røykerne de siste ti årene.",
+              "isCorrect": true,
+              "explanation": "Her oppgis en troverdig kilde (SSB) og nøytrale fakta som kan sjekkes."
+            },
+            {
+              "title": "Folkehelseinstituttet: Flere tilfeller av influensa enn normalt denne sesongen.",
+              "isCorrect": true,
+              "explanation": "Meldingen refererer til en faginstans (FHI) og omhandler et rimelig og observerbart fenomen uten sensasjonalistisk språk."
+            },
+            {
+              "title": "Eksperter raser: Myndighetene skjuler sannheten om hva som egentlig finnes i drikkevannet.",
+              "isCorrect": false,
+              "explanation": "Vage referanser til 'eksperter' kombinert med konspirasjonsteorier om at noe holdes skjult, er klassiske tegn på upålitelige kilder."
+            },
+            {
+              "title": "Norges Bank hever styringsrenten til 4,5 prosent for å dempe prisveksten.",
+              "isCorrect": true,
+              "explanation": "Dette er en konkret nyhet med en navngitt, ansvarlig institusjon og en logisk begrunnelse som kan verifiseres i flere medier."
             }
           ]
         },
         {
           "level": 2,
-          "taskType": "FINAL_BOSS",
-          "description": "Datatyven prøver å spre falsk informasjon.",
-          "explanation": "Når en nyhet virker veldig dramatisk eller for god til å være sann, bør du sjekke om kilden er troverdig og om innholdet virker realistisk.",
-          "content": {
-            "scenarioTitle": "For godt til å være sant",
-            "scenarioText": "Du leser en artikkel som sier at en vanlig matvare gir superkrefter. Kilden er ukjent, og overskriften virker veldig dramatisk.",
-            "bossProgressText": "Nå må du bruke kildekritikk."
-          },
-          "options": [
+          "taskType": "EMAIL_SORTING",
+          "description": "Datatyven sprer phishing! Sorter e-postene lynraskt.",
+          "explanation": "Sjekk alltid avsenderadressen. 'Instagram-Security' på en rar adresse er svindel.",
+          "content": [
             {
-              "text": "Jeg tror på det med en gang siden det høres spennende ut",
-              "isCorrect": false
+              "title": "FRA: Instagram-Security | Du har blitt hacket. Klikk her!",
+              "isCorrect": false,
+              "explanation": "Sjekk alltid avsenderadressen. 'Instagram-Security' på en rar adresse er svindel."
             },
             {
-              "text": "Jeg sjekker kilden og om påstanden virker troverdig",
-              "isCorrect": true
+              "title": "FRA: Mamma | Husk å ta med gymtøy i morgen!",
+              "isCorrect": true,
+              "explanation": "Dette er en personlig melding uten mistenkelige lenker eller krav."
             },
             {
-              "text": "Jeg deler artikkelen videre før jeg undersøker den",
-              "isCorrect": false
+              "title": "FRA: Emil | Bursdagsinvitasjon!",
+              "isCorrect": true,
+              "explanation": "Dette er en vanlig bursdagsinvitasjon fra en kompis."
+            },
+            {
+              "title": "FRA: Lotto-online | Du vant 1 000 000kr!",
+              "isCorrect": false,
+              "explanation": "For godt til å være sant... dessverre"
+            },
+            {
+              "title": "FRA: Sikk3rhet | Passordet ditt ble lekket, klikk her for å lage nytt.",
+              "isCorrect": false,
+              "explanation": "Sikk3rhet var et uvanlig navn på en avsender..."
+            },
+            {
+              "title": "FRA: Lisa P. | Frist for matte lekse er på fredag",
+              "isCorrect": true,
+              "explanation": "Dette er en vanlig melding fra læreren."
+            },
+            {
+              "title": "FRA: Prins | Send penger, så får du dobbelt tilbake",
+              "isCorrect": false,
+              "explanation": "For godt til å være sant... dessverre"
+            },
+            {
+              "title": "FRA: Lego.dk | Takk for din bestilling!",
+              "isCorrect": true,
+              "explanation": "Helt vanlig. Lego takker deg for din bestilling. Lek i vei!"
             }
           ]
         },
         {
           "level": 3,
-          "taskType": "FINAL_BOSS",
-          "description": "Datatyven bruker bilder for å lure deg.",
-          "explanation": "Bilder på nettet er ikke alltid ekte. Se nøye etter feil i ansikt, lys, bakgrunn og proporsjoner før du stoler på det du ser.",
-          "content": {
-            "scenarioTitle": "Det rare bildet",
-            "scenarioText": "Du ser et bilde på nettet som virker ekte ved første blikk, men ansikt, lys og detaljer ser litt unaturlige ut.",
-            "bossProgressText": "Nå må du se etter små detaljer."
-          },
-          "options": [
+          "taskType": "IMAGE_DETECTOR",
+          "description": "Finn 6 KI-feil i bildet!",
+          "explanation": "KI-bilder har ofte ulogiske detaljer som flere haler eller feil proporsjoner.",
+          "content": [
             {
-              "text": "Jeg antar at bildet er ekte fordi det ser fint ut",
-              "isCorrect": false
-            },
-            {
-              "text": "Jeg ser nøye etter unaturlige detaljer før jeg stoler på bildet",
-              "isCorrect": true
-            },
-            {
-              "text": "Jeg deler bildet videre uten å undersøke det",
-              "isCorrect": false
+              "mainImage": "boss_flawed_img.png",
+              "errors": [
+                { "id": "err1", "x": 8, "y": 65, "explanation": "Katt med flere haler" },
+                { "id": "err2", "x": 43, "y": 79, "explanation": "Hund med flere ben" },
+                { "id": "err3", "x": 50, "y": 45, "explanation": "Enhjørning horn" },
+                { "id": "err4", "x": 88, "y": 71, "explanation": "Geit med hånd" },
+                { "id": "err5", "x": 91, "y": 27, "explanation": "Eple i lufta" },
+                { "id": "err6", "x": 30, "y": 42, "explanation": "Sklie slutter feil" }
+              ]
             }
           ]
         },
         {
           "level": 4,
-          "taskType": "FINAL_BOSS",
-          "description": "Datatyven prøver å få tak i personopplysningene dine.",
-          "explanation": "Du skal være forsiktig med å dele personopplysninger, og du skal aldri gi fra deg passord eller sensitiv informasjon til ukjente tjenester.",
-          "content": {
-            "scenarioTitle": "For mye informasjon",
-            "scenarioText": "Et nettsted sier at du må skrive inn fullt navn, adresse, telefonnummer og passord for å få tilgang til et gratis spill.",
-            "bossProgressText": "Nå blir valgene vanskeligere."
-          },
-          "options": [
-            {
-              "text": "Jeg fyller inn alt for å få tilgang til spillet",
-              "isCorrect": false
-            },
-            {
-              "text": "Jeg stopper opp og deler ikke sensitiv informasjon",
-              "isCorrect": true
-            },
-            {
-              "text": "Jeg gir bare litt informasjon, så det er sikkert trygt",
-              "isCorrect": false
-            }
-          ]
-        },
-        {
-          "level": 5,
           "taskType": "FINAL_BOSS_MULTI",
-          "description": "Finalen: Datatyven bruker e-post, bilde, lenke og fristende belønning samtidig.",
-          "explanation": "Datatyven brukte flere faresignaler samtidig: tidspress, premie, mistenkelig lenke og profesjonelt utseende. Du må undersøke alt før du handler.",
+          "description": "Finalen: Datatyvens siste angrep.",
+          "explanation": "Du må undersøke alt før du handler.",
           "content": {
             "scenarioTitle": "Datatyvens siste angrep",
             "scenarioText": "Du får en melding som ser ut til å komme fra skolen. Hvordan kan du være sikker på at dette er en ekte melding?",
@@ -762,10 +768,8 @@
             "noteText": "Du har fullført final boss og fått en spesiell belønning!",
             "notebookTip": "Selv om en melding ser profesjonell ut og bruker bilder fra skolen, må du alltid sjekke avsender, lenke og innhold kritisk."
           }
-        }  
+        }
       ]
     }
   ]
 }
-
-
