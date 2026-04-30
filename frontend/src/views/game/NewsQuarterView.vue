@@ -208,9 +208,11 @@ const goToMap = () => router.push('/pupil/game-map')
 
 <style scoped>
 .news-page {
-  padding-bottom: 50px;
-  min-height: 100vh;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
   background: #e7ffdf;
+  overflow: hidden;
 }
 
 .articles-grid {
@@ -321,6 +323,7 @@ const goToMap = () => router.push('/pupil/game-map')
 .button-box {
   display: flex;
   justify-content: center;
+  margin-bottom: 50px;
 }
 
 .check-button {
@@ -328,6 +331,8 @@ const goToMap = () => router.push('/pupil/game-map')
   color: white;
   border: none;
   border-radius: 50px;
+  position: sticky;
+  bottom: 20px;
   padding: 15px 60px;
   font-size: 1.1rem;
   font-weight: bold;

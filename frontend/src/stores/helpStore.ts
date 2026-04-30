@@ -7,6 +7,7 @@ export interface HelpContent {
   buttonColor?: string
   backgroundColor?: string
   textColor?: string
+  buttonText?: string
 }
 
 export const useHelpStore = defineStore('helpStore', {

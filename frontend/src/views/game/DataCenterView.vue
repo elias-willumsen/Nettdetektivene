@@ -2,8 +2,8 @@
 import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useLevelStore } from '@/stores/levelStore.ts'
+import StandardTasks from '@/components/game/DataCenterFirstLevels.vue'
 import { useGameStore } from '@/stores/gameStore'
-import StandardTasks from '@/components/game/StandardTasks.vue'
 import FinalBoss from '@/components/game/FinalBoss.vue'
 import IntroPopup from '@/components/game/IntroNotePopup.vue'
 import { useHelpStore } from '@/stores/helpStore'
@@ -133,7 +133,7 @@ async function handleComplete() {
           :currentLevelNumber="currentLevelNumber"
           @completed="handleComplete"
         />
-            
+
         <StandardTasks
           v-else
           :key="`standard-task-${currentLevelNumber}`"

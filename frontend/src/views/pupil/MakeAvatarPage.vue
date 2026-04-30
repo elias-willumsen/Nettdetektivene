@@ -393,32 +393,32 @@ onMounted(() => {
 
 .avatar-preview-card {
   position: relative;
-  width: min(100%, 455px);
-  padding: 0.85rem 0.85rem 0.75rem;
+  width: min(100%, 410px);
+  padding: 0.72rem 0.72rem 0.65rem;
 }
 
 .avatar-tape {
   position: absolute;
   top: 0.3rem;
-  width: 96px;
-  height: 17px;
+  width: 82px;
+  height: 15px;
   opacity: 0.9;
 }
 
 .avatar-tape-left {
-  left: -1.5rem;
+  left: -1.85rem;
   transform: rotate(-32deg);
 }
 
 .avatar-tape-right {
-  right: -1.5rem;
+  right: -1.85rem;
   transform: rotate(32deg);
 }
 
 .avatar-preview-frame {
   aspect-ratio: 1 / 0.88;
-  margin-bottom: 0.6rem;
-  padding: 0.65rem;
+  margin-bottom: 0.5rem;
+  padding: 0.55rem;
 }
 
 .avatar-stage {
@@ -430,7 +430,7 @@ onMounted(() => {
 }
 
 .avatar-figure-shell {
-  width: min(100%, 250px);
+  width: min(100%, 220px);
 }
 
 .avatar-preview-name {
@@ -509,6 +509,27 @@ onMounted(() => {
   .object-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.95rem;
+  }
+
+  .avatar-preview-card {
+    width: min(100%, 360px);
+  }
+
+  .avatar-tape {
+    width: 70px;
+    height: 13px;
+  }
+
+  .avatar-tape-left {
+    left: -1.5rem;
+  }
+
+  .avatar-tape-right {
+    right: -1.5rem;
+  }
+
+  .avatar-figure-shell {
+    width: min(100%, 195px);
   }
 }
 </style>
