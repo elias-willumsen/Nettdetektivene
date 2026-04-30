@@ -5,7 +5,7 @@ import { useLevelStore } from '@/stores/levelStore.ts'
 import { useGameStore } from '@/stores/gameStore'
 import GameHeader from '@/components/game/GameHeader.vue'
 import TaskResultPopup from '@/components/game/TaskResultPopup.vue'
-import IntroPopup from '@/views/game/IntroNote.vue'
+import IntroPopup from '@/components/game/IntroNotePopup.vue'
 
 const router = useRouter()
 const levelStore = useLevelStore()
@@ -101,7 +101,7 @@ const goToNextLevelOrMap = async () => {
     return
   }
 
-  router.push('/pupil/temp-game-map')
+  router.push('/pupil/game-map')
 }
 
 const handlePrimaryAction = async () => {
@@ -136,7 +136,7 @@ const handlePrimaryAction = async () => {
       selectedAnswers.value = {}
       await loadLevel()
     } else {
-      router.push('/pupil/temp-game-map')
+      router.push('/pupil/game-map')
     }
   } finally {
     isSubmitting.value = false
@@ -144,7 +144,7 @@ const handlePrimaryAction = async () => {
 }
 
 const goToMap = () => {
-  router.push('/pupil/temp-game-map')
+  router.push('/pupil/game-map')
 }
 
 const popupSubtitle = computed(() => {
@@ -221,6 +221,7 @@ const popupSubtitle = computed(() => {
         :visible="showIntroPopup"
         :title="levelStore.introNote?.title || ''"
         :text="levelStore.introNote?.text || ''"
+        :img="levelStore.introNote?.img || ''"
         button-color="#3498db"
         @start="showIntroPopup = false"
       />

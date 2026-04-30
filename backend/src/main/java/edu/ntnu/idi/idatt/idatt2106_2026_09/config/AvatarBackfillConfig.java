@@ -10,11 +10,19 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * Configuration for backfilling user avatars and hat assets.
+ */
 @Configuration
 public class AvatarBackfillConfig {
 
   private static final String DEFAULT_OBJECT_KEY = "detective_hat";
 
+  /**
+   * Backfills user avatars and hat assets.
+   * @param avatarBackfillService service
+   * @return runner
+   */
   @Bean
   @ConditionalOnProperty(
           name = "app.seed-avatar-defaults",
@@ -24,6 +32,9 @@ public class AvatarBackfillConfig {
     return args -> avatarBackfillService.backfill();
   }
 
+  /**
+   * Service for backfilling user avatars and hat assets.
+   */
   @Configuration
   static class AvatarBackfillService {
 
@@ -33,6 +44,9 @@ public class AvatarBackfillConfig {
       this.jdbcTemplate = jdbcTemplate;
     }
 
+    /**
+     * Backfills user avatars and hat assets.
+     */
     @Transactional
     public void backfill() {
       insertMissingUserAvatars();
@@ -40,6 +54,9 @@ public class AvatarBackfillConfig {
       insertMissingStarterSelections();
     }
 
+    /**
+     * Inserts missing user avatars.
+     */
     private void insertMissingUserAvatars() {
       var usernames = jdbcTemplate.queryForList("""
                 SELECT users.username
@@ -75,6 +92,9 @@ public class AvatarBackfillConfig {
       }
     }
 
+    /**
+     * Inserts missing unlocked hat assets.
+     */
     private void insertMissingUnlockedStarterAssets() {
       var rows = jdbcTemplate.query("""
                 SELECT users.username, avatar_assets.id AS asset_id
@@ -148,6 +168,11 @@ public class AvatarBackfillConfig {
       }
     }
 
+    /**
+     * Converts UUID to bytes.
+     * @param uuid uuid
+     * @return bytes
+     */
     private byte[] uuidToBytes(UUID uuid) {
       byte[] bytes = new byte[16];
 
@@ -162,6 +187,11 @@ public class AvatarBackfillConfig {
       return bytes;
     }
 
+    /**
+     * Value object for user asset row.
+     * @param username username
+     * @param assetId asset id
+     */
     private record UserAssetRow(String username, byte[] assetId) {}
 
     private record AvatarSelectionRow(byte[] avatarId, byte[] assetTypeId, byte[] assetId) {}

@@ -19,21 +19,45 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import java.util.List;
 
+/**
+ * Spring Security configuration for stateless JWT-based authentication.
+ * Public authentication endpoints are explicitly allowed,
+ * while all other endpoints require authentication by default.
+ */
 @Configuration
 @EnableMethodSecurity
 @RequiredArgsConstructor
 public class SecurityConfig {
+
+    private static final String[] API_DOCUMENTATION_ENDPOINTS = {
+            "/swagger-ui.html",
+            "/swagger-ui/**",
+            "/v3/api-docs/**",
+            "/webjars/**"
+    };
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
 
     @Value("${app.security.docs-public:false}")
     private boolean docsPublic;
 
+    /**
+     * Provides the password encoder used for hashing and verifying credentials.
+     *
+     * @return BCrypt password encoder
+     */
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
+    /**
+     * Configures the application security filter chain for stateless JWT processing.
+     *
+     * @param http HTTP security builder
+     * @return configured security filter chain
+     * @throws Exception if security configuration fails
+     */
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
@@ -73,6 +97,10 @@ public class SecurityConfig {
         return http.build();
     }
 
+    /**
+     * CORS configuration for frontend development.
+     * @return CORS configuration source
+     */
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();

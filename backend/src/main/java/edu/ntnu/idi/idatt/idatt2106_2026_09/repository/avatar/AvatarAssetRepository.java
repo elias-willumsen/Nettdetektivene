@@ -13,10 +13,21 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface AvatarAssetRepository extends JpaRepository<AvatarAsset, UUID> {
 
+    /**
+     * Finds all active assets of a given type.
+     * @param typeName type name
+     * @return list of assets
+     */
     List<AvatarAsset> findAllByAssetType_TypeNameIgnoreCaseAndActiveTrueOrderBySortOrderAscAssetNameAsc(
             String typeName
     );
 
+    /**
+     * Finds an active asset by its key and type.
+     * @param assetKey asset key
+     * @param typeName type name
+     * @return optional asset
+     */
     Optional<AvatarAsset> findByAssetKeyIgnoreCaseAndAssetType_TypeNameIgnoreCaseAndActiveTrue(
             String assetKey,
             String typeName

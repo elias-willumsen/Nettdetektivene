@@ -16,8 +16,20 @@ import org.springframework.stereotype.Repository;
 public interface UserAvatarUnlockedAssetRepository
         extends JpaRepository<UserAvatarUnlockedAsset, UserAvatarUnlockedAssetId> {
 
+    /**
+     * Checks if a user has unlocked an asset.
+     * @param username username of the user
+     * @param assetId identifier of the asset
+     * @return true if the user has unlocked the asset
+     */
     boolean existsByUserUsernameAndAssetId(String username, UUID assetId);
 
+    /**
+     * Finds all asset ids of an asset type that a user has unlocked.
+     * @param username username of the user
+     * @param typeName type name of the asset
+     * @return set of asset identifiers
+     */
     @Query("""
             select unlocked.asset.id
             from UserAvatarUnlockedAsset unlocked

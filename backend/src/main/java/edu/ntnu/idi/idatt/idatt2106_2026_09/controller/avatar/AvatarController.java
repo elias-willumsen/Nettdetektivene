@@ -35,6 +35,11 @@ public class AvatarController {
     private final AvatarService avatarService;
     private final AuthenticatedUserResolver authenticatedUserResolver;
 
+    /**
+     * Returns the authenticated user's avatar object state.
+     * @param authentication current authentication
+     * @return avatar object state
+     */
     @Operation(
             summary = "Get my avatar",
             description = "Returns the authenticated user's avatar object state."
@@ -49,6 +54,12 @@ public class AvatarController {
         return ResponseEntity.ok(avatarService.getMyAvatar(user));
     }
 
+    /**
+     * Saves the authenticated user's gender, colors and equipped object.
+     * @param authentication current authentication
+     * @param request update request
+     * @return updated avatar object
+     */
     @Operation(
             summary = "Save my avatar",
             description = "Saves the authenticated user's gender, colors and equipped object."
@@ -69,6 +80,12 @@ public class AvatarController {
         return ResponseEntity.ok(avatarService.updateMyAvatar(user, request));
     }
 
+    /**
+     * Equips one unlocked object item for the authenticated user's avatar.
+     * @param authentication current authentication
+     * @param request request body
+     * @return updated avatar object
+     */
     @Operation(
             summary = "Equip avatar object",
             description = "Equips one unlocked object item for the authenticated user's avatar."
@@ -89,6 +106,11 @@ public class AvatarController {
         return ResponseEntity.ok(avatarService.equipObject(user, request));
     }
 
+    /**
+     * Removes the currently equipped object item from the authenticated user's avatar.
+     * @param authentication current authentication
+     * @return updated avatar object
+     */
     @Operation(
             summary = "Unequip avatar object",
             description = "Removes the currently equipped object item from the authenticated user's avatar."

@@ -45,6 +45,9 @@ class GameProgressServiceTest {
         user.setUsername("pupil1");
     }
 
+    /**
+     * Ensures that the game progress service can create a new session and return it if not already existing.
+     */
     @Test
     void getOrCreateProgress_withoutExistingSession_shouldCreateStartSaveAndReturnProgress() {
         when(gameSessionRepository.findByUserUsername("pupil1")).thenReturn(Optional.empty());
@@ -64,6 +67,9 @@ class GameProgressServiceTest {
         verify(gameSessionRepository).save(any(GameSession.class));
     }
 
+    /**
+     * Ensures that the game progress service can return an existing session if it exists.
+     */
     @Test
     void getOrCreateProgress_withExistingSession_shouldReuseSessionWithoutSavingNewOne() {
         GameSession existing = new GameSession(user);
@@ -77,6 +83,9 @@ class GameProgressServiceTest {
         verify(gameSessionRepository, never()).save(any(GameSession.class));
     }
 
+    /**
+     * Ensures that the game progress service can mark a task as completed and unlock the next task.
+     */
     @Test
     void attemptTask_withCorrectAnswer_shouldPersistCompletionAndReturnLegacyCompatibleAttempt() {
         GameSession session = new GameSession(user);
@@ -97,6 +106,9 @@ class GameProgressServiceTest {
         verify(gameSessionRepository).save(session);
     }
 
+    /**
+     * Ensures that the game progress service can mark a task as incomplete and persist the attempt state.
+     */
     @Test
     void attemptTask_withIncorrectAnswer_shouldNotUnlockNextTaskButStillPersistAttemptState() {
         GameSession session = new GameSession(user);
@@ -118,6 +130,9 @@ class GameProgressServiceTest {
         verify(gameSessionRepository).save(session);
     }
 
+    /**
+     * Ensures that the game progress service can unlock the next stop point and return updated progress.
+     */
     @Test
     void attemptTask_whenStopPointCompleted_shouldUnlockNextStopPointAndReturnUpdatedProgress() {
         GameSession session = new GameSession(user);
@@ -142,6 +157,9 @@ class GameProgressServiceTest {
         assertTrue(response.progress().stopPoints().get(1).unlocked());
     }
 
+    /**
+     * Ensures that the game progress service can complete the game when all tasks are completed.
+     */
     @Test
     void attemptTask_whenFinalTaskCompleted_shouldCompleteGame() {
         GameSession session = new GameSession(user);
@@ -164,6 +182,9 @@ class GameProgressServiceTest {
         assertEquals(GameStatus.COMPLETED, session.getStatus());
     }
 
+    /**
+     * Ensures that the game progress service can return the progress of a specific session.
+     */
     @Test
     void getProgressBySessionId_withUnknownSession_shouldThrowNotFoundException() {
         UUID unknownId = UUID.randomUUID();
@@ -175,6 +196,11 @@ class GameProgressServiceTest {
         );
     }
 
+    /**
+     * Completes a stop point and unlocks the next stop point.
+     * @param session the session to complete
+     * @param stopPointIndex the index of the stop point to complete
+     */
     private void completeStopPoint(GameSession session, int stopPointIndex) {
         var stopPoint = session.getStopPoints().get(stopPointIndex);
         stopPoint.unlock();
@@ -188,6 +214,10 @@ class GameProgressServiceTest {
         }
     }
 
+    /**
+     * Prepares the final boss for the last task.
+     * @param session the session to prepare
+     */
     private void prepareFinalBossForLastTask(GameSession session) {
         var finalBoss = session.getStopPoints().get(3);
         finalBoss.unlock();

@@ -23,9 +23,11 @@ import org.hibernate.type.SqlTypes;
 @EqualsAndHashCode
 public class UserAvatarUnlockedAssetId implements Serializable {
 
+    /** The username of the user. */
     @Column(name = "username", nullable = false, length = 31)
     private String username;
 
+    /** The ID of the asset. */
     @JdbcTypeCode(SqlTypes.BINARY)
     @Column(name = "asset_id", nullable = false, columnDefinition = "BINARY(16)")
     private UUID assetId;

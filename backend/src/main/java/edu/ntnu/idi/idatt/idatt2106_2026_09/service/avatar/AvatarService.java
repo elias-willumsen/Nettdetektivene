@@ -110,6 +110,12 @@ public class AvatarService {
         return toResponse(user, avatar);
     }
 
+    /**
+     * Sends the avatar response for the authenticated user.
+     * @param user authenticated user
+     * @param avatar avatar of the user
+     * @return avatar response
+     */
     private AvatarResponse toResponse(User user, UserAvatar avatar) {
         List<AvatarAsset> objectAssets = avatarAssetRepository
                 .findAllByAssetType_TypeNameIgnoreCaseAndActiveTrueOrderBySortOrderAscAssetNameAsc(OBJECT_TYPE);
@@ -147,6 +153,11 @@ public class AvatarService {
         );
     }
 
+    /**
+     * Fetches the avatar for the given user.
+     * @param user the user to fetch the avatar for
+     * @return the avatar for the user
+     */
     private UserAvatar getRequiredAvatar(User user) {
         requirePersistedUser(user);
 
@@ -157,6 +168,12 @@ public class AvatarService {
                 ));
     }
 
+    /**
+     * Saves the equipped object for the user.
+     * @param user the user to save the object for
+     * @param avatar the avatar to save the object for
+     * @param objectKey the key of the object to equip, or null to unequip
+     */
     private void saveEquippedObject(User user, UserAvatar avatar, String objectKey) {
         if (objectKey == null) {
             userAvatarAssetSelectionRepository.deleteByAvatar_IdAndAssetType_TypeNameIgnoreCase(
@@ -187,6 +204,11 @@ public class AvatarService {
         userAvatarAssetSelectionRepository.save(selection);
     }
 
+    /**
+     * Normalise the object key.
+     * @param request the request containing the object key
+     * @return the normalized object key
+     */
     private String normalizeObjectKey(EquipAvatarObjectRequest request) {
         if (request == null || request.objectKey() == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "objectKey må være satt");
@@ -200,6 +222,11 @@ public class AvatarService {
         return normalizedObjectKey;
     }
 
+    /**
+     * Normalise the optional object key.
+     * @param objectKey the object key to normalize
+     * @return the normalised object key, or null if the key is null or blank
+     */
     private String normalizeOptionalObjectKey(String objectKey) {
         if (objectKey == null) {
             return null;
@@ -209,6 +236,11 @@ public class AvatarService {
         return normalizedObjectKey.isBlank() ? null : normalizedObjectKey;
     }
 
+    /**
+     * Normalise gender.
+     * @param gender gender to normalise
+     * @return the normalised gender
+     */
     private String normalizeGender(String gender) {
         String normalizedGender = normalizeRequiredField(gender, "gender");
         if (!normalizedGender.equals("Jente") && !normalizedGender.equals("Gutt")) {
@@ -217,10 +249,21 @@ public class AvatarService {
         return normalizedGender;
     }
 
+    /**
+     * Normalise colour.
+     * @param color color to normalise
+     * @param fieldName name of the field
+     * @return the normalised color
+     */
     private String normalizeColor(String color, String fieldName) {
         return normalizeRequiredField(color, fieldName);
     }
 
+    /**
+     * Normalise display name.
+     * @param displayName display name to normalise
+     * @return the normalised display name
+     */
     private String normalizeDisplayName(String displayName) {
         String normalizedDisplayName = normalizeRequiredField(displayName, "displayName");
         if (normalizedDisplayName.length() > 31) {
@@ -229,6 +272,12 @@ public class AvatarService {
         return normalizedDisplayName;
     }
 
+    /**
+     * Normalise required field.
+     * @param value value to normalise
+     * @param fieldName name of the field
+     * @return the normalised value
+     */
     private String normalizeRequiredField(String value, String fieldName) {
         if (value == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, fieldName + " må være satt");
@@ -242,14 +291,29 @@ public class AvatarService {
         return normalizedValue;
     }
 
+    /**
+     * Checks if the asset is unlocked for testing.
+     * @param asset the asset to check
+     * @return true if the asset is unlocked for testing, false otherwise
+     */
     private boolean isUnlockedForTesting(AvatarAsset asset) {
         return TESTING_UNLOCKED_OBJECT_KEYS.contains(asset.getAssetKey());
     }
 
+    /**
+     * Fallbacks to a default value if the value is null or blank.
+     * @param value 16-digit hex color code
+     * @param fallbackValue default value if the value is null or blank
+     * @return the fallback value if the value is null or blank, otherwise the value itself
+     */
     private String fallback(String value, String fallbackValue) {
         return value == null || value.isBlank() ? fallbackValue : value;
     }
 
+    /**
+     * Throws an exception if the user is null or has no username.
+     * @param user the user to check
+     */
     private void requirePersistedUser(User user) {
         if (user == null || user.getUsername() == null || user.getUsername().isBlank()) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Autentisert bruker mangler");
