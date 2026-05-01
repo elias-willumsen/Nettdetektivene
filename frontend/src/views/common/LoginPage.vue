@@ -16,8 +16,8 @@ const errorMessage = ref('')
 const form = reactive({
   firstName: '',
   lastName: '',
-  username: 'okmartin',
-  password: 'Password123',
+  username: '',
+  password: '',
   role: '',
   schools: '',
 })
@@ -192,6 +192,7 @@ async function handleContinue() {
   grid-template-rows: 1fr auto 1fr;
   justify-items: center;
   align-items: center;
+  overflow-y: auto;
 }
 
 h1 {
@@ -206,6 +207,7 @@ h1 {
   flex-direction: column;
   align-items: center;
   gap: 1rem;
+  width: min(90vw, 32rem);
 }
 
 .feide-button {
@@ -230,7 +232,9 @@ h1 {
 }
 
 .auth-box {
-  width: min(22rem, calc(100vw - 2rem));
+  width: 100%;
+  max-height: min(70vh, 34rem);
+  box-sizing: border-box;
   padding: 1rem;
   border: 1px solid #d7dbe2;
   border-radius: 0.7rem;
@@ -238,6 +242,7 @@ h1 {
   display: flex;
   flex-direction: column;
   gap: 1rem;
+  overflow-y: auto;
 }
 
 .auth-tabs {

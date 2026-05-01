@@ -1,10 +1,19 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
 import { useNotebookStore } from '@/stores/notebookStore'
+import { useHelpStore } from '@/stores/helpStore'
 
 const notebookStore = useNotebookStore()
+const helpStore = useHelpStore()
 
 onMounted(() => {
+  helpStore.setHelpContent({
+    title: 'Mine notater',
+    text: 'Her finner du tipsene du har låst opp ved å fullføre oppgaver i spillet. Tipsene vises under riktig stoppested, og nye tips dukker opp automatisk når du fullfører flere oppgaver.',
+    buttonColor: '#8166E0',
+    backgroundColor: '#f4efff',
+  })
+
   notebookStore.loadNotebook()
 })
 </script>
