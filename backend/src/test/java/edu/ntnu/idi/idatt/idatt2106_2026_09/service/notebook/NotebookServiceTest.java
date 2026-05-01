@@ -17,7 +17,6 @@ import edu.ntnu.idi.idatt.idatt2106_2026_09.repository.notebook.PrivateNoteRepos
 import edu.ntnu.idi.idatt.idatt2106_2026_09.security.AuthorizationService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.scheduling.config.Task;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.test.util.ReflectionTestUtils;
 
@@ -121,7 +120,7 @@ class NotebookServiceTest {
         assertNotNull(result);
         assertEquals(1, result.size());
         assertEquals(user.getUsername(), result.getFirst().username());
-        assertEquals(stopPoint.getId(), result.getFirst().stopPoint());
+        assertEquals(stopPoint.getId(), result.getFirst().stopPointProgressId());
         assertEquals("Mine tanker", result.getFirst().title());
         assertEquals("Jeg lærte mye.", result.getFirst().content());
     }
@@ -140,16 +139,16 @@ class NotebookServiceTest {
         note.setTitle("Refleksjon");
         note.setContent("Jeg lærte å sjekke kilder.");
 
-        when(privateNoteRepository.findByUserAndStopPointProgress(user, stopPoint))
-                .thenReturn(Optional.of(note));
+        when(privateNoteRepository.findAllByUserAndStopPointProgress(user, stopPoint))
+                .thenReturn(List.of(note));
 
-        PrivateNoteResponse result = notebookService.getPrivateNoteForStop(user, stopPoint);
+        List<PrivateNoteResponse> result = notebookService.getPrivateNotesForStop(user, stopPoint);
 
         assertNotNull(result);
-        assertEquals(user.getUsername(), result.username());
-        assertEquals(stopPoint.getId(), result.stopPoint());
-        assertEquals("Refleksjon", result.title());
-        assertEquals("Jeg lærte å sjekke kilder.", result.content());
+        assertEquals(user.getUsername(), result.getFirst().username());
+        assertEquals(stopPoint.getId(), result.getFirst().stopPointProgressId());
+        assertEquals("Refleksjon", result.getFirst().title());
+        assertEquals("Jeg lærte å sjekke kilder.", result.getFirst().content());
     }
 
     /**
@@ -160,17 +159,13 @@ class NotebookServiceTest {
         User user = user("feidafe");
         StopPointProgress stopPoint = stopPointProgress();
 
-        when(privateNoteRepository.findByUserAndStopPointProgress(user, stopPoint))
-        .thenReturn(Optional.empty());
+        when(privateNoteRepository.findAllByUserAndStopPointProgress(user, stopPoint))
+        .thenReturn(List.of());
 
-        PrivateNoteResponse result = notebookService.getPrivateNoteForStop(user, stopPoint);
+        List<PrivateNoteResponse> result = notebookService.getPrivateNotesForStop(user, stopPoint);
 
         assertNotNull(result);
-        assertNull(result.id());
-        assertEquals(user.getUsername(), result.username());
-        assertEquals(stopPoint.getId(), result.stopPoint());
-        assertEquals("Refleksjon", result.title());
-        assertEquals("", result.content());
+        assertTrue(result.isEmpty());
     }
 
     /**
@@ -197,7 +192,7 @@ class NotebookServiceTest {
 
         assertNotNull(result);
         assertEquals(user.getUsername(), result.username());
-        assertEquals(stopPoint.getId(), result.stopPoint());
+        assertEquals(stopPoint.getId(), result.stopPointProgressId());
         assertEquals("Mine tanker", result.title());
         assertEquals("Ny tekst", result.content());
     }
@@ -290,6 +285,9 @@ class NotebookServiceTest {
         verify(authorizationService).ensureTeacher(teacher, school);
     }
 
+    /**
+     * Ensures that content is trimmed when saving or updating a note
+     */
     @Test
     void saveOrUpdatePrivateNote_shouldTrimContent() {
         UpdatePrivateNoteRequest request = new UpdatePrivateNoteRequest("Tittel", "   tekst med mellomrom   ");
@@ -311,12 +309,21 @@ class NotebookServiceTest {
         assertEquals("tekst med mellomrom", result.content());
     }
 
+    /**
+     * Helper method to create a user fixture.
+     * @param username the username of the user
+     * @return the user fixture
+     */
     private User user(String username) {
         User user = new User();
         user.setUsername(username);
         return user;
     }
 
+    /**
+     * Helper method to create a stop point progress fixture.
+     * @return the stop point progress fixture
+     */
     private StopPointProgress stopPointProgress() {
         StopPointProgress stopPoint = new StopPointProgress();
         ReflectionTestUtils.setField(stopPoint, "id", UUID.randomUUID());

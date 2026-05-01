@@ -1,5 +1,6 @@
 package edu.ntnu.idi.idatt.idatt2106_2026_09.service.notebook;
 
+import java.util.Collections;
 import java.util.List;
 
 import edu.ntnu.idi.idatt.idatt2106_2026_09.model.game.StopPointProgress;
@@ -79,19 +80,18 @@ public class NotebookService {
      * @param stopPointProgress the id of the stop
      * @return the existing private note, or an empty default note structure
      */
-    public PrivateNoteResponse getPrivateNoteForStop(User user, StopPointProgress stopPointProgress) {
+    public List<PrivateNoteResponse> getPrivateNotesForStop(
+            User user,
+            StopPointProgress stopPointProgress
+    ) {
         validateUser(user);
         validateStopPointProgress(stopPointProgress);
 
-        return privateNoteRepository.findByUserAndStopPointProgress(user, stopPointProgress)
+        return privateNoteRepository
+                .findAllByUserAndStopPointProgress(user, stopPointProgress)
+                .stream()
                 .map(this::mapPrivateNoteToResponse)
-                .orElse(new PrivateNoteResponse(
-                        null,
-                        user.getUsername(),
-                        stopPointProgress.getId(),
-                        "Refleksjon",
-                        ""
-                ));
+                .toList();
     }
 
     /**
@@ -172,6 +172,11 @@ public class NotebookService {
         return title.trim();
     }
 
+    /**
+     * Maps an OfficialNote entity to a OfficialNoteResponse DTO.
+     * @param note the OfficialNote entity from database
+     * @return the mapped response DTO
+     */
     private OfficialNoteResponse mapOfficialNoteToResponse(OfficialNote note) {
         return new OfficialNoteResponse(
                 note.getId(),
@@ -183,28 +188,43 @@ public class NotebookService {
         );
     }
 
+    /**
+     * Validates that a user reference is present.
+     * @param user user to validate
+     */
     private void validateUser(User user) {
         if (user == null || user.getUsername() == null) {
             throw new IllegalArgumentException("user must not be null");
         }
     }
 
+    /**
+     * Validates that a stopPointProgress reference is present.
+     * @param stopPointProgress stopPointProgress to validate
+     */
     private void validateStopPointProgress(StopPointProgress stopPointProgress) {
         if (stopPointProgress == null || stopPointProgress.getId() == null) {
             throw new IllegalArgumentException("stopPointProgress must not be null");
         }
     }
 
+    /**
+     * Validates that a request body is present.
+     * @param request request body to validate
+     */
     private void validateRequest(UpdatePrivateNoteRequest request) {
         if (request == null) {
             throw new IllegalArgumentException("request must not be null");
         }
     }
 
+    /**
+     * Validates that a username is present.
+     * @param username username to validate
+     */
     private void validateUsername(String username) {
         if (username == null || username.isBlank()) {
             throw new IllegalArgumentException("username must not be blank");
         }
     }
-
 }

@@ -144,7 +144,7 @@ class NotebookControllerTest {
         .andExpect(status().isOk())
         .andExpect(jsonPath("$[0].id").value(note.getId().toString()))
         .andExpect(jsonPath("$[0].username").value(user.getUsername()))
-        .andExpect(jsonPath("$[0].stopPoint").value(stop.getId().toString()))
+        .andExpect(jsonPath("$[0].stopPointProgressId").value(stop.getId().toString()))
         .andExpect(jsonPath("$[0].title").value("Mine tanker"))
         .andExpect(jsonPath("$[0].content").value("Jeg lærte å være mer kritisk."));
     }
@@ -155,8 +155,8 @@ class NotebookControllerTest {
      * @throws Exception if the request fails
      */
     @Test
-    @DisplayName("GET /notebook/me/private-notes/{taskProgress} should return one private note")
-    void getPrivateNoteForStop_shouldReturnOnePrivateNote() throws Exception {
+    @DisplayName("GET /notebook/me/private-notes/{stopPointProgressId} should return one private note")
+    void getPrivateNoteForStop_shouldReturnPrivateNotes() throws Exception {
         User user = user("feidafe");
         PrivateNote note = privateNote();
         StopPointProgress stop = stopPointProgress();
@@ -170,15 +170,15 @@ class NotebookControllerTest {
 
         when(authenticatedUserResolver.resolve(any())).thenReturn(user);
         when(stopPointProgressRepository.findById(stop.getId())).thenReturn(Optional.of(stop));
-        when(notebookService.getPrivateNoteForStop(user, stop)).thenReturn(response);
+        when(notebookService.getPrivateNotesForStop(user, stop)).thenReturn(List.of(response));
 
         mockMvc.perform(get("/notebook/me/private-notes/" + stop.getId()))
         .andExpect(status().isOk())
-        .andExpect(jsonPath("$.id").value(note.getId().toString()))
-        .andExpect(jsonPath("$.username").value(user.getUsername()))
-        .andExpect(jsonPath("$.stopPoint").value(stop.getId().toString()))
-        .andExpect(jsonPath("$.title").value("Refleksjon"))
-        .andExpect(jsonPath("$.content").value("Dette er notatet mitt."));
+        .andExpect(jsonPath("$[0].id").value(note.getId().toString()))
+        .andExpect(jsonPath("$[0].username").value(user.getUsername()))
+        .andExpect(jsonPath("$[0].stopPointProgressId").value(stop.getId().toString()))
+        .andExpect(jsonPath("$[0].title").value("Refleksjon"))
+        .andExpect(jsonPath("$[0].content").value("Dette er notatet mitt."));
     }
 
     /**
@@ -217,7 +217,7 @@ class NotebookControllerTest {
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.id").value(note.getId().toString()))
         .andExpect(jsonPath("$.username").value(user.getUsername()))
-        .andExpect(jsonPath("$.stopPoint").value(stop.getId().toString()))
+        .andExpect(jsonPath("$.stopPointProgressId").value(stop.getId().toString()))
         .andExpect(jsonPath("$.title").value("Mine tanker"))
         .andExpect(jsonPath("$.content").value("Jeg lærte noe nytt."));
 
@@ -253,7 +253,7 @@ class NotebookControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].id").value(note.getId().toString()))
                 .andExpect(jsonPath("$[0].username").value(student.getUsername()))
-                .andExpect(jsonPath("$[0].stopPoint").value(stop.getId().toString()))
+                .andExpect(jsonPath("$[0].stopPointProgressId").value(stop.getId().toString()))
                 .andExpect(jsonPath("$[0].title").value("Lærer kan lese"))
                 .andExpect(jsonPath("$[0].content").value("Dette er elevens notat."));
     }
