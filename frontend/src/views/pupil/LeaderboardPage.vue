@@ -4,7 +4,8 @@ import leaderboardTitle from '@/assets/images/leaderboard_tittel.svg'
 import firstPlaceMedal from '@/assets/images/forsteplass.svg'
 import secondPlaceMedal from '@/assets/images/andreplass.svg'
 import thirdPlaceMedal from '@/assets/images/tredjeplass.svg'
-import { onMounted } from 'vue'
+import { leaderboardApi } from '@/api/leaderboardService'
+import { ref, onMounted } from 'vue'
 import { useHelpStore } from '@/stores/helpStore'
 
 const helpStore = useHelpStore()
@@ -17,9 +18,6 @@ onMounted(() => {
     backgroundColor: '#eefbea',
   })
 })
-
-import { leaderboardApi } from '@/api/leaderboardService'
-import {ref, onMounted} from 'vue'
 
 type LeaderboardEntry = {
   id: number
@@ -35,32 +33,30 @@ const medals = [firstPlaceMedal, secondPlaceMedal, thirdPlaceMedal]
 async function getScore() {
   try {
     const response = await leaderboardApi.getScore({
-      request: localStorage.getItem('username')
+      request: localStorage.getItem('username'),
     })
 
-    const classroomTitles : string[] = response.data.classroomTitle.split(',').map(c => c.trim());
+    const classroomTitles: string[] = response.data.classroomTitle.split(',').map((c) => c.trim())
 
-    response.data.leaderboardResponses.sort(function(a, b){return b.score-a.score});
+    response.data.leaderboardResponses.sort(function (a, b) {
+      return b.score - a.score
+    })
 
     classrooms.value = response.data.leaderboardResponses.map(
       (item, index): LeaderboardEntry => ({
-        id: index +1,
+        id: index + 1,
         className: item.classTitle,
         points: item.score,
         isCurrentClass: classroomTitles.includes(item.classTitle),
-        medal: medals[index]
-      })
+        medal: medals[index],
+      }),
     )
-
-  } catch (error) {
-
-  }
+  } catch (error) {}
 }
 
-onMounted(()=> {
+onMounted(() => {
   getScore()
 })
-
 </script>
 
 <template>
