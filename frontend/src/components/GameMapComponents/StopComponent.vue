@@ -1,8 +1,12 @@
 <script setup lang="ts">
-import type { GetStopsItem } from '@/api/stopService'
+type StopItem = {
+  title: string
+  image: string
+  locked: boolean
+}
 
 defineProps<{
-  items: GetStopsItem[]
+  items: StopItem[]
 }>()
 </script>
 

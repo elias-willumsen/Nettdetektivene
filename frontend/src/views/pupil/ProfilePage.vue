@@ -13,23 +13,49 @@ import hatIcon from '@/assets/images/avatar/accessories/top_hat.svg'
 import trophyIcon from '@/assets/images/trophy.svg'
 import profileBackground from '@/assets/images/profile_background.svg'
 import { useHelpStore } from '@/stores/helpStore'
+import { useGameStore } from '@/stores/gameStore'
 import AvatarFigure from '@/components/avatar/AvatarFigure.vue'
 import { avatarApi, type AvatarResponse } from '@/api/avatarService'
+import type { StopPointProgressResponse } from '@/api/gameService'
 import { defaultColors, getAccessoryDefinition } from '@/components/avatar/avatarFigureConfig'
 
 const helpStore = useHelpStore()
+const gameStore = useGameStore()
 
 const defaultDisplayName = localStorage.getItem('username') || 'Detektiv X'
-const collectedMedals = 3
-const totalMedals = 14
 
 const profileAvatar = ref<AvatarResponse | null>(null)
-const stopPresentationByTitle = {
-  Nyhetskvartalet: { title: 'Nyheter', image: newsquarterImage, totalStars: 3 },
-  Fotografen: { title: 'Fotobutikk', image: photoboothImage, totalStars: 3 },
-  Postkontoret: { title: 'Postkontor', image: postofficeImage, totalStars: 3 },
-  Datasenteret: { title: 'Datasenter', image: datacenterImage, totalStars: 4 },
-} as const
+
+type ProfileProgressStop = {
+  title: string
+  image: string
+  stars: number
+  totalStars: number
+  locked: boolean
+  stopPointIndex: number
+}
+
+const stopProfileMetadata: Record<
+  string,
+  { title: string; image: string }
+> = {
+  nyhetskvartalet: {
+    title: 'Nyhetskvartalet',
+    image: newsquarterImage,
+  },
+  fotografen: {
+    title: 'Fotografen',
+    image: photoboothImage,
+  },
+  postkontoret: {
+    title: 'Postkontoret',
+    image: postofficeImage,
+  },
+  datasenteret: {
+    title: 'Datasenteret',
+    image: datacenterImage,
+  },
+}
 
 const profileDisplayName = computed(() => profileAvatar.value?.displayName || defaultDisplayName)
 const profileGender = computed(() => profileAvatar.value?.gender || 'Jente')
@@ -49,26 +75,45 @@ const profileColors = computed(() => ({
   Øyne: profileAvatar.value?.eyeColor || defaultColors.Øyne,
   Klær: profileAvatar.value?.clothingColor || defaultColors.Klær,
 }))
-const progressStops = computed(() =>
-  (profileAvatar.value?.stopProgress ?? [])
-    .map((stop) => {
-      const presentation =
-        stopPresentationByTitle[stop.title as keyof typeof stopPresentationByTitle]
-
-      if (!presentation) {
-        return null
-      }
-
-      return {
-        title: presentation.title,
-        image: presentation.image,
-        stars: stop.completedLevels,
-        totalStars: stop.totalLevels || presentation.totalStars,
-        locked: false,
-      }
-    })
-    .filter((stop): stop is NonNullable<typeof stop> => stop !== null),
+const progressStops = computed<ProfileProgressStop[]>(() =>
+  [...(gameStore.progress?.stopPoints ?? [])]
+    .sort((a, b) => a.stopPointIndex - b.stopPointIndex)
+    .map(toProfileProgressStop)
+    .filter((stop): stop is ProfileProgressStop => stop !== null),
 )
+const medalEligibleStops = computed(() =>
+  (gameStore.progress?.stopPoints ?? []).filter((stopPoint) => isMedalEligibleStop(stopPoint.name)),
+)
+const collectedMedals = computed(
+  () => medalEligibleStops.value.filter((stopPoint) => stopPoint.completed).length,
+)
+const totalMedals = computed(() => medalEligibleStops.value.length)
+
+function normalizeStopTitle(title: string) {
+  return title.trim().toLowerCase()
+}
+
+function isMedalEligibleStop(title: string) {
+  const normalizedTitle = normalizeStopTitle(title)
+  return normalizedTitle !== 'police' && normalizedTitle !== 'politistasjonen'
+}
+
+function toProfileProgressStop(stopPoint: StopPointProgressResponse): ProfileProgressStop | null {
+  const metadata = stopProfileMetadata[normalizeStopTitle(stopPoint.name)]
+
+  if (!metadata) {
+    return null
+  }
+
+  return {
+    title: metadata.title,
+    image: metadata.image,
+    stars: stopPoint.tasks.filter((task) => task.completed).length,
+    totalStars: stopPoint.tasks.length,
+    locked: !stopPoint.unlocked,
+    stopPointIndex: stopPoint.stopPointIndex,
+  }
+}
 
 function filledStars(total: number) {
   return Array.from({ length: total }, (_, index) => index)
@@ -84,6 +129,7 @@ onMounted(() => {
   })
 
   void loadProfileAvatar()
+  void gameStore.loadProgress()
 })
 
 async function loadProfileAvatar() {

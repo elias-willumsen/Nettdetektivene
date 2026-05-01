@@ -53,7 +53,7 @@
         {
           "level": 3,
           "taskType": "ARTICLE_CHOICE",
-          "description": "Sjekk kildene. Hvilken artikkel sprer frykt, og hvilken sprer fakta?",
+          "description": "Sjekk kildene. Hvilken artikkel sprer frykt, og hvilken sprer fakta? Trykk på den sanne!",
           "explanation": "Falske nyheter (A) bruker ofte frykt og oppfordrer deg til å dele saken videre med en gang. Ekte nyheter (B) holder seg til fakta og forklarer saken uten å prøve å skremme deg.",
           "content": [
             {
