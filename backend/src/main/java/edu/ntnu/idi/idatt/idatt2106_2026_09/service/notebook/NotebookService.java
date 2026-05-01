@@ -154,6 +154,7 @@ public class NotebookService {
             note.getId(),
             note.getUser().getUsername(),
             note.getStopPointProgress().getId(),
+            note.getStopPointProgress().getName(),
             note.getTitle(),
             note.getContent()
         );

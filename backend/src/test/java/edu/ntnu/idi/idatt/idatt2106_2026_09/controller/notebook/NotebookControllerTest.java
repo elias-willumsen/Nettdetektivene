@@ -132,6 +132,7 @@ class NotebookControllerTest {
                 note.getId(),
                 user.getUsername(),
                 stop.getId(),
+                stop.getName(),
                 "Mine tanker",
                 "Jeg lærte å være mer kritisk."
             )
@@ -164,6 +165,7 @@ class NotebookControllerTest {
             note.getId(),
             user.getUsername(),
             stop.getId(),
+            stop.getName(),
             "Refleksjon",
             "Dette er notatet mitt."
         );
@@ -202,6 +204,7 @@ class NotebookControllerTest {
             note.getId(),
             user.getUsername(),
             stop.getId(),
+            stop.getName(),
             "Mine tanker",
             "Jeg lærte noe nytt."
         );
@@ -240,6 +243,7 @@ class NotebookControllerTest {
                         note.getId(),
                         student.getUsername(),
                         stop.getId(),
+                        stop.getName(),
                         "Lærer kan lese",
                         "Dette er elevens notat."
                 )
