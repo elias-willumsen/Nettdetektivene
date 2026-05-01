@@ -26,6 +26,18 @@ public interface PrivateNoteRepository extends JpaRepository<PrivateNote, UUID> 
     List<PrivateNote> findByUserOrderByStopPointProgressAsc(User user);
 
     /**
+     * Finds the private note(s) for the given user and stop.
+     * @param user the id of the student/user
+     * @param stopPointProgress the id of the stop
+     * @return the matching private note if it exists
+     */
+    List<PrivateNote> findAllByUserAndStopPointProgress(
+            User user,
+            StopPointProgress stopPointProgress
+    );
+
+
+    /**
      * Finds the private note for the given user and stop.
      * @param user the id of the student/user
      * @param stopPointProgress the id of the stop
@@ -33,6 +45,6 @@ public interface PrivateNoteRepository extends JpaRepository<PrivateNote, UUID> 
      */
     Optional<PrivateNote> findByUserAndStopPointProgress(
             User user,
-            StopPointProgress stopPointProgress
-    );
+            StopPointProgress stopPointProgress);
+
 }

@@ -98,23 +98,28 @@ public class NotebookController {
      * @return the private note for the given stop, or an empty default note
      */
     @Operation(
-            summary = "Get my private note for a task",
-            description = "Returns the authenticated student's private note for a specific task progress."
+            summary = "Get my private note for a stop",
+            description = "Returns the authenticated student's private note for a specific stop progress."
     )
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Private note returned"),
             @ApiResponse(responseCode = "401", description = "Unauthorized", content = @Content),
-            @ApiResponse(responseCode = "404", description = "Task progress not found", content = @Content)
+            @ApiResponse(responseCode = "404", description = "Stop progress not found", content = @Content)
     })
     @GetMapping("/me/private-notes/{stopPointProgressId}")
-    public PrivateNoteResponse getPrivateNoteForStop(
+    public List<PrivateNoteResponse> getPrivateNotesForStop(
             Authentication authentication,
-        @PathVariable UUID stopPointProgressId
+            @PathVariable UUID stopPointProgressId
     ) {
         StopPointProgress stopPointProgress = stopPointProgressRepository.findById(stopPointProgressId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Stop point progress not found"));
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Stop point progress not found"
+                ));
+
         User user = authenticatedUserResolver.resolve(authentication);
-        return notebookService.getPrivateNoteForStop(user, stopPointProgress);
+
+        return notebookService.getPrivateNotesForStop(user, stopPointProgress);
     }
 
     /**
