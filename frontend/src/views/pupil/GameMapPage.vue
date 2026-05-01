@@ -6,6 +6,7 @@ import newsquarterImage from '@/assets/images/newsquarter.png'
 import photoboothImage from '@/assets/images/photobooth.png'
 import postofficeImage from '@/assets/images/postoffice.png'
 import datacenterImage from '@/assets/images/datacenter.png'
+import medalIcon from '@/assets/images/medalje.svg'
 import { useModalStore } from '@/stores/modal'
 import InfoModal from '@/components/InfoModal.vue'
 import { useHelpStore } from '@/stores/helpStore'
@@ -30,6 +31,8 @@ type StopMapItem = {
   title: string
   image: string
   locked: boolean
+  completed: boolean
+  showMedal: boolean
   routeName: GameRouteName
   stopPointIndex: number
 }
@@ -108,6 +111,11 @@ function normalizeStopTitle(title: string) {
   return title.trim().toLowerCase()
 }
 
+function isMedalEligibleStop(title: string) {
+  const normalizedTitle = normalizeStopTitle(title)
+  return normalizedTitle !== 'police' && normalizedTitle !== 'politistasjonen'
+}
+
 function toStopMapItem(stopPoint: StopPointProgressResponse): StopMapItem | null {
   const metadata = stopMetadataByTitle[normalizeStopTitle(stopPoint.name)]
 
@@ -119,6 +127,8 @@ function toStopMapItem(stopPoint: StopPointProgressResponse): StopMapItem | null
     title: stopPoint.name,
     image: metadata.image,
     locked: !stopPoint.unlocked,
+    completed: stopPoint.completed,
+    showMedal: stopPoint.completed && isMedalEligibleStop(stopPoint.name),
     routeName: metadata.routeName,
     stopPointIndex: stopPoint.stopPointIndex,
   }
@@ -303,6 +313,12 @@ onBeforeUnmount(() => {
           v-if="item.locked"
           src="@/assets/images/lock.svg"
           alt="Locked"
+          class="stop-card__lock"
+        />
+        <img
+          v-else-if="item.showMedal"
+          :src="medalIcon"
+          alt="Medalje"
           class="stop-card__lock"
         />
       </div>
