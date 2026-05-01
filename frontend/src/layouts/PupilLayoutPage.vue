@@ -17,6 +17,7 @@
     </main>
 
     <PupilNavbar />
+    <GlobalHelpPopup />
   </div>
 </template>
 
@@ -24,9 +25,9 @@
 import { computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { useAudioStore } from '@/stores/audioStore'
-import { useHelpStore } from '@/stores/helpStore'
 import backgroundMusic from '@/assets/audio/Gruppe9.wav'
 import PupilNavbar from '@/components/pupil/PupilNavbar.vue'
+import GlobalHelpPopup from '@/components/game/GlobalHelpPopup.vue'
 
 const route = useRoute()
 const audio = useAudioStore()
