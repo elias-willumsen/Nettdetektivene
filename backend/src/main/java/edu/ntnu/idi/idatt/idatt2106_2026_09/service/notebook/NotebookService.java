@@ -1,7 +1,7 @@
 package edu.ntnu.idi.idatt.idatt2106_2026_09.service.notebook;
 
-import java.util.Collections;
 import java.util.List;
+import java.util.UUID;
 
 import edu.ntnu.idi.idatt.idatt2106_2026_09.model.game.StopPointProgress;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.model.game.TaskProgress;
@@ -11,32 +11,37 @@ import edu.ntnu.idi.idatt.idatt2106_2026_09.repository.game.StopPointProgressRep
 import edu.ntnu.idi.idatt.idatt2106_2026_09.repository.game.TaskProgressRepository;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.security.AuthorizationService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.notebook.OfficialNoteResponse;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.notebook.PrivateNoteResponse;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.notebook.StopResponse;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.notebook.UpdatePrivateNoteRequest;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.model.notebook.PrivateNote;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.repository.notebook.OfficialNoteRepository;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.repository.notebook.PrivateNoteRepository;
 
 /**
- * Service for notebook logic.
- * This service handles:
- * - reading unlocked official notes for a student
- * - reading private notes for a student
- * - reading one private note for a stop
- * - creating or updatin a student's private note
- * - giving teachers read access to student private notes
- * 
- * Limitation:
- * The current database schema supports teacher read access, 
- * but not full correction/censorship with persistence.
+ * Business logic for the pupil notebook feature.
+ *
+ * <p>Handles retrieval of unlocked official notes (hints earned by completing game tasks),
+ * and full CRUD for a pupil's personal private notes. Access is gated on
+ * {@link edu.ntnu.idi.idatt.idatt2106_2026_09.model.game.StopPointProgress#isUnlocked()};
+ * pupils may only read or write notes for stops they have unlocked.</p>
+ *
+ * <p>All methods run within a transaction so that lazy-loaded associations on
+ * {@link edu.ntnu.idi.idatt.idatt2106_2026_09.model.game.StopPointProgress} and
+ * {@link edu.ntnu.idi.idatt.idatt2106_2026_09.model.notebook.PrivateNote} remain
+ * accessible throughout the call.</p>
  */
 @Service
+@Transactional
 @RequiredArgsConstructor
 public class NotebookService {
-    
+
     private final OfficialNoteRepository officialNoteRepository;
     private final PrivateNoteRepository privateNoteRepository;
     private final AuthorizationService authorizationService;
@@ -44,11 +49,24 @@ public class NotebookService {
     private final StopPointProgressRepository stopPointProgressRepository;
 
     /**
-     * Returns all unlocked official notes for one student.
-     * These are the premade notes the student has unlocked through the game.
-     * 
-     * @param user the student user
-     * @return a list of official notes unlocked by the student
+     * Returns all stops the student has unlocked, ordered by sequence number.
+     *
+     * @param user the authenticated pupil
+     * @return stops available for notebook interaction
+     */
+    public List<StopResponse> getUnlockedStopsForStudent(User user) {
+        return stopPointProgressRepository
+                .findByGameSession_UserAndUnlockedTrueOrderBySequenceNumberAsc(user)
+                .stream()
+                .map(s -> new StopResponse(s.getId(), s.getName()))
+                .toList();
+    }
+
+    /**
+     * Returns all official notes unlocked by the student through completed game tasks.
+     *
+     * @param user the authenticated pupil
+     * @return official notes for every completed task, mapped to response DTOs
      */
     public List<OfficialNoteResponse> getUnlockedOfficialNotesForStudent(User user) {
         List<TaskProgress> completedTasks =
@@ -59,68 +77,89 @@ public class NotebookService {
                 .map(this::mapOfficialNoteToResponse)
                 .toList();
     }
-    
+
     /**
-     * Returns all private notes for one student.
-     * These are the student's own notes/reflections.
-     * 
-     * @param user the student user
-     * @return a list of private notes belonging to the student
+     * Returns all private notes written by the student, ordered by stop.
+     *
+     * @param user the authenticated pupil
+     * @return all private notes for the student
      */
     public List<PrivateNoteResponse> getPrivateNotesForStudent(User user) {
         return privateNoteRepository.findByUserOrderByStopPointProgressAsc(user).stream()
-        .map(this::mapPrivateNoteToResponse).toList();
+                .map(this::mapPrivateNoteToResponse).toList();
     }
 
     /**
-     * Returns one private note for one student and one stop.
-     * If no note exists yet, an empty note structure is returned.
-     * 
-     * @param user the student user
-     * @param stopPointProgress the id of the stop
-     * @return the existing private note, or an empty default note structure
+     * Returns all private notes the student has written for a specific stop.
+     *
+     * @param user               the authenticated pupil
+     * @param stopPointProgressId the ID of the stop point progress record
+     * @return private notes for the stop, or an empty list if none exist
+     * @throws org.springframework.web.server.ResponseStatusException 404 if the stop is not found,
+     *         403 if the stop is locked or belongs to another user
      */
-    public List<PrivateNoteResponse> getPrivateNotesForStop(
-            User user,
-            StopPointProgress stopPointProgress
-    ) {
+    public List<PrivateNoteResponse> getPrivateNotesForStop(User user, UUID stopPointProgressId) {
         validateUser(user);
-        validateStopPointProgress(stopPointProgress);
+        StopPointProgress stop = resolveStop(stopPointProgressId);
+        validateStopAccess(user, stop);
 
         return privateNoteRepository
-                .findAllByUserAndStopPointProgress(user, stopPointProgress)
+                .findAllByUserAndStopPointProgress(user, stop)
                 .stream()
                 .map(this::mapPrivateNoteToResponse)
                 .toList();
     }
 
     /**
-     * Creates or updates a student's private note for one stop.
-     * 
-     * Database note:
-     * title is NOT NULL in private_notes, so it has to provide a safe default title if needed.
-     * 
-     * @param user the student user
-     * @param stopPointProgress the id of the stop
-     * @param request request body containing title and content
-     * @return the saved private note as a response DTO
+     * Creates a new private note for the student at the given stop.
+     *
+     * <p>If the request title is blank or null the note is titled "Refleksjon".</p>
+     *
+     * @param user               the authenticated pupil
+     * @param stopPointProgressId the ID of the stop point progress record
+     * @param request            title and content for the new note
+     * @return the created note as a response DTO
+     * @throws org.springframework.web.server.ResponseStatusException 404 if the stop is not found,
+     *         403 if the stop is locked or belongs to another user
      */
-    public PrivateNoteResponse saveOrUpdatePrivateNote(
+    public PrivateNoteResponse createPrivateNote(
             User user,
-            StopPointProgress stopPointProgress,
+            UUID stopPointProgressId,
             UpdatePrivateNoteRequest request
     ) {
         validateUser(user);
-        validateStopPointProgress(stopPointProgress);
-        validateRequest(request);
+        StopPointProgress stop = resolveStop(stopPointProgressId);
+        validateStopAccess(user, stop);
 
-        PrivateNote note = privateNoteRepository.findByUserAndStopPointProgress(user, stopPointProgress)
-                .orElseGet(() -> {
-                    PrivateNote newNote = new PrivateNote();
-                    newNote.setUser(user);
-                    newNote.setStopPointProgress(stopPointProgress);
-                    return newNote;
-                });
+        PrivateNote note = new PrivateNote();
+        note.setUser(user);
+        note.setStopPointProgress(stop);
+        note.setTitle(resolveTitle(request.title()));
+        note.setContent(request.content() == null ? null : request.content().trim());
+
+        return mapPrivateNoteToResponse(privateNoteRepository.save(note));
+    }
+
+    /**
+     * Updates the title and content of an existing private note owned by the student.
+     *
+     * @param user    the authenticated pupil
+     * @param noteId  the ID of the note to update
+     * @param request new title and content values
+     * @return the updated note as a response DTO
+     * @throws org.springframework.web.server.ResponseStatusException 404 if the note is not found
+     *         or does not belong to the user
+     */
+    public PrivateNoteResponse updatePrivateNote(
+            User user,
+            UUID noteId,
+            UpdatePrivateNoteRequest request
+    ) {
+        validateUser(user);
+
+        PrivateNote note = privateNoteRepository.findByIdAndUser(noteId, user)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Private note not found"));
 
         note.setTitle(resolveTitle(request.title()));
         note.setContent(request.content() == null ? null : request.content().trim());
@@ -129,11 +168,31 @@ public class NotebookService {
     }
 
     /**
-     * Returns private notes for teacher view.
-     * 
-     * @param teacher the teacher user
-     * @param student the student user
-     * @return the student's private notes 
+     * Deletes a private note owned by the student.
+     *
+     * @param user   the authenticated pupil
+     * @param noteId the ID of the note to delete
+     * @throws org.springframework.web.server.ResponseStatusException 404 if the note is not found
+     *         or does not belong to the user
+     */
+    public void deletePrivateNote(User user, UUID noteId) {
+        validateUser(user);
+
+        PrivateNote note = privateNoteRepository.findByIdAndUser(noteId, user)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Private note not found"));
+
+        privateNoteRepository.delete(note);
+    }
+
+    /**
+     * Returns all private notes written by a student, for display in the teacher dashboard.
+     *
+     * @param teacher the authenticated teacher
+     * @param student the student whose notes to retrieve
+     * @return all private notes for the student
+     * @throws org.springframework.security.access.AccessDeniedException if the teacher does not
+     *         belong to the same school as the student
      */
     public List<PrivateNoteResponse> getPrivateNotesForTeacher(User teacher, User student) {
         validateUser(teacher);
@@ -144,39 +203,57 @@ public class NotebookService {
     }
 
     /**
-     * Maps a PrivateNote entity to a PrivateNoteResponse DTO.
-     * 
-     * @param note the PrivateNote entity from database
-     * @return the mapped response DTO
+     * Loads a stop point progress by ID with its game session eagerly fetched.
+     *
+     * @param stopPointProgressId the stop ID
+     * @return the matching stop
+     * @throws org.springframework.web.server.ResponseStatusException 404 if not found
+     */
+    private StopPointProgress resolveStop(UUID stopPointProgressId) {
+        return stopPointProgressRepository.findByIdWithGameSession(stopPointProgressId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Stop point progress not found"));
+    }
+
+    /**
+     * Asserts that the user owns the stop and that it is unlocked.
+     *
+     * @param user the authenticated pupil
+     * @param stop the stop to validate access for
+     * @throws org.springframework.web.server.ResponseStatusException 403 if the stop belongs to
+     *         another user or is not yet unlocked
+     */
+    private void validateStopAccess(User user, StopPointProgress stop) {
+        if (!stop.getGameSession().getUser().getUsername().equals(user.getUsername())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Stop does not belong to user");
+        }
+        if (!stop.isUnlocked()) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Stop is not unlocked");
+        }
+    }
+
+    /**
+     * Maps a {@link PrivateNote} entity to its response DTO.
+     *
+     * @param note the entity to map
+     * @return the corresponding response DTO
      */
     private PrivateNoteResponse mapPrivateNoteToResponse(PrivateNote note) {
         return new PrivateNoteResponse(
-            note.getId(),
-            note.getUser().getUsername(),
-            note.getStopPointProgress().getId(),
-            note.getStopPointProgress().getName(),
-            note.getTitle(),
-            note.getContent()
+                note.getId(),
+                note.getUser().getUsername(),
+                note.getStopPointProgress().getId(),
+                note.getStopPointProgress().getName(),
+                note.getTitle(),
+                note.getContent()
         );
     }
 
     /**
-     * Ensures that title is never null or blank, since title is required in the database.
-     * 
-     * @param title the title received from frontend
-     * @return the original title if valid, otherwise a safe default
-     */
-    private String resolveTitle(String title) {
-        if (title == null || title.isBlank()) {
-            return "Refleksjon";
-        }
-        return title.trim();
-    }
-
-    /**
-     * Maps an OfficialNote entity to a OfficialNoteResponse DTO.
-     * @param note the OfficialNote entity from database
-     * @return the mapped response DTO
+     * Maps an {@link OfficialNote} entity to its response DTO.
+     *
+     * @param note the entity to map
+     * @return the corresponding response DTO
      */
     private OfficialNoteResponse mapOfficialNoteToResponse(OfficialNote note) {
         return new OfficialNoteResponse(
@@ -190,42 +267,27 @@ public class NotebookService {
     }
 
     /**
-     * Validates that a user reference is present.
-     * @param user user to validate
+     * Returns the trimmed title, or "Refleksjon" if the title is blank or null.
+     *
+     * @param title the raw title from the request
+     * @return a non-blank title string
+     */
+    private String resolveTitle(String title) {
+        if (title == null || title.isBlank()) {
+            return "Refleksjon";
+        }
+        return title.trim();
+    }
+
+    /**
+     * Asserts that the user object is non-null and has a username.
+     *
+     * @param user the user to validate
+     * @throws IllegalArgumentException if the user is null or has no username
      */
     private void validateUser(User user) {
         if (user == null || user.getUsername() == null) {
             throw new IllegalArgumentException("user must not be null");
-        }
-    }
-
-    /**
-     * Validates that a stopPointProgress reference is present.
-     * @param stopPointProgress stopPointProgress to validate
-     */
-    private void validateStopPointProgress(StopPointProgress stopPointProgress) {
-        if (stopPointProgress == null || stopPointProgress.getId() == null) {
-            throw new IllegalArgumentException("stopPointProgress must not be null");
-        }
-    }
-
-    /**
-     * Validates that a request body is present.
-     * @param request request body to validate
-     */
-    private void validateRequest(UpdatePrivateNoteRequest request) {
-        if (request == null) {
-            throw new IllegalArgumentException("request must not be null");
-        }
-    }
-
-    /**
-     * Validates that a username is present.
-     * @param username username to validate
-     */
-    private void validateUsername(String username) {
-        if (username == null || username.isBlank()) {
-            throw new IllegalArgumentException("username must not be blank");
         }
     }
 }

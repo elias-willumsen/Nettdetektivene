@@ -47,4 +47,13 @@ public interface PrivateNoteRepository extends JpaRepository<PrivateNote, UUID> 
             User user,
             StopPointProgress stopPointProgress);
 
+    /**
+     * Finds a private note by id that belongs to the given user.
+     * Used for ownership-safe update and delete operations.
+     * @param id the note id
+     * @param user the owning user
+     * @return the note if it exists and belongs to the user
+     */
+    Optional<PrivateNote> findByIdAndUser(UUID id, User user);
+
 }
