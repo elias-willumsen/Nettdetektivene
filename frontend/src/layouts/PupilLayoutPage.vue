@@ -40,6 +40,24 @@ const layoutVariant = computed(() => {
       return 'post-office'
     case 'newsQuarter':
       return 'news-quarter'
+    case 'gameDataCenter':
+      return 'datacenter'
+    case 'avatar':
+      return 'avatar-page'
+    case 'gameMap':
+      return 'game-map'
+    case 'leaderboard':
+      return 'leader-board'
+    case 'mystery':
+      return 'weeks-mystery'
+    case 'note':
+      return 'note-book'
+    case 'medal':
+      return 'medal-page'
+    case 'profile':
+      return 'profile-page'
+    case 'menu':
+      return 'menu-page'
     default:
       return 'default'
   }
@@ -92,12 +110,22 @@ onMounted(() => {
   padding: 10px 18px;
   border: none;
   border-radius: 14px;
-  background: rgba(220, 220, 220, 0.95);
-  color: var(--color-submit-text);
-  font-size: 0.95rem;
-  font-weight: 700;
   cursor: pointer;
+
+  background: #ff6afd;
+  border: 2px solid #ff96fd;
+  color: #d8f3fa;
+  font-size: 1.5rem;
+  font-weight: 700;
 }
+
+.btn-return.news-quarter {
+  background: var(--color-news-quarter);
+  border: 2px solid var(--color-news-hover);
+  color: var(--color-bg-news);
+  font-size: 1.5rem;
+}
+
 .btn-return.photographer {
   background: var(--color-primary-blue);
   border: 2px solid var(--color-primary-blue-dark);
@@ -109,10 +137,66 @@ onMounted(() => {
   color: var(--color-page-bg);
   font-size: 1.5rem;
 }
-.btn-return.news-quarter {
-  background: var(--color-news-quarter);
-  border: 2px solid var(--color-news-hover);
-  color: var(--color-bg-news);
+.btn-return.datacenter {
+  background: #A34FEC;
+  border: 2px #7E3EB6;
+  color: var(--color-white);
+  font-size: 1.5rem;
+}
+
+.btn-return.avatar-page {
+  background: #4473FF;
+  border: 2px solid #3356BE;
+  color: var(--color-white);
+  font-size: 1.5rem;
+}
+
+.btn-return.game-map{
+  background: #9E85ED;
+  border: 2px solid #3356BE;
+  color: var(--color-white);
+  font-size: 1.5rem;
+}
+
+.btn-return.leader-board{
+  background: #578FF8;
+  border: 2px solid #3356BE;
+  color: var(--color-white);
+  font-size: 1.5rem;
+}
+
+.btn-return.weeks-mystery{
+  background: #e8ee3d;
+  border: 2px solid #beb233;
+  color: black;
+  font-size: 1.5rem;
+}
+
+.btn-return.note-book{
+  background: #FFE66B;
+  border: 2px solid #f4e759;
+  color: #72BAE9;
+  font-size: 1.5rem;
+}
+
+.btn-return.medal-page{
+  background: #72E558;
+  border: 2px solid #57b343;
+  color: white;
+  font-size: 1.5rem;
+}
+
+.btn-return.profile-page{
+  background: #3356BE;
+  border: 2px solid #192c64;
+  color: white;
+  font-size: 1.5rem;
+}
+
+.btn-return.menu-page{
+  background: #7CA0AE;
+  border: 2px solid #ADD49B;
+  color: white;
   font-size: 1.5rem;
 }
 

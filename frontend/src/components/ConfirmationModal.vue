@@ -18,9 +18,9 @@ interface Emits {
 }
 
 const props = withDefaults(defineProps<Props>(), {
-  confirmText: 'Confirm',
-  confirmLoadingText: 'Loading...',
-  cancelText: 'Cancel',
+  confirmText: 'Bekreft',
+  confirmLoadingText: 'Laster...',
+  cancelText: 'Avbryt',
   variant: 'delete',
   isSubmitting: false,
 })
