@@ -20,6 +20,9 @@ public record PrivateNoteResponse(
         @Schema(description = "Identifier of the stopping point.", example = "2")
         UUID stopPointProgressId,
 
+        @Schema(description = "Title of the stopping point.", example = "Postkontor")
+        String stopTitle,
+
         @Schema(description = "Title of the note.", example = "Nyhetskvartal steg 2")
         String title,
 
