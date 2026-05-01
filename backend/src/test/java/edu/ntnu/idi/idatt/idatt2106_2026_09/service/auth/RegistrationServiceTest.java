@@ -3,10 +3,12 @@ package edu.ntnu.idi.idatt.idatt2106_2026_09.service.auth;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.auth.RegisterRequest;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.auth.RegisterResponse;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.model.avatar.AvatarAsset;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.model.avatar.AvatarAssetType;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.model.enums.SystemRole;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.model.management.School;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.model.management.User;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.repository.avatar.AvatarAssetRepository;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.repository.avatar.UserAvatarAssetSelectionRepository;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.repository.avatar.UserAvatarRepository;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.repository.avatar.UserAvatarUnlockedAssetRepository;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.repository.managment.SchoolRepository;
@@ -25,12 +27,13 @@ import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
  * Unit tests for {@link RegistrationService}.
- * Verifies registration persistence and school assignment behavior.
+ * Verifies registration persistence, school assignment and default avatar setup.
  */
 @ExtendWith(MockitoExtension.class)
 class RegistrationServiceTest {
@@ -53,20 +56,33 @@ class RegistrationServiceTest {
     @Mock
     private UserAvatarUnlockedAssetRepository userAvatarUnlockedAssetRepository;
 
+    @Mock
+    private UserAvatarAssetSelectionRepository userAvatarAssetSelectionRepository;
+
     @InjectMocks
     private RegistrationService registrationService;
 
     @BeforeEach
     void setUp() {
+        AvatarAssetType objectType = new AvatarAssetType();
+        objectType.setTypeName("object");
+
         AvatarAsset starterAsset = new AvatarAsset();
-        starterAsset.setAssetKey("hatt");
+        starterAsset.setAssetKey("detective_hat");
+        starterAsset.setAssetType(objectType);
 
         when(userAvatarRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+
         when(avatarAssetRepository.findByAssetKeyIgnoreCaseAndAssetType_TypeNameIgnoreCaseAndActiveTrue(
-                "hatt",
-                "object"
+                eq("detective_hat"),
+                eq("object")
         )).thenReturn(Optional.of(starterAsset));
-        when(userAvatarUnlockedAssetRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+
+        when(userAvatarUnlockedAssetRepository.save(any()))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        when(userAvatarAssetSelectionRepository.save(any()))
+                .thenAnswer(invocation -> invocation.getArgument(0));
     }
 
     /**
@@ -83,6 +99,7 @@ class RegistrationServiceTest {
                 SystemRole.PUPIL,
                 "NTNU, HiOA"
         );
+
         School ntnu = new School("NTNU");
         School hioa = new School("HiOA");
 
@@ -96,6 +113,7 @@ class RegistrationServiceTest {
 
         ArgumentCaptor<User> userCaptor = ArgumentCaptor.forClass(User.class);
         verify(userRepository).save(userCaptor.capture());
+
         User savedUser = userCaptor.getValue();
 
         assertThat(response.message()).isEqualTo(RegistrationService.SUCCESS_MESSAGE);
@@ -104,6 +122,10 @@ class RegistrationServiceTest {
         assertThat(savedUser.getSchool()).isSameAs(ntnu);
         assertThat(savedUser.getSchools()).containsExactly(ntnu, hioa);
         assertThat(savedUser.getLastLoginAt()).isNull();
+
+        verify(userAvatarRepository).save(any());
+        verify(userAvatarUnlockedAssetRepository).save(any());
+        verify(userAvatarAssetSelectionRepository).save(any());
     }
 
     /**
@@ -119,6 +141,7 @@ class RegistrationServiceTest {
                 SystemRole.TEACHER,
                 "New School"
         );
+
         School createdSchool = new School("New School");
 
         when(userRepository.findByUsername("newteacher")).thenReturn(Optional.empty());
@@ -131,10 +154,15 @@ class RegistrationServiceTest {
 
         ArgumentCaptor<User> userCaptor = ArgumentCaptor.forClass(User.class);
         verify(userRepository).save(userCaptor.capture());
+
         User savedUser = userCaptor.getValue();
 
         assertThat(savedUser.getSchool()).isSameAs(createdSchool);
         assertThat(savedUser.getSchools()).isEqualTo(Set.of(createdSchool));
         assertThat(savedUser.getLastLoginAt()).isNull();
+
+        verify(userAvatarRepository).save(any());
+        verify(userAvatarUnlockedAssetRepository).save(any());
+        verify(userAvatarAssetSelectionRepository).save(any());
     }
 }
