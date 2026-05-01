@@ -55,6 +55,6 @@ public class StopPointController {
           @Valid @RequestBody StopPointRequestStripped stopPointRequest
   ) {
     User user = authenticatedUserResolver.resolve(authentication);
-    return ResponseEntity.ok(stopPointService.getPathStops(user.getUsername()));
+    return ResponseEntity.ok(stopPointService.getPathStops(user));
   }
 }

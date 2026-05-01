@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import DashboardCard from '@/components/teacher/DashboardCard.vue'
 import CreateClassroomModal from '@/components/teacher/CreateClassroomModal.vue'
 import { classroomApi, type Classroom } from '@/api/classroomService'
@@ -8,6 +9,7 @@ import { useNotificationStore } from '@/stores/notification'
 const classrooms = ref<Classroom[]>([])
 const isLoading = ref(false)
 const notification = useNotificationStore()
+const router = useRouter()
 
 async function fetchClassrooms() {
   isLoading.value = true
@@ -37,6 +39,9 @@ onMounted(() => {
 
     <header class="page-header">
       <h1 class="page-title">Mine klasserom</h1>
+      <button class="pupil-view-button" type="button" @click="router.push('/pupil/menu')">
+        Spill som elev
+      </button>
     </header>
 
     <div v-if="isLoading" class="loading">Laster klasserom...</div>
@@ -61,6 +66,10 @@ onMounted(() => {
 }
 
 .page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
   margin-bottom: 1rem;
 }
 
@@ -75,6 +84,21 @@ onMounted(() => {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
   gap: 20px;
+}
+
+.pupil-view-button {
+  padding: 0.7rem 1rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--teacher-accent, #4f8cff);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pupil-view-button:hover {
+  opacity: 0.92;
 }
 
 .loading {

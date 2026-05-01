@@ -22,6 +22,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.List;
 
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -71,7 +72,7 @@ class StopPointControllerTest {
         );
 
         when(authenticatedUserResolver.resolve(authentication)).thenReturn(authenticatedUser);
-        when(stopPointService.getPathStops("actual-user")).thenReturn(stops);
+        when(stopPointService.getPathStops(authenticatedUser)).thenReturn(stops);
 
         mockMvc.perform(post("/stop/available")
                         .with(csrf())
@@ -88,7 +89,9 @@ class StopPointControllerTest {
                 .andExpect(jsonPath("$[1].assetUrl").value("/assets/stop-2.png"))
                 .andExpect(jsonPath("$[1].locked").value(true));
 
-        verify(stopPointService).getPathStops("actual-user");
+        verify(stopPointService).getPathStops(argThat(user ->
+                user != null && "actual-user".equals(user.getUsername())
+        ));
     }
 
     @Test
@@ -102,7 +105,7 @@ class StopPointControllerTest {
         );
 
         when(authenticatedUserResolver.resolve(authentication)).thenReturn(authenticatedUser);
-        when(stopPointService.getPathStops("actual-user")).thenReturn(List.of());
+        when(stopPointService.getPathStops(authenticatedUser)).thenReturn(List.of());
 
         mockMvc.perform(post("/stop/available")
                         .with(csrf())
@@ -114,7 +117,9 @@ class StopPointControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(content().json("[]"));
 
-        verify(stopPointService).getPathStops("actual-user");
+        verify(stopPointService).getPathStops(argThat(user ->
+                user != null && "actual-user".equals(user.getUsername())
+        ));
     }
 
     @Test

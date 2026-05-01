@@ -115,7 +115,7 @@ public class LevelController {
                 ObjectNode intro = mapper.createObjectNode();
                 intro.put("title", stop.get("title").asText());
                 intro.put("text", stop.get("text").asText());
-
+                
                 if (stop.has("img")) {
                     intro.put("img", stop.get("img").asText());
                 }
