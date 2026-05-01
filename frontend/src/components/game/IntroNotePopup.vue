@@ -28,7 +28,7 @@ const getImageUrl = (name: string) => {
         :style="{ backgroundColor: buttonColor || '#8BEB75' }"
         @click="emit('start')"
       >
-        Start oppdrag
+        Kult!
       </button>
     </div>
   </div>
