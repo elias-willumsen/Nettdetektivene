@@ -68,7 +68,7 @@ For en rask veiledning til applikasjonens hovedarbeidsflyter og rollebasert tilg
 - Testing: Vitest, Cypress, JUnit, Mockito
 - Andre: Docker
 
-## Project Structure
+## Prosjektstruktur
 ```
 idatt2106_2026_09/
 ├─ backend/
@@ -104,7 +104,9 @@ idatt2106_2026_09/
 ```
 
 ## Systemarkitektur
-![Systemarkitektur](https://git.ntnu.no/demo-runners-09/idatt2106_2026_09/wiki/System#arkitektur)
+[![Systemarkitektur](https://git.ntnu.no/user-attachments/assets/659647e5-b834-4f28-b483-3fa7b6154dd1)](https://git.ntnu.no/demo-runners-09/idatt2106_2026_09/wiki/System#arkitektur)
+
+[Se systemarkitektur](https://git.ntnu.no/demo-runners-09/idatt2106_2026_09/wiki/System#arkitektur)
 
 ### Backend
 
@@ -112,13 +114,13 @@ Backend-systemet bruker en lagdelt Spring Boot-arkitektur. Kontrollere eksponere
 
 ### Frontend
 
-Frontend-en er et Vue 3 SPA bygget med Vite. Ruting håndteres av Vue Router, applikasjonstilstand av Pinia og serverkommunikasjon av Axios-baserte API-moduler. Kodebasen er delt inn i visninger, gjenbrukbare komponenter, lagre og tjenestelag, slik at brukergrensesnitttilstand, navigasjon og backend-integrasjon forblir atskilt.
+Frontend-en er et Vue 3 SPA bygget med Vite. Ruting håndteres av Vue Router, applikasjonstilstand av Pinia og serverkommunikasjon med Axios-baserte API-moduler. Kodebasen er delt inn i visninger, gjenbrukbare komponenter, lagre og tjenestelag, slik at brukergrensesnitttilstand, navigasjon og backend-integrasjon forblir atskilt.
 
 ### Database
 
 Persistenslaget støttes av MySQL støttes av NTNUs server for lokal utvikling og administreres gjennom Flyway-migreringer. Skjemaet er skoleomfattende og modellerer kjernedata for drift, autentiseringsdata og rapporteringsdata, inkludert brukere, oppgaver, temperaturlogger, avvik, korrigerende tiltak, tokenstatus, arkiverte rapporter og revisjonsposter.
 
-## Getting Started
+## Komme i gang
 
 ### Metode 1: Docker
 
@@ -272,8 +274,9 @@ API-dokumentasjon er tilgjengelig via Swagger UI når backend kjører:
 
 **Funksjonelle forbedringer**
 
-- 
+- Varslingssenteret for lærere å håndtere elevenes upassende språkbruk og atferd
+- Bedre filtreringssytem som `fuzzy finder` som gjør det lettere for lærere å finne fram en elev
 
 **Ikke-funksjonelle forbedringer**
 
-- 
+- Bedre skalerbarhet og reponsivitet på applikasjonen som retter opp til universell utformingen
