@@ -15,6 +15,7 @@ import edu.ntnu.idi.idatt.idatt2106_2026_09.model.management.User;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.repository.game.GameSessionRepository;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
 import java.util.Comparator;
@@ -34,8 +35,11 @@ import java.util.stream.IntStream;
 @RequiredArgsConstructor
 public class GameProgressService {
 
+    private static final int SCORE_PER_COMPLETED_LEVEL = 115;
+
     private final GameSessionRepository gameSessionRepository;
     private final GameEngine gameEngine;
+    private final JdbcTemplate jdbcTemplate;
 
     /**
      * Returns the user's existing session, or creates and starts one if none exists.
@@ -59,7 +63,13 @@ public class GameProgressService {
     public TaskAttemptWithProgressResponse attemptTask(User user, TaskAttemptRequest request) {
         GameSession session = getOrCreateSession(user);
         TaskAttemptResponse attempt = gameEngine.attemptTask(session, request);
-        GameSession savedSession = gameSessionRepository.save(session);
+
+        GameSession savedSession = gameSessionRepository.saveAndFlush(session);
+
+        if (attempt.success()) {
+            syncUserScore(user);
+        }
+
         return new TaskAttemptWithProgressResponse(attempt, toProgressResponse(savedSession));
     }
 
@@ -122,6 +132,35 @@ public class GameProgressService {
         GameSession saved = gameSessionRepository.save(session);
 
         return saved;
+    }
+
+    /**
+     * Keeps users.score aligned with completed tasks in the user's persisted game session.
+     */
+    private void syncUserScore(User user) {
+        Integer completedLevelCount = jdbcTemplate.queryForObject("""
+                SELECT COUNT(*)
+                FROM game_session
+                JOIN stop_point_progress
+                    ON stop_point_progress.game_session_id = game_session.game_session_id
+                JOIN task_progress
+                    ON task_progress.stop_point_progress_id = stop_point_progress.stop_point_progress_id
+                WHERE game_session.username = ?
+                  AND task_progress.completed = TRUE
+                """,
+                Integer.class,
+                user.getUsername()
+        );
+
+        int score = (completedLevelCount == null ? 0 : completedLevelCount) * SCORE_PER_COMPLETED_LEVEL;
+        jdbcTemplate.update("""
+                UPDATE users
+                SET score = ?
+                WHERE username = ?
+                """,
+                score,
+                user.getUsername()
+        );
     }
 
     /**

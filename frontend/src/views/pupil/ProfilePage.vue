@@ -15,36 +15,60 @@ import profileBackground from '@/assets/images/profile_background.svg'
 import { useHelpStore } from '@/stores/helpStore'
 import AvatarFigure from '@/components/avatar/AvatarFigure.vue'
 import { avatarApi, type AvatarResponse } from '@/api/avatarService'
-import { defaultColors } from '@/components/avatar/avatarFigureConfig'
+import { defaultColors, getAccessoryDefinition } from '@/components/avatar/avatarFigureConfig'
 
 const helpStore = useHelpStore()
 
 const defaultDisplayName = localStorage.getItem('username') || 'Detektiv X'
 const collectedMedals = 3
 const totalMedals = 14
-const currentLevel = 3
-const currentXp = 1280
-const xpToNextLevel = 720
-const xpProgress = 64
 
 const profileAvatar = ref<AvatarResponse | null>(null)
-
-const progressStops = [
-  { title: 'Nyheter', image: newsquarterImage, stars: 3, totalStars: 3, locked: false },
-  { title: 'Postkontor', image: postofficeImage, stars: 0, totalStars: 3, locked: false },
-  { title: 'Fotobutikk', image: photoboothImage, stars: 0, totalStars: 3, locked: true },
-  { title: 'Datasenter', image: datacenterImage, stars: 0, totalStars: 5, locked: true },
-]
+const stopPresentationByTitle = {
+  Nyhetskvartalet: { title: 'Nyheter', image: newsquarterImage, totalStars: 3 },
+  Fotografen: { title: 'Fotobutikk', image: photoboothImage, totalStars: 3 },
+  Postkontoret: { title: 'Postkontor', image: postofficeImage, totalStars: 3 },
+  Datasenteret: { title: 'Datasenter', image: datacenterImage, totalStars: 4 },
+} as const
 
 const profileDisplayName = computed(() => profileAvatar.value?.displayName || defaultDisplayName)
 const profileGender = computed(() => profileAvatar.value?.gender || 'Jente')
 const profileAccessory = computed(() => profileAvatar.value?.equippedObjectKey || null)
+const currentLevel = computed(() => profileAvatar.value?.currentLevel || 1)
+const currentXp = computed(() => profileAvatar.value?.score || 0)
+const xpToNextLevel = computed(() => profileAvatar.value?.xpToNextLevel || 373)
+const xpProgress = computed(() => profileAvatar.value?.xpProgressPercent || 0)
+const nextRewardKey = computed(() => profileAvatar.value?.nextRewardKey || null)
+const nextRewardLevel = computed(() => profileAvatar.value?.nextRewardLevel || null)
+const nextRewardDefinition = computed(() => getAccessoryDefinition(nextRewardKey.value))
+const nextRewardImage = computed(() => nextRewardDefinition.value?.image || hatIcon)
+const nextRewardName = computed(() => nextRewardDefinition.value?.name || 'Alle premier')
 const profileColors = computed(() => ({
   Hudfarge: profileAvatar.value?.skinColor || defaultColors.Hudfarge,
   Hår: profileAvatar.value?.hairColor || defaultColors.Hår,
   Øyne: profileAvatar.value?.eyeColor || defaultColors.Øyne,
   Klær: profileAvatar.value?.clothingColor || defaultColors.Klær,
 }))
+const progressStops = computed(() =>
+  (profileAvatar.value?.stopProgress ?? [])
+    .map((stop) => {
+      const presentation =
+        stopPresentationByTitle[stop.title as keyof typeof stopPresentationByTitle]
+
+      if (!presentation) {
+        return null
+      }
+
+      return {
+        title: presentation.title,
+        image: presentation.image,
+        stars: stop.completedLevels,
+        totalStars: stop.totalLevels || presentation.totalStars,
+        locked: false,
+      }
+    })
+    .filter((stop): stop is NonNullable<typeof stop> => stop !== null),
+)
 
 function filledStars(total: number) {
   return Array.from({ length: total }, (_, index) => index)
@@ -144,8 +168,9 @@ async function loadProfileAvatar() {
 
             <article class="surface-card stat-card reward-card">
               <h3>Neste premie</h3>
-              <img :src="hatIcon" alt="Detektivhatt" class="reward-image" />
-              <p>Låses opp i nivå 4</p>
+              <img :src="nextRewardImage" :alt="nextRewardName" class="reward-image" />
+              <p v-if="nextRewardLevel">Låses opp i nivå {{ nextRewardLevel }}</p>
+              <p v-else>Alle premier er låst opp</p>
             </article>
           </div>
 
@@ -163,7 +188,7 @@ async function loadProfileAvatar() {
               <div class="progress-track xp-bar">
                 <div class="progress-fill xp-fill" :style="{ width: `${xpProgress}%` }"></div>
               </div>
-              <p class="xp-next">{{ xpToNextLevel }}xp til nivå 4</p>
+              <p class="xp-next">{{ xpToNextLevel }}xp til nivå {{ currentLevel + 1 }}</p>
             </div>
           </article>
         </div>
