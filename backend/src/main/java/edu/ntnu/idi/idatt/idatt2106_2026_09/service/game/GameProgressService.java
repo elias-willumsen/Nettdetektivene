@@ -7,6 +7,7 @@ import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.game.TaskAttemptResponse;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.game.TaskAttemptWithProgressResponse;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.game.TaskProgressResponse;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.game.GameSessionNotFoundException;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.model.enums.SystemRole;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.model.game.GameSession;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.model.game.StopPointProgress;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.model.game.TaskProgress;
@@ -94,9 +95,17 @@ public class GameProgressService {
 
         var existing = gameSessionRepository.findByUserUsername(user.getUsername());
 
-        return existing.orElseGet(() -> {
-            return createSession(user);
-        });
+        if (existing.isPresent()) {
+            GameSession session = existing.get();
+
+            if (ensureTeacherAccess(user, session)) {
+                return gameSessionRepository.save(session);
+            }
+
+            return session;
+        }
+
+        return createSession(user);
     }
 
     /**
@@ -108,9 +117,40 @@ public class GameProgressService {
 
         gameEngine.startGame(session);
 
+        ensureTeacherAccess(user, session);
+
         GameSession saved = gameSessionRepository.save(session);
 
         return saved;
+    }
+
+    /**
+     * Teachers should be able to enter every stop point without following normal pupil progression.
+     *
+     * @return true if session state was changed
+     */
+    private boolean ensureTeacherAccess(User user, GameSession session) {
+        if (user.getRole() != SystemRole.TEACHER) {
+            return false;
+        }
+
+        boolean changed = false;
+
+        for (StopPointProgress stopPoint : session.getStopPoints()) {
+            if (!stopPoint.isUnlocked()) {
+                stopPoint.unlock();
+                changed = true;
+            }
+
+            for (TaskProgress task : stopPoint.getTasks()) {
+                if (!task.isUnlocked()) {
+                    task.unlock();
+                    changed = true;
+                }
+            }
+        }
+
+        return changed;
     }
 
     /**

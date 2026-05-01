@@ -20,6 +20,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.util.List;
 import java.util.Optional;
 
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -63,7 +64,7 @@ class StopPointSecurityIntegrationTest {
     void availableStops_shouldAllowValidJwtAndUseAuthenticatedUser() throws Exception {
         User user = user("actual-user", "PUPIL");
         mockValidToken("valid-user-token", user);
-        when(stopPointService.getPathStops("actual-user")).thenReturn(
+        when(stopPointService.getPathStops(user)).thenReturn(
                 List.of(new StopPointResponseStripped("Stop 1", "/assets/stop-1.png", false))
         );
 
@@ -80,7 +81,9 @@ class StopPointSecurityIntegrationTest {
                 .andExpect(jsonPath("$[0].assetUrl").value("/assets/stop-1.png"))
                 .andExpect(jsonPath("$[0].locked").value(false));
 
-        verify(stopPointService).getPathStops("actual-user");
+        verify(stopPointService).getPathStops(argThat(resolvedUser ->
+                resolvedUser != null && "actual-user".equals(resolvedUser.getUsername())
+        ));
     }
 
     @Test
