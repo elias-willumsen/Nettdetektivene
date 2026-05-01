@@ -6,9 +6,11 @@ import type { GetStopsItem } from '@/api/stopService'
 import mapBackground from '@/assets/images/map_background.png'
 import { useModalStore } from '@/stores/modal'
 import InfoModal from '@/components/InfoModal.vue'
+import { useHelpStore } from '@/stores/helpStore'
 
 const lockedModalId = 'locked-stop-modal'
 const modalStore = useModalStore()
+const helpStore = useHelpStore()
 
 function openLockedModal() {
   modalStore.open(lockedModalId)
@@ -278,10 +280,16 @@ function buildSplinePath(stops: StopPosition[]) {
 }
 
 onMounted(() => {
+  helpStore.setHelpContent({
+    title: 'Spillkart',
+    text: 'Her kan du velge hvilket stoppested du vil gå til. Spillene skal spilles i rekkefølgen Nyhetskvartalet, Fotografen, Postkontoret og Datasenteret. Når et stoppested er fullført, kan du gå tilbake og spille det på nytt.',
+    buttonColor: '#caa400',
+    backgroundColor: '#fff8cf',
+  })
+
   setupResizeObserver()
   loadItems()
 })
-
 onBeforeUnmount(() => {
   resizeObserver?.disconnect()
 })
