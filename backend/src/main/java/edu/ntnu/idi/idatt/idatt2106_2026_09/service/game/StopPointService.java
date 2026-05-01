@@ -1,7 +1,9 @@
 package edu.ntnu.idi.idatt.idatt2106_2026_09.service.game;
 
 import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.stopPoint.StopPointResponseStripped;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.model.enums.SystemRole;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.model.game.unlockedStop.StopPointStripped;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.model.management.User;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.repository.game.CompletedStopRepository;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.repository.game.StopPointRepository;
 import lombok.RequiredArgsConstructor;
@@ -30,8 +32,20 @@ public class StopPointService {
    * This also takes into account, that stops that are added before an already completed stop,
    * also is unlocked, and the fact that the start, also is unlocked.
    */
-  public List<StopPointResponseStripped> getPathStops(String username) {
+  public List<StopPointResponseStripped> getPathStops(User user) {
     List<StopPointStripped> orderedStops = pathStopRepository.findAllByOrderBySortOrderAsc();
+
+    if (user.getRole() == SystemRole.TEACHER) {
+      return orderedStops.stream()
+              .map(pathStop -> new StopPointResponseStripped(
+                      pathStop.getTitle(),
+                      pathStop.getAssetUrl(),
+                      false
+              ))
+              .toList();
+    }
+
+    String username = user.getUsername();
     Set<UUID> completedStopIds = completedStopRepository.findByIdUsername(username)
             .stream()
             .map(completedStop -> completedStop.getStop().getId())
