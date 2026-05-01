@@ -35,7 +35,7 @@ async function handleLogout() {
           <div class="school-name">{{ school?.schoolName || 'Loading...' }}</div>
         </div>
       </div>
-      <button class="logout-button" @click="handleLogout">Log Out</button>
+      <button class="logout-button" @click="handleLogout">Logg Ut</button>
     </nav>
     <main class="teacher-content">
       <router-view />
