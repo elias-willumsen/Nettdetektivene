@@ -6,9 +6,11 @@ import { useGameStore } from '@/stores/gameStore'
 import GameHeader from '@/components/game/GameHeader.vue'
 import TaskResultPopup from '@/components/game/TaskResultPopup.vue'
 import IntroPopup from '@/components/game/IntroNotePopup.vue'
+import { useHelpStore } from '@/stores/helpStore'
 
 const levelStore = useLevelStore()
 const gameStore = useGameStore()
+const helpStore = useHelpStore()
 const router = useRouter()
 
 const showPopup = ref(false)
@@ -33,8 +35,16 @@ onMounted(async () => {
     : gameStore.getCurrentTaskNumber(STOP_POINT_INDEX, 1)
 
   await levelStore.fetchIntroNote(locationId)
+  
   if (levelStore.introNote) {
     showIntroPopup.value = true
+  
+    helpStore.setHelpContent({
+      title: levelStore.introNote.title,
+      text: levelStore.introNote.text,
+      img: levelStore.introNote.img,
+      buttonColor: '#8BEB75',
+    })
   }
   await levelStore.fetchLevel(locationId, currentLevelNumber.value)
 })
@@ -198,11 +208,12 @@ const goToMap = () => router.push('/pupil/game-map')
 
 <style scoped>
 .news-page {
-  height: 100vh;
+  min-height: 100vh;
   display: flex;
   flex-direction: column;
   background: #e7ffdf;
   overflow: hidden;
+  padding-bottom: 130px;
 }
 
 .articles-grid {
