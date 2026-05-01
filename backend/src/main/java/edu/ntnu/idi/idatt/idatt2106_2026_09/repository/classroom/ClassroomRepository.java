@@ -32,4 +32,12 @@ public interface ClassroomRepository extends JpaRepository<Classroom, UUID> {
      */
     @Query("SELECT c FROM Classroom c JOIN c.pupils s WHERE s.username = :username")
     List<Classroom> findAllByPupilUsername(@Param("username") String username);
+
+    /**
+     * Return all classrooms ordered by title.
+     * 
+     * @return all classrooms
+     */
+    List<Classroom> findAllByOrderByTitleAsc();
+
 }

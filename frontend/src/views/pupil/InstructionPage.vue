@@ -48,7 +48,7 @@ const router = useRouter()
   background-image: url('../../assets/images/cork_board_side.svg');
   background-repeat: no-repeat;
   background-position: center;
-  background-size: auto;
+  background-size:cover
 }
 #btn {
   display: flex;

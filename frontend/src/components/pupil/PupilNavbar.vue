@@ -71,14 +71,15 @@
     </div>
 
     <div class="right-controls">
-      <router-link
-        to="/pupil/help"
+      <button
+        type="button"
         class="icon-btn"
+        @click="helpStore.openHelp()"
         @mouseenter="audio.speak('Hjelp')"
         @mouseleave="audio.cancelSpeak()"
       >
         <img src="@/assets/images/question_icon.png" alt="Hjelp" class="help-img" />
-      </router-link>
+      </button>
 
       <router-link
         to="/pupil/note"
@@ -99,9 +100,11 @@ import { useAudioStore } from '@/stores/audioStore'
 import AvatarFigure from '@/components/avatar/AvatarFigure.vue'
 import { avatarApi, type AvatarResponse } from '@/api/avatarService'
 import { defaultColors } from '@/components/avatar/avatarFigureConfig'
+import { useHelpStore } from '@/stores/helpStore'
 
 const route = useRoute()
 const audio = useAudioStore()
+const helpStore = useHelpStore()
 
 const showVolume = ref(false)
 const footerAvatar = ref<AvatarResponse | null>(null)

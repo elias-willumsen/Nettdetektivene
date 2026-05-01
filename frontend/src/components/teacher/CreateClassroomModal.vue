@@ -19,7 +19,7 @@ const isOpen = computed(() => modalStore.isOpen(modalId))
 
 async function handleSubmit() {
   if (!formData.value.title.trim()) {
-    notification.showNotification('Classroom title is required', 3000)
+    notification.showNotification('Må fylle ut klasseromnavn', 3000)
     return
   }
 
@@ -34,7 +34,7 @@ async function handleSubmit() {
     const event = new CustomEvent('classroomCreated')
     window.dispatchEvent(event)
   } catch (err) {
-    notification.showNotification('Failed to create classroom', 5000)
+    notification.showNotification('Kunne ikke opprette klasserom', 5000)
     console.error('Error creating classroom:', err)
   } finally {
     isSubmitting.value = false
@@ -56,32 +56,32 @@ defineExpose({ openModal })
 <template>
   <BlurModal :modal-id="modalId">
     <div class="modal-content">
-      <h2>Create New Classroom</h2>
+      <h2>Opprett Nytt Klasserom</h2>
       <form @submit.prevent="handleSubmit">
         <div class="form-group">
-          <label for="title">Classroom Title</label>
+          <label for="title">Klasseromnavn</label>
           <input
             id="title"
             v-model="formData.title"
             type="text"
-            placeholder="Enter classroom title"
+            placeholder="Skriv inn klasseromnavn"
           />
         </div>
 
         <div class="form-group">
-          <label for="description">Description (optional)</label>
+          <label for="description">Beskrivelse (valgfritt)</label>
           <textarea
             id="description"
             v-model="formData.description"
-            placeholder="Enter classroom description"
+            placeholder="Skriv inn beskrivelse for klasserommet"
             rows="4"
           ></textarea>
         </div>
 
         <div class="form-actions">
-          <button type="button" @click="closeModal">Cancel</button>
+          <button type="button" @click="closeModal">Avbryt</button>
           <button type="submit" :disabled="isSubmitting">
-            {{ isSubmitting ? 'Creating...' : 'Create Classroom' }}
+            {{ isSubmitting ? 'Laster...' : 'Opprett Klasserom' }}
           </button>
         </div>
       </form>
