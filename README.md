@@ -16,7 +16,7 @@ https://git.ntnu.no/demo-runners-09/idatt2106_2026_09.git
 
 ## Prosjektbeskrivelse
 
-Nettdetektivene er en fullstack webapplikasjon for barnas opplæring i internettsikkerhet. Det bidrar til å gjøre læringen morsom ved å gjøre prosessen om til et spill med quizbaserte stoppesteder, tilpassbar og opplæsbar avatar, individuell notatskriving og morsomme visuelle og lydeffekter. Det finnes også et separat grensesnitt for lærere der de kan sjekke, kontrollere og redigere elevenes profiler og notater.
+Nettdetektivene er en fullstack webapplikasjon for barnas opplæring i internettsikkerhet. Det bidrar til å gjøre læringen morsom ved å gjøre prosessen om til et spill med quizbaserte stoppesteder, tilpassbar og opplåsbar avatar, individuell notatskriving og morsomme visuelle og lydeffekter. Det finnes også et separat grensesnitt for lærere der de kan sjekke, kontrollere og redigere elevenes profiler og notater.
 
 
 ## Innholdsfortegnelse
