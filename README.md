@@ -53,11 +53,11 @@ Testkonto:
 - Lærer: `` / ``
 
 
-Rollebaserte use cases er illustrert i dette [use-case diagrammet]().
+Rollebaserte use cases er illustrert i dette [use-case diagrammet](https://git.ntnu.no/demo-runners-09/idatt2106_2026_09/wiki/System#use-case).
 
 ## Brukermanual
 
-For en rask veiledning til applikasjonens hovedarbeidsflyter og rollebasert tilgang, sjekk [brukermanual]().
+For en rask veiledning til applikasjonens hovedarbeidsflyter og rollebasert tilgang, sjekk [brukermanual](https://git.ntnu.no/demo-runners-09/idatt2106_2026_09/wiki/System#brukermanual).
 
 ## Tech Stack
 - Frontend: Vue 3, Vite, Vue Router, Pinia, Axios
