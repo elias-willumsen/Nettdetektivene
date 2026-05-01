@@ -120,7 +120,7 @@ Frontend-en er et Vue 3 SPA bygget med Vite. Ruting håndteres av Vue Router, ap
 
 Persistenslaget støttes av MySQL støttes av NTNUs server for lokal utvikling og administreres gjennom Flyway-migreringer. Skjemaet er skoleomfattende og modellerer kjernedata for drift, autentiseringsdata og rapporteringsdata, inkludert brukere, oppgaver, temperaturlogger, avvik, korrigerende tiltak, tokenstatus, arkiverte rapporter og revisjonsposter.
 
-## Komme i gang
+## Installasjon
 
 ### Metode 1: Docker
 
