@@ -1,12 +1,17 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { stopApi } from '@/api/stopService'
-import type { GetStopsItem } from '@/api/stopService'
 import mapBackground from '@/assets/images/map_background.png'
+import newsquarterImage from '@/assets/images/newsquarter.png'
+import photoboothImage from '@/assets/images/photobooth.png'
+import postofficeImage from '@/assets/images/postoffice.png'
+import datacenterImage from '@/assets/images/datacenter.png'
+import medalIcon from '@/assets/images/medalje.svg'
 import { useModalStore } from '@/stores/modal'
 import InfoModal from '@/components/InfoModal.vue'
 import { useHelpStore } from '@/stores/helpStore'
+import { useGameStore } from '@/stores/gameStore'
+import type { StopPointProgressResponse } from '@/api/gameService'
 
 const lockedModalId = 'locked-stop-modal'
 const modalStore = useModalStore()
@@ -20,40 +25,54 @@ function closeLockedModal() {
   modalStore.close(lockedModalId)
 }
 
-const assetImages = import.meta.glob('@/assets/images/*', {
-  eager: true,
-  import: 'default',
-}) as Record<string, string>
+type GameRouteName = 'newsQuarter' | 'gamePhotographer' | 'gamePostOffice' | 'gameDataCenter'
 
-const defaultStopImage = '/images/default.png'
-const items = ref<GetStopsItem[]>([])
-const MAX_STOPS = 7
+type StopMapItem = {
+  title: string
+  image: string
+  locked: boolean
+  completed: boolean
+  showMedal: boolean
+  routeName: GameRouteName
+  stopPointIndex: number
+}
+
+const stopMetadataByTitle: Record<
+  string,
+  { image: string; routeName: GameRouteName }
+> = {
+  nyhetskvartalet: {
+    image: newsquarterImage,
+    routeName: 'newsQuarter',
+  },
+  fotografen: {
+    image: photoboothImage,
+    routeName: 'gamePhotographer',
+  },
+  postkontoret: {
+    image: postofficeImage,
+    routeName: 'gamePostOffice',
+  },
+  datasenteret: {
+    image: datacenterImage,
+    routeName: 'gameDataCenter',
+  },
+}
+
+const items = ref<StopMapItem[]>([])
+const MAX_STOPS = 4
 const router = useRouter()
+const gameStore = useGameStore()
 const mapElement = ref<HTMLElement | null>(null)
 const mapSize = ref({ width: 0, height: 0 })
 let resizeObserver: ResizeObserver | null = null
-const gameRouteOrder = [
-  'gamePostOffice',
-  'newsQuarter',
-  'gamePhotographer',
-  'gameDataCenter',
-] as const
-const gameRouteByTitle: Record<string, (typeof gameRouteOrder)[number]> = {
-  postkontor: 'gamePostOffice',
-  postkontoret: 'gamePostOffice',
-  nyhetskvartalet: 'newsQuarter',
-  fotografen: 'gamePhotographer',
-  datasenter: 'gameDataCenter',
-  datasenteret: 'gameDataCenter',
-  datasentret: 'gameDataCenter',
-}
 
 type StopPosition = {
   x: number
   y: number
 }
 
-type PositionedStop = GetStopsItem & StopPosition
+type PositionedStop = StopMapItem & StopPosition
 
 const visibleItems = computed(() => items.value.slice(0, MAX_STOPS))
 
@@ -78,7 +97,6 @@ const positionedStops = computed<PositionedStop[]>(() => {
 
     return {
       ...item,
-      locked: index >= 2 ? item.locked : false,
       ...position,
     }
   })
@@ -93,87 +111,54 @@ function normalizeStopTitle(title: string) {
   return title.trim().toLowerCase()
 }
 
-function getStopRouteName(item: GetStopsItem, index: number) {
-  if (index === 0) {
+function isMedalEligibleStop(title: string) {
+  const normalizedTitle = normalizeStopTitle(title)
+  return normalizedTitle !== 'police' && normalizedTitle !== 'politistasjonen'
+}
+
+function toStopMapItem(stopPoint: StopPointProgressResponse): StopMapItem | null {
+  const metadata = stopMetadataByTitle[normalizeStopTitle(stopPoint.name)]
+
+  if (!metadata) {
     return null
   }
 
-  const matchedRoute = gameRouteByTitle[normalizeStopTitle(item.title)]
-
-  if (matchedRoute) {
-    return matchedRoute
+  return {
+    title: stopPoint.name,
+    image: metadata.image,
+    locked: !stopPoint.unlocked,
+    completed: stopPoint.completed,
+    showMedal: stopPoint.completed && isMedalEligibleStop(stopPoint.name),
+    routeName: metadata.routeName,
+    stopPointIndex: stopPoint.stopPointIndex,
   }
-
-  return gameRouteOrder[index - 1] ?? null
 }
 
-function isNavigableStop(item: GetStopsItem, index: number) {
-  return getStopRouteName(item, index) !== null
+function isNavigableStop(item: StopMapItem) {
+  return Boolean(item.routeName)
 }
 
-function handleStopActivation(item: GetStopsItem, index: number) {
-  const routeName = getStopRouteName(item, index)
-
-  if (!routeName) {
-    return
-  }
-
+function handleStopActivation(item: StopMapItem) {
   if (item.locked) {
     openLockedModal()
     return
   }
 
-  router.push({ name: routeName })
-}
-
-function resolveStopImage(assetUrl: string) {
-  if (!assetUrl) {
-    return defaultStopImage
-  }
-
-  if (/^(https?:|data:|blob:)/.test(assetUrl)) {
-    return assetUrl
-  }
-
-  if (assetUrl.startsWith('/')) {
-    return assetUrl
-  }
-
-  if (assetUrl.startsWith('images/')) {
-    return `/${assetUrl}`
-  }
-
-  const legacyPrefixes = ['@/assets/images/', 'src/assets/images/', 'assets/images/']
-  const legacyPrefix = legacyPrefixes.find((prefix) => assetUrl.startsWith(prefix))
-
-  if (legacyPrefix) {
-    const fileName = assetUrl.slice(legacyPrefix.length)
-    const resolvedAsset = assetImages[`/src/assets/images/${fileName}`]
-    return resolvedAsset || `/images/stops/${fileName}`
-  }
-
-  return defaultStopImage
+  router.push({ name: item.routeName })
 }
 
 async function loadItems() {
-  const username = localStorage.getItem('username')
+  try {
+    const progress = await gameStore.loadProgress()
 
-  if (!username) {
-    console.warn('No username found in localStorage')
-    return
+    items.value = [...progress.stopPoints]
+      .sort((a, b) => a.stopPointIndex - b.stopPointIndex)
+      .map(toStopMapItem)
+      .filter((item): item is StopMapItem => item !== null)
+  } catch (error) {
+    console.error('Could not load game session progress for map', error)
+    items.value = []
   }
-
-  const response = await stopApi.getAvailableStops({
-    username,
-  })
-
-  items.value = response.data.map((stop) => ({
-    image: resolveStopImage(stop.assetUrl),
-    title: stop.title,
-    locked: stop.locked,
-  }))
-
-  console.debug(response.data)
 }
 
 function updateMapSize() {
@@ -311,16 +296,16 @@ onBeforeUnmount(() => {
       v-for="(item, index) in positionedStops"
       :key="`${item.title}-${index}`"
       class="stop-card"
-      :class="{ 'stop-card--interactive': isNavigableStop(item, index) }"
+      :class="{ 'stop-card--interactive': isNavigableStop(item) }"
       :style="{
         left: `${item.x}px`,
         top: `${item.y}px`,
       }"
-      :role="isNavigableStop(item, index) ? 'button' : undefined"
-      :tabindex="isNavigableStop(item, index) ? 0 : undefined"
-      @click="handleStopActivation(item, index)"
-      @keydown.enter.prevent="handleStopActivation(item, index)"
-      @keydown.space.prevent="handleStopActivation(item, index)"
+      :role="isNavigableStop(item) ? 'button' : undefined"
+      :tabindex="isNavigableStop(item) ? 0 : undefined"
+      @click="handleStopActivation(item)"
+      @keydown.enter.prevent="handleStopActivation(item)"
+      @keydown.space.prevent="handleStopActivation(item)"
     >
       <div class="stop-card__image-wrap">
         <img :src="item.image" :alt="item.title" class="stop-card__image" />
@@ -328,6 +313,12 @@ onBeforeUnmount(() => {
           v-if="item.locked"
           src="@/assets/images/lock.svg"
           alt="Locked"
+          class="stop-card__lock"
+        />
+        <img
+          v-else-if="item.showMedal"
+          :src="medalIcon"
+          alt="Medalje"
           class="stop-card__lock"
         />
       </div>
