@@ -37,7 +37,13 @@ public class StopPointProgress {
     @Column(name = "point_progress_name", nullable = false, length = ValidationConstants.POINT_PROGRESS_NAME_MAX)
     private String name;
 
-    /** Whether the stop point is unlocked. */
+    /** Whether the stop point is unlocked.
+     * -- SETTER --
+     *  Toggles
+     *
+     * @param unlocked
+     */
+    @Setter
     @Column(nullable = false)
     private boolean unlocked;
 
