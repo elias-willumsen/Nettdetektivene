@@ -383,7 +383,22 @@ const handlePrimaryAction = async () => {
   }
 }
 
-const goToMap = () => {
+const handleSecondaryAction = async () => {
+  if (isSubmitting.value) return
+  isSubmitting.value = true
+
+  try {
+    if (!isReplayMode.value) {
+      const taskNumberToSubmit = gameStore.getCurrentTaskNumber(
+        STOP_POINT_INDEX,
+        currentLevelNumber.value,
+      )
+      await gameStore.submitTask(STOP_POINT_INDEX, taskNumberToSubmit, true)
+    }
+  } finally {
+    isSubmitting.value = false
+  }
+
   router.push('/pupil/game-map')
 }
 
@@ -699,9 +714,9 @@ const popupSubtitle = computed(() => {
               : 'Til kartet'
             : 'Prøv på nytt'
         "
-        :secondary-button-text="'Til kartet'"
+        :secondary-button-text="isCorrect && currentLevelNumber < totalLevels ? 'Tilbake til kartet' : undefined"
         @primary="handlePrimaryAction"
-        @secondary="goToMap"
+        @secondary="handleSecondaryAction"
       />
     </div>
   </section>

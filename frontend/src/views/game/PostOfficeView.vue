@@ -209,7 +209,20 @@ async function handlePrimaryAction() {
 }
 
 
-const goToMap = () => router.push('/pupil/game-map')
+const handleSecondaryAction = async () => {
+  if (isSubmitting.value) return
+  isSubmitting.value = true
+
+  try {
+    if (!isReplayMode.value) {
+      await completeCurrentLevelInBackend()
+    }
+  } finally {
+    isSubmitting.value = false
+  }
+
+  router.push('/pupil/game-map')
+}
 
 const closeIntroPopup = () => {
   showIntroPopup.value = false
@@ -396,9 +409,9 @@ const popupPrimaryText = computed(() => {
         :subtitle="popupSubtitle"
         :tip-text="!isCorrect ? currentExplanation : ''"
         :primary-button-text="popupPrimaryText"
-        secondary-button-text="Til kartet"
+        :secondary-button-text="isCorrect && isLastEmail && !isLastLevel ? 'Tilbake til kartet' : undefined"
         @primary="handlePrimaryAction"
-        @secondary="goToMap"
+        @secondary="handleSecondaryAction"
       />
     </div>
 
