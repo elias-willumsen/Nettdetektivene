@@ -216,7 +216,10 @@ Frontend-en bruker [Cypress](https://www.cypress.io/) for end-to-end testing. Te
 
 | Spesifikasjonsfil | Hva den dekker |
 |---|---|
-| `.cy.js` | Beskrivelse |
+| `login.cy.js` | Dekker sidegjengivelse, feide-knapp, autentiseringsboks, fanebytte, skjemavalidering, pålogging og registrering |
+| `navigation.cy.js` | Dekker omdiriger til innlogging for beskyttede ruter, 404-side, og at rot-URL-en peker til innlogging |
+| `pupil.cy.js` | Dekker hovedside, navigasjon til andre sider, hjelpeside og resultattavleside |
+| `teacher.cy.js` | Dekker at læreren ruter laster uten å omdirigere til innlogging |
 
 Kjører end-to-end tester i bakgrunnen mot en forhåndsvisning av produksjonsversjonen:
 ```bash
