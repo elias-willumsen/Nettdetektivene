@@ -128,50 +128,45 @@ async function handleContinue() {
           </button>
         </div>
 
-        <div class="auth-fields">
-          <label v-if="mode === 'register'" class="field">
-            <span>Fornavn</span>
-            <input v-model="form.firstName" type="text" />
-          </label>
+        <form class="auth-form" @submit.prevent="handleContinue">
+          <div class="auth-fields">
+            <label v-if="mode === 'register'" class="field">
+              <span>Fornavn</span>
+              <input v-model="form.firstName" type="text" />
+            </label>
 
-          <label v-if="mode === 'register'" class="field">
-            <span>Etternavn</span>
-            <input v-model="form.lastName" type="text" />
-          </label>
+            <label v-if="mode === 'register'" class="field">
+              <span>Etternavn</span>
+              <input v-model="form.lastName" type="text" />
+            </label>
 
-          <label class="field">
-            <span>Brukernavn</span>
-            <input v-model="form.username" type="text" />
-          </label>
+            <label class="field">
+              <span>Brukernavn</span>
+              <input v-model="form.username" type="text" />
+            </label>
 
-          <label class="field">
-            <span>Passord</span>
-            <input v-model="form.password" type="password" />
-          </label>
+            <label class="field">
+              <span>Passord</span>
+              <input v-model="form.password" type="password" />
+            </label>
 
-          <label v-if="mode === 'register'" class="field">
-            <span>Rolle</span>
-            <select v-model="form.role">
-              <option value="" disabled>Velg rolle</option>
-              <option value="TEACHER">Lærer</option>
-              <option value="PUPIL">Elev</option>
-            </select>
-          </label>
+            <label v-if="mode === 'register'" class="field">
+              <span>Rolle</span>
+              <select v-model="form.role">
+                <option value="" disabled>Velg rolle</option>
+                <option value="TEACHER">Lærer</option>
+                <option value="PUPIL">Elev</option>
+              </select>
+            </label>
 
-          <label v-if="mode === 'register'" class="field">
-            <span>Skoler</span>
-            <input v-model="form.schools" type="text" placeholder="Skoler, separert med komma" />
-          </label>
-        </div>
+            <label v-if="mode === 'register'" class="field">
+              <span>Skoler</span>
+              <input v-model="form.schools" type="text" placeholder="Skoler, separert med komma" />
+            </label>
+          </div>
 
-        <button
-          type="button"
-          class="continue-button"
-          :disabled="isSubmitting"
-          @click="handleContinue"
-        >
-          Gå videre
-        </button>
+          <button type="submit" class="continue-button" :disabled="isSubmitting">Gå videre</button>
+        </form>
 
         <p v-if="successMessage" class="feedback success-message">
           {{ successMessage }}
@@ -186,6 +181,13 @@ async function handleContinue() {
 </template>
 
 <style scoped>
+.auth-form {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
 .login-page {
   min-height: 100vh;
   display: grid;
