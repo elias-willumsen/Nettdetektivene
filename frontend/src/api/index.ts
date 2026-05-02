@@ -1,4 +1,5 @@
 import axios, { AxiosHeaders, type InternalAxiosRequestConfig } from 'axios'
+import { accessTokenRef } from './tokenRef'
 
 export type ApiError = Error & { status: number | null; data?: unknown }
 
@@ -22,7 +23,7 @@ export function attachAuthHeader(config: InternalAxiosRequestConfig): InternalAx
     return config
   }
 
-  const token = localStorage.getItem('token')
+  const token = accessTokenRef.value
 
   if (!token) {
     return config

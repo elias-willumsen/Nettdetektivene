@@ -1,22 +1,21 @@
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { defineStore } from 'pinia'
-import {
-  authApi,
-  type LoginPayload,
-  type LoginResponse,
-  type RefreshTokenPayload,
-} from '@/api/authService'
+import { authApi, type LoginPayload, type LoginResponse } from '@/api/authService'
+import { accessTokenRef } from '@/api/tokenRef'
 import type { SystemRole } from '@/types/systemRole'
 
 export const useAuthStore = defineStore('auth', () => {
-  const token = ref<string | null>(localStorage.getItem('token'))
-  const refreshToken = ref<string | null>(localStorage.getItem('refreshToken'))
+  // Access token lives only in memory (never persisted). Shared with the Axios
+  // interceptor via tokenRef to avoid a circular import.
   const accessTokenExpiresAt = ref<string | null>(localStorage.getItem('accessTokenExpiresAt'))
   const refreshTokenExpiresAt = ref<string | null>(localStorage.getItem('refreshTokenExpiresAt'))
   const role = ref<SystemRole | null>((localStorage.getItem('role') as SystemRole | null) ?? null)
   const username = ref<string | null>(localStorage.getItem('username'))
 
-  const isAuthenticated = computed(() => !!token.value)
+  // True while the initial silent refresh attempt is in flight.
+  const isInitializing = ref(true)
+
+  const isAuthenticated = computed(() => accessTokenRef.value !== null)
 
   let refreshTimerId: ReturnType<typeof setTimeout> | null = null
 
@@ -28,13 +27,8 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   async function refreshSession() {
-    if (!refreshToken.value) {
-      clearSession()
-      return
-    }
-
     try {
-      const response = await authApi.refresh({ refreshToken: refreshToken.value })
+      const response = await authApi.refresh()
       setSession(response.data)
     } catch {
       clearSession()
@@ -44,12 +38,7 @@ export const useAuthStore = defineStore('auth', () => {
   function scheduleTokenRefresh() {
     clearRefreshTimer()
 
-    if (!refreshToken.value) {
-      return
-    }
-
     if (!accessTokenExpiresAt.value) {
-      void refreshSession()
       return
     }
 
@@ -58,6 +47,7 @@ export const useAuthStore = defineStore('auth', () => {
       void refreshSession()
       return
     }
+
     const refreshAt = expiresAt - 30_000
     const delayMs = Math.max(refreshAt - Date.now(), 0)
 
@@ -67,15 +57,12 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   function setSession(session: LoginResponse) {
-    token.value = session.accessToken
-    refreshToken.value = session.refreshToken
+    accessTokenRef.value = session.accessToken
     accessTokenExpiresAt.value = session.accessTokenExpiresAt
     refreshTokenExpiresAt.value = session.refreshTokenExpiresAt
     role.value = session.role
     username.value = session.username
 
-    localStorage.setItem('token', session.accessToken)
-    localStorage.setItem('refreshToken', session.refreshToken)
     localStorage.setItem('accessTokenExpiresAt', session.accessTokenExpiresAt)
     localStorage.setItem('refreshTokenExpiresAt', session.refreshTokenExpiresAt)
     localStorage.setItem('role', session.role)
@@ -85,15 +72,12 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   function clearSession() {
-    token.value = null
-    refreshToken.value = null
+    accessTokenRef.value = null
     accessTokenExpiresAt.value = null
     refreshTokenExpiresAt.value = null
     role.value = null
     username.value = null
 
-    localStorage.removeItem('token')
-    localStorage.removeItem('refreshToken')
     localStorage.removeItem('accessTokenExpiresAt')
     localStorage.removeItem('refreshTokenExpiresAt')
     localStorage.removeItem('role')
@@ -109,32 +93,50 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   async function logout() {
-    const payload: RefreshTokenPayload | null = refreshToken.value
-      ? { refreshToken: refreshToken.value }
-      : null
-
     try {
-      if (payload) {
-        await authApi.logout(payload)
-      }
+      await authApi.logout()
     } finally {
       clearSession()
     }
   }
 
-  scheduleTokenRefresh()
+  /**
+   * Returns a promise that resolves once the initial session restoration attempt completes.
+   * Used by the router guard to avoid redirecting to /login on a page refresh before
+   * the silent refresh has had a chance to restore the access token from the cookie.
+   */
+  function waitForInit(): Promise<void> {
+    if (!isInitializing.value) return Promise.resolve()
+    return new Promise((resolve) => {
+      const stop = watch(isInitializing, (val) => {
+        if (!val) {
+          stop()
+          resolve()
+        }
+      })
+    })
+  }
+
+  async function initSession() {
+    if (accessTokenExpiresAt.value) {
+      await refreshSession()
+    }
+    isInitializing.value = false
+  }
+
+  void initSession()
 
   return {
-    token,
-    refreshToken,
     accessTokenExpiresAt,
     refreshTokenExpiresAt,
     role,
     username,
     isAuthenticated,
+    isInitializing,
     login,
     logout,
     clearSession,
     refreshSession,
+    waitForInit,
   }
 })

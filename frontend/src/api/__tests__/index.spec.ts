@@ -1,29 +1,16 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 import { AxiosHeaders, type InternalAxiosRequestConfig } from 'axios'
 
 import { attachAuthHeader, toApiError } from '@/api/index'
-
-const createLocalStorageMock = () => {
-  const store = new Map<string, string>()
-
-  return {
-    getItem: (key: string) => store.get(key) ?? null,
-    setItem: (key: string, value: string) => {
-      store.set(key, String(value))
-    },
-    removeItem: (key: string) => {
-      store.delete(key)
-    },
-    clear: () => {
-      store.clear()
-    },
-  }
-}
+import { accessTokenRef } from '@/api/tokenRef'
 
 describe('api auth header helper', () => {
   beforeEach(() => {
-    vi.stubGlobal('localStorage', createLocalStorageMock())
-    localStorage.clear()
+    accessTokenRef.value = null
+  })
+
+  afterEach(() => {
+    accessTokenRef.value = null
   })
 
   it('does not attach Authorization when token is missing', () => {
@@ -38,7 +25,7 @@ describe('api auth header helper', () => {
   })
 
   it('attaches Bearer token when token exists', () => {
-    localStorage.setItem('token', 'jwt-123')
+    accessTokenRef.value = 'jwt-123'
     const config = {
       headers: new AxiosHeaders(),
     } as InternalAxiosRequestConfig
@@ -49,7 +36,7 @@ describe('api auth header helper', () => {
   })
 
   it('does not override existing Authorization header', () => {
-    localStorage.setItem('token', 'jwt-123')
+    accessTokenRef.value = 'jwt-123'
     const headers = new AxiosHeaders()
     headers.set('Authorization', 'Bearer already-set')
     const config = {
@@ -62,7 +49,7 @@ describe('api auth header helper', () => {
   })
 
   it('attaches token for plain object headers', () => {
-    localStorage.setItem('token', 'jwt-123')
+    accessTokenRef.value = 'jwt-123'
     const config = {
       headers: {},
     } as InternalAxiosRequestConfig

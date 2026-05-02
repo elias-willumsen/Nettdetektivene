@@ -21,27 +21,20 @@ export interface LoginPayload {
 
 export interface LoginResponse {
   accessToken: string
-  refreshToken: string
   accessTokenExpiresAt: string
   refreshTokenExpiresAt: string
   username: string
   role: SystemRole
 }
 
-export interface RefreshTokenPayload {
-  refreshToken: string
-}
-
 export const authApi = {
-  register: (payload: RegisterPayload) =>
-    api.post<RegisterResponse>('http://localhost:8080/auth/register', payload),
+  register: (payload: RegisterPayload) => api.post<RegisterResponse>('/auth/register', payload),
 
-  login: (payload: LoginPayload) =>
-    api.post<LoginResponse>('http://localhost:8080/auth/login', payload),
+  login: (payload: LoginPayload) => api.post<LoginResponse>('/auth/login', payload),
 
-  refresh: (payload: RefreshTokenPayload) =>
-    api.post<LoginResponse>('http://localhost:8080/auth/refresh', payload),
+  /** The refresh token is sent automatically via the httpOnly cookie — no request body needed. */
+  refresh: () => api.post<LoginResponse>('/auth/refresh'),
 
-  logout: (payload: RefreshTokenPayload) =>
-    api.post('http://localhost:8080/auth/logout', payload),
+  /** The refresh token is sent automatically via the httpOnly cookie — no request body needed. */
+  logout: () => api.post('/auth/logout'),
 }

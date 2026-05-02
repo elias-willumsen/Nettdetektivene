@@ -18,6 +18,7 @@ import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
+import jakarta.servlet.http.Cookie;
 import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 
@@ -126,10 +127,47 @@ public abstract class IntegrationTestSupport {
      * @param schoolName name of school
      * @param username username
      * @param password raw password
-     * @return parsed JSON authentication response
+     * @return parsed JSON authentication response (contains accessToken, expiry, username, role)
      * @throws Exception if the request fails
      */
     protected JsonNode login(
+            String schoolName,
+            String username,
+            String password
+    ) throws Exception {
+        MvcResult result = performLogin(schoolName, username, password);
+        return readJson(result);
+    }
+
+    /**
+     * Logs a user in and returns the raw refresh token value from the httpOnly cookie.
+     *
+     * @param schoolName name of school
+     * @param username username
+     * @param password raw password
+     * @return refresh token cookie value, or {@code null} if the cookie was not set
+     * @throws Exception if the request fails
+     */
+    protected String loginAndGetRefreshCookie(
+            String schoolName,
+            String username,
+            String password
+    ) throws Exception {
+        MvcResult result = performLogin(schoolName, username, password);
+        Cookie cookie = result.getResponse().getCookie("refresh_token");
+        return cookie != null ? cookie.getValue() : null;
+    }
+
+    /**
+     * Performs the login HTTP request and returns the raw {@link MvcResult}.
+     *
+     * @param schoolName name of school
+     * @param username username
+     * @param password raw password
+     * @return raw MVC result
+     * @throws Exception if the request fails
+     */
+    private MvcResult performLogin(
             String schoolName,
             String username,
             String password
@@ -142,13 +180,11 @@ public abstract class IntegrationTestSupport {
                 }
                 """.formatted(schoolName, username, password);
 
-        MvcResult result = mockMvc.perform(post("/auth/login")
+        return mockMvc.perform(post("/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(payload))
                 .andExpect(status().isOk())
                 .andReturn();
-
-        return readJson(result);
     }
 
     /**
