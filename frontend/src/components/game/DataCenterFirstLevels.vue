@@ -246,7 +246,7 @@ const handlePrimaryAction = async () => {
   }
 };
 const goToMap = () => {
-  router.push("/pupil/game-map");
+  router.replace("/pupil/game-map");
 };
 </script>
 
