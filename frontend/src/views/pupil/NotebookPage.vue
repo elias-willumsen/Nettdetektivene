@@ -2,13 +2,21 @@
 import { computed, onMounted, ref } from 'vue'
 import {
   notebookApi,
-  type OfficialNoteResponse,
   type PrivateNoteResponse,
   type StopResponse,
 } from '@/api/notebookService'
+import { useGameStore } from '@/stores/gameStore'
+
+interface AutomaticNotebookTip {
+  id: string
+  stopPointIndex: number
+  taskNumber: number
+  content: string
+}
+
+const gameStore = useGameStore()
 
 const stops = ref<StopResponse[]>([])
-const officialNotes = ref<OfficialNoteResponse[]>([])
 const privateNotes = ref<PrivateNoteResponse[]>([])
 const selectedStop = ref<StopResponse | null>(null)
 const newNoteContent = ref('')
@@ -20,9 +28,154 @@ const errorMessage = ref('')
 
 const stopColors = ['tab-pink', 'tab-blue', 'tab-green', 'tab-yellow']
 
-const hintsForStop = computed(() =>
-  officialNotes.value.filter((n) => n.stopPoint === selectedStop.value?.id),
-)
+const automaticTips: AutomaticNotebookTip[] = [
+  // Nyhetskvartalet
+  {
+    id: 'news-1',
+    stopPointIndex: 0,
+    taskNumber: 1,
+    content:
+      'Sjekk alltid hvem som står bak en nyhet. En troverdig kilde har som regel tydelig avsender, dato og kontaktinformasjon.',
+  },
+  {
+    id: 'news-2',
+    stopPointIndex: 0,
+    taskNumber: 2,
+    content:
+      'Vær ekstra kritisk til overskrifter som prøver å skremme, sjokkere eller få deg til å klikke raskt.',
+  },
+  {
+    id: 'news-3',
+    stopPointIndex: 0,
+    taskNumber: 3,
+    content:
+      'Sammenlign informasjonen med andre kilder. Hvis bare én ukjent side skriver om saken, bør du undersøke mer.',
+  },
+
+  // Fotografen
+  {
+    id: 'photo-1',
+    stopPointIndex: 1,
+    taskNumber: 1,
+    content:
+      'Når du vurderer bilder, se etter detaljer i ansikt, hender, bakgrunn, lys og små objekter.',
+  },
+  {
+    id: 'photo-2',
+    stopPointIndex: 1,
+    taskNumber: 2,
+    content:
+      'Et manipulert bilde kan være et ekte bilde som er endret. Se etter ting som virker lagt til, flyttet eller unaturlige.',
+  },
+  {
+    id: 'photo-3',
+    stopPointIndex: 1,
+    taskNumber: 3,
+    content:
+      'Spør deg selv om bildet virker ekte, KI-generert eller manipulert. Bruk flere spor før du bestemmer deg.',
+  },
+
+  // Postkontoret
+  {
+    id: 'mail-1',
+    stopPointIndex: 2,
+    taskNumber: 1,
+    content:
+      'Sjekk alltid avsenderen i e-poster. Navnet kan se ekte ut, selv om e-postadressen avslører svindel.',
+  },
+  {
+    id: 'mail-2',
+    stopPointIndex: 2,
+    taskNumber: 2,
+    content:
+      'Ikke stol blindt på lenker. Se etter skrivefeil, rare domener eller adresser som nesten ligner på ekte nettsider.',
+  },
+  {
+    id: 'mail-3',
+    stopPointIndex: 2,
+    taskNumber: 3,
+    content:
+      'Svindelmeldinger prøver ofte å stresse deg. Hvis noe haster veldig, bør du stoppe og undersøke først.',
+  },
+
+  // Datasenteret
+  {
+    id: 'data-1',
+    stopPointIndex: 3,
+    taskNumber: 1,
+    content:
+      'Bruk det du har lært om kilder: hvem står bak, virker det troverdig, og finnes informasjonen andre steder?',
+  },
+  {
+    id: 'data-2',
+    stopPointIndex: 3,
+    taskNumber: 2,
+    content:
+      'Bruk det du har lært om e-post: sjekk avsender, lenker og om meldingen prøver å få deg til å handle raskt.',
+  },
+  {
+    id: 'data-3',
+    stopPointIndex: 3,
+    taskNumber: 3,
+    content:
+      'Bruk det du har lært om bilder: se etter unaturlige detaljer, feil lys, rare hender eller objekter som ikke passer inn.',
+  },
+  {
+    id: 'data-4',
+    stopPointIndex: 3,
+    taskNumber: 4,
+    content:
+      'En god nettdetektiv vurderer flere spor samtidig: tekst, bilde, avsender, lenker og kontekst.',
+  },
+]
+
+const stopPointIndexByName: Record<string, number> = {
+  nyhetskvartalet: 0,
+  fotografen: 1,
+  postkontoret: 2,
+  datasenteret: 3,
+  datasentret: 3,
+}
+
+const selectedStopPointIndex = computed(() => {
+  if (!selectedStop.value) return null
+
+  const normalizedName = selectedStop.value.name.toLowerCase().trim()
+  const indexFromName = stopPointIndexByName[normalizedName]
+
+  if (indexFromName !== undefined) {
+    return indexFromName
+  }
+
+  const indexFromTabOrder = stops.value.findIndex((stop) => stop.id === selectedStop.value?.id)
+  return indexFromTabOrder >= 0 ? indexFromTabOrder : null
+})
+
+const hintsForStop = computed(() => {
+  const stopPointIndex = selectedStopPointIndex.value
+
+  if (stopPointIndex === null || !gameStore.progress) {
+    return []
+  }
+
+  const stopProgress = gameStore.progress.stopPoints.find(
+    (stop) => stop.stopPointIndex === stopPointIndex,
+  )
+
+  if (!stopProgress) {
+    return []
+  }
+
+  const completedTaskNumbers = stopProgress.tasks
+    .filter((task) => task.completed)
+    .map((task) => task.taskNumber)
+
+  return automaticTips.filter(
+    (tip) =>
+      tip.stopPointIndex === stopPointIndex &&
+      completedTaskNumbers.includes(tip.taskNumber),
+  )
+})
 
 function getTabColor(index: number) {
   return stopColors[index % stopColors.length]
@@ -33,11 +186,8 @@ async function selectStop(stop: StopResponse) {
   editingNoteId.value = null
   newNoteContent.value = ''
   errorMessage.value = ''
-  const [{ data: hints }, { data: notes }] = await Promise.all([
-    notebookApi.getOfficialNotes(),
-    notebookApi.getPrivateNotesForStop(stop.id),
-  ])
-  officialNotes.value = hints
+
+  const { data: notes } = await notebookApi.getPrivateNotesForStop(stop.id)
   privateNotes.value = notes
 }
 
@@ -93,8 +243,11 @@ async function handleDelete(noteId: string) {
 
 onMounted(async () => {
   try {
+    await gameStore.loadProgress()
+
     const { data } = await notebookApi.getStops()
     stops.value = data
+
     const first = data[0]
     if (first) await selectStop(first)
   } catch {
