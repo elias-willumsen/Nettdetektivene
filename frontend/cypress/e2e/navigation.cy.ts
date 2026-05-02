@@ -1,19 +1,19 @@
 /**
- * Tester for routing og autentiseringsvakter (router/index.ts)
+ * Test routing and authenticationguards (router/index.ts)
  *
- * Dekker: redirect til login for beskyttede ruter, 404-side,
- * og at rot-URL peker til login.
+ * covers: redirect to login for protected routes, 404 page,
+ * and that the root-URL points to login
  */
 
 describe('Navigasjon og autentiseringsvakter', () => {
-  // Rot-redirect
+  // root-redirect
   it('redirecter fra / til /login', () => {
     cy.clearLocalStorage()
     cy.visit('/')
     cy.url().should('include', '/login')
   })
 
-  // Beskyttede elev-ruter
+  // protected pupil routes
   const protectedPupilRoutes = [
     '/pupil/menu',
     '/pupil/profile',
@@ -34,7 +34,7 @@ describe('Navigasjon og autentiseringsvakter', () => {
     })
   })
 
-  // Beskyttede lærer-ruter
+  // protected teacher routes
   it('redirecter uautentisert bruker fra /teacher/dashboard til /login', () => {
     cy.clearLocalStorage()
     cy.visit('/teacher/dashboard')
@@ -47,7 +47,7 @@ describe('Navigasjon og autentiseringsvakter', () => {
     cy.url().should('include', '/login')
   })
 
-  // 404-side
+  // 404-page
   it('viser 404-side for ukjente URL-er', () => {
     cy.visit('/dette-finnes-ikke', { failOnStatusCode: false })
     cy.contains('404').should('be.visible')
@@ -55,20 +55,20 @@ describe('Navigasjon og autentiseringsvakter', () => {
 
   it('viser 404-side for dype ukjente ruter', () => {
     cy.visit('/pupil/ukjent-side-abc', { failOnStatusCode: false })
-    // Siden er ikke autentisert → sendes til login, ELLER viser 404
-    // Begge er gyldige utfall; vi sjekker at vi ikke henger
+    // page isn't authenticated -> send to login, OR show 404
+    // both are valid outcomes; we check that we don't hang
     cy.url().then((url) => {
       const ok = url.includes('/login') || url.includes('ukjent-side')
       expect(ok).to.be.true
     })
   })
 
-  // Elev sendes til /pupil/menu hvis de prøver /teacher
+  // pupil sent to /pupil/menu if they try /teacher
   it('sender innlogget elev fra /teacher/dashboard til /pupil/menu', () => {
     cy.clearLocalStorage()
-    // Sett elev-sesjon via localStorage FØR visit
+    // set pupil-session via localStorage BEFORE visit
     const expiresAt = new Date(Date.now() + 3600_000).toISOString()
-    cy.visit('/login') // trenger en side for å kalle window
+    cy.visit('/login') // need a page to call window
     cy.window().then((win) => {
       win.localStorage.setItem('token', 'fake-pupil-token')
       win.localStorage.setItem('refreshToken', 'fake-refresh')

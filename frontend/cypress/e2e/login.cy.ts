@@ -1,8 +1,8 @@
 /**
- * Tester for innloggingssiden (LoginPage.vue)
+ * test for loginpage (LoginPage.vue)
  *
- * Dekker: visning av siden, Feide-knapp, auth-boks, fane-bytte,
- * skjemavalidering, innlogging og registrering (API-er er interceptet).
+ * covers: page rendering, feide button, auth box, tab switching,
+ * form validation, login and registration (APIs are intercepted)
  */
 
 describe('Innloggingsside', () => {
@@ -33,7 +33,7 @@ describe('Innloggingsside', () => {
     cy.contains('label', 'Passord').find('input').clear()
   }
 
-  // Grunnleggende visning
+  // basic page
   it('viser tittelen «Nettdetektivene»', () => {
     cy.contains('h1', 'Nettdetektivene').should('be.visible')
   })
@@ -46,7 +46,7 @@ describe('Innloggingsside', () => {
     cy.get('.auth-box').should('not.exist')
   })
 
-  // Åpne auth-boksen
+  // open auth box
   it('viser auth-boksen etter klikk på Feide-knappen', () => {
     openAuthBox()
     cy.get('.auth-box').should('be.visible')
@@ -59,7 +59,7 @@ describe('Innloggingsside', () => {
     cy.contains('button.tab-button', 'Registrer').should('not.have.class', 'active')
   })
 
-  // Fane-bytte
+  // tab switching
   it('bytter til registreringsfane ved klikk', () => {
     switchToRegister()
 
@@ -85,7 +85,7 @@ describe('Innloggingsside', () => {
     cy.contains('label', 'Skoler').should('not.exist')
   })
 
-  // Skjemavalidering: innlogging
+  // form-validation: login
   it('viser feilmelding ved tom innlogging', () => {
     openAuthBox()
     clearLoginFields()
@@ -106,7 +106,7 @@ describe('Innloggingsside', () => {
     cy.contains('Skriv inn brukernavn og passord').should('exist').scrollIntoView()
   })
 
-  // Skjemavalidering: registrering
+  // form-validation: registring
   it('viser feilmelding ved ufullstendig registreringsskjema', () => {
     switchToRegister()
 
@@ -118,7 +118,7 @@ describe('Innloggingsside', () => {
     cy.contains('Fyll ut alle feltene').should('exist').scrollIntoView()
   })
 
-  // Vellykket innlogging (API-stub)
+  // successful login (API-stub)
   it('sender bruker til /pupil/menu etter vellykket innlogging som elev', () => {
     cy.intercept('POST', '**/auth/login', {
       statusCode: 200,
@@ -202,7 +202,7 @@ describe('Innloggingsside', () => {
     cy.get('.error-message').should('exist').scrollIntoView()
   })
 
-  // Vellykket registrering (API-stub)
+  // successful registring (API-stub)
   it('viser suksessmelding og bytter til innloggingsfane etter registrering', () => {
     cy.intercept('POST', '**/auth/register', {
       statusCode: 200,

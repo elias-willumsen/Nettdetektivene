@@ -1,13 +1,13 @@
 /**
- * Tester for elev-visninger (krever innlogget sesjon)
+ * tests for pupul-pages (needs logged in session)
  *
- * Dekker: Hovedmeny, navigasjon til undersider, HjelpSide og LeaderboardSide.
- * Auth simuleres via localStorage før cy.visit().
+ * covers: mainpage, naviation to other pages, helppage, and leaderboardpage.
+ * auth is simulated via localStorage before cy.visit()
  */
 
 const BASE = 'http://localhost:8080'
 
-/** Hjelper: setter elev-sesjon og stuber nødvendige API-kall */
+/** helper: sets pupil-session and stubs necessary API-calls */
 function setupPupilSession() {
   const expiresAt = new Date(Date.now() + 3600_000).toISOString()
 
@@ -39,7 +39,7 @@ function setupPupilSession() {
   cy.intercept('GET', `${BASE}/notebook**`, { statusCode: 200, body: [] }).as('notebook')
   cy.intercept('POST', `${BASE}/auth/refresh`, { statusCode: 401 }).as('refresh')
 
-  // Brukes av spillkartet
+  // uses gamemap
   cy.intercept('POST', `${BASE}/stop/available`, {
     statusCode: 200,
     body: [
@@ -97,7 +97,7 @@ function clickCovered(selector: string) {
   cy.get(selector).scrollIntoView().click({ force: true })
 }
 
-// Hovedmeny
+// mainpage
 
 describe('Elev: Hovedmeny (MainMenuPage)', () => {
   beforeEach(() => {
@@ -204,7 +204,7 @@ describe('Elev: PupilNavbar', () => {
   })
 })
 
-// HjelpSide
+// helppage
 
 describe('Elev: HelpPage', () => {
   beforeEach(() => {
@@ -218,7 +218,7 @@ describe('Elev: HelpPage', () => {
   })
 })
 
-// Instruksjonssside
+// instructionpage
 
 describe('Elev: InstructionPage', () => {
   beforeEach(() => {

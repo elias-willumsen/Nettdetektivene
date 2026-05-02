@@ -1,7 +1,7 @@
 /**
- * Tester for lærer-visninger (krever innlogget lærer-sesjon)
+ * tests for teached pages (needs logged in teacher session)
  *
- * Dekker at lærer-rutene laster uten redirect til login.
+ * covers that teacher routes loads without redirect to login
  */
 
 function setupTeacherSession() {
