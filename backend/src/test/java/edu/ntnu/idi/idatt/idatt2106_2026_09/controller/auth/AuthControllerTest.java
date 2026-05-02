@@ -4,15 +4,16 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.controller.ControllerTestSecurityConfig;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.auth.LoginRequest;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.auth.LoginResponse;
-import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.auth.RefreshTokenRequest;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.GlobalExceptionHandler;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.auth.InvalidRefreshTokenException;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.model.enums.SystemRole;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.security.JwtAuthenticationFilter;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.security.SecurityConfig;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.service.auth.AuthService;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.service.auth.AuthSessionResult;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.service.auth.JwtService;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.service.auth.RegistrationService;
+import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -21,19 +22,18 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-
 import java.time.LocalDateTime;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 /**
  * MVC tests for {@link AuthController}.
- * Verifies authentication endpoint HTTP behavior, validation, JSON responses,
- * security access rules, and service delegation.
+ * Verifies authentication endpoint HTTP behavior, cookie delivery,
+ * JSON responses, security access rules, and service delegation.
  */
 @WebMvcTest(AuthController.class)
 @Import({SecurityConfig.class, ControllerTestSecurityConfig.class, GlobalExceptionHandler.class})
@@ -55,31 +55,34 @@ class AuthControllerTest {
     private JwtService jwtService;
 
     /**
-     * Ensures the public login endpoint returns the expected JSON payload on success.
+     * Ensures the login endpoint returns an access token in the body and
+     * sets the refresh token as an httpOnly cookie.
      *
      * @throws Exception if the request fails
      */
     @Test
-    void loginShouldReturnOkWithLoginResponseJson() throws Exception {
-        LoginRequest request = new LoginRequest("okmartin",  "password123");
-        LoginResponse response = new LoginResponse(
+    void loginShouldReturnOkWithAccessTokenAndSetRefreshCookie() throws Exception {
+        LoginRequest request = new LoginRequest("okmartin", "password123");
+        LoginResponse body = new LoginResponse(
                 "access-token",
-                "refresh-token",
                 LocalDateTime.of(2026, 3, 28, 12, 0),
                 LocalDateTime.of(2026, 3, 29, 12, 0),
                 "okmartin",
                 SystemRole.TEACHER
         );
-        when(authService.login(any(LoginRequest.class))).thenReturn(response);
+        AuthSessionResult result = new AuthSessionResult(body, "raw-refresh-token");
+        when(authService.login(any(LoginRequest.class))).thenReturn(result);
 
         mockMvc.perform(post("/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.accessToken").value("access-token"))
-                .andExpect(jsonPath("$.refreshToken").value("refresh-token"))
+                .andExpect(jsonPath("$.refreshToken").doesNotExist())
                 .andExpect(jsonPath("$.username").value("okmartin"))
-                .andExpect(jsonPath("$.role").value("TEACHER"));
+                .andExpect(jsonPath("$.role").value("TEACHER"))
+                .andExpect(cookie().httpOnly(AuthController.REFRESH_COOKIE_NAME, true))
+                .andExpect(cookie().value(AuthController.REFRESH_COOKIE_NAME, "raw-refresh-token"));
 
         verify(authService).login(any(LoginRequest.class));
     }
@@ -107,40 +110,60 @@ class AuthControllerTest {
     }
 
     /**
-     * Ensures refresh-token failures are rendered as standardized unauthorized API errors.
+     * Ensures a missing refresh cookie on the refresh endpoint returns 401.
      *
      * @throws Exception if the request fails
      */
     @Test
-    void refreshShouldReturnUnauthorizedErrorJsonWhenTokenIsInvalid() throws Exception {
-        when(authService.refresh(any(RefreshTokenRequest.class)))
-                .thenThrow(new InvalidRefreshTokenException("Invalid refresh token"));
+    void refreshShouldReturnUnauthorizedWhenCookieIsMissing() throws Exception {
+        mockMvc.perform(post("/auth/refresh"))
+                .andExpect(status().isUnauthorized());
 
-        mockMvc.perform(post("/auth/refresh")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(new RefreshTokenRequest("invalid-refresh-token"))))
-                .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.status").value(401))
-                .andExpect(jsonPath("$.error").value("Unauthorized"))
-                .andExpect(jsonPath("$.message").value("Invalid refresh token"))
-                .andExpect(jsonPath("$.path").value("/auth/refresh"));
+        verify(authService, never()).refresh(any());
     }
 
     /**
-     * Ensures logout delegates to the service and remains a best-effort 204 response
-     * without requiring authentication.
+     * Ensures an invalid refresh cookie returns 401 and clears the cookie.
      *
      * @throws Exception if the request fails
      */
     @Test
-    void logoutShouldReturnNoContentAsBestEffortWithoutAuthentication() throws Exception {
-        mockMvc.perform(post("/auth/logout")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(
-                                new RefreshTokenRequest("refresh-token-value-123")
-                        )))
-                .andExpect(status().isNoContent());
+    void refreshShouldReturnUnauthorizedAndClearCookieWhenTokenIsInvalid() throws Exception {
+        when(authService.refresh(eq("invalid-token")))
+                .thenThrow(new InvalidRefreshTokenException("Invalid refresh token"));
 
-        verify(authService).logout(any(RefreshTokenRequest.class));
+        mockMvc.perform(post("/auth/refresh")
+                        .cookie(new Cookie(AuthController.REFRESH_COOKIE_NAME, "invalid-token")))
+                .andExpect(status().isUnauthorized())
+                .andExpect(cookie().maxAge(AuthController.REFRESH_COOKIE_NAME, 0));
+    }
+
+    /**
+     * Ensures logout succeeds as a best-effort 204 with or without a refresh cookie.
+     *
+     * @throws Exception if the request fails
+     */
+    @Test
+    void logoutShouldReturnNoContentAndClearCookieRegardlessOfCookiePresence() throws Exception {
+        mockMvc.perform(post("/auth/logout"))
+                .andExpect(status().isNoContent())
+                .andExpect(cookie().maxAge(AuthController.REFRESH_COOKIE_NAME, 0));
+
+        verify(authService, never()).logout(any());
+    }
+
+    /**
+     * Ensures logout with a valid cookie delegates to the service and clears the cookie.
+     *
+     * @throws Exception if the request fails
+     */
+    @Test
+    void logoutShouldDelegateToServiceAndClearCookieWhenCookiePresent() throws Exception {
+        mockMvc.perform(post("/auth/logout")
+                        .cookie(new Cookie(AuthController.REFRESH_COOKIE_NAME, "refresh-token-value")))
+                .andExpect(status().isNoContent())
+                .andExpect(cookie().maxAge(AuthController.REFRESH_COOKIE_NAME, 0));
+
+        verify(authService).logout(eq("refresh-token-value"));
     }
 }

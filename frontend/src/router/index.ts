@@ -94,13 +94,17 @@ const router = createRouter({
 })
 
 // Enforce authentication for protected route groups.
-router.beforeEach((to) => {
+router.beforeEach(async (to) => {
   const allowedRoles = to.meta.allowedRoles as SystemRole[] | undefined
   if (!allowedRoles || allowedRoles.length === 0) {
     return true
   }
 
   const authStore = useAuthStore()
+
+  // Wait for the initial silent refresh to complete before evaluating auth state,
+  // so a page reload doesn't incorrectly redirect an authenticated user to /login.
+  await authStore.waitForInit()
 
   if (!authStore.isAuthenticated) {
     return { path: '/login' }

@@ -2,6 +2,7 @@ package edu.ntnu.idi.idatt.idatt2106_2026_09.integration.auth;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.integration.IntegrationTestSupport;
+import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -22,7 +23,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 /**
  * End-to-end integration tests for school bootstrap and authentication flows.
  * These tests exercise the real HTTP layer, security configuration,
- * token issuance, token rotation, and school-scoped protected endpoints.
+ * token issuance, cookie-based token rotation, and school-scoped protected endpoints.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -66,75 +67,70 @@ class AuthFlowIntegrationTest extends IntegrationTestSupport {
     }
 
     /**
-     * Verifies that refresh rotates the refresh token and rejects reuse of the old token.
+     * Verifies that the login response no longer contains the refresh token in the body.
      *
      * @throws Exception if any request fails
      */
     @Test
-    void refreshShouldRotateTokenAndRejectReuseOfOldToken() throws Exception {
+    void loginShouldNotExposeRefreshTokenInResponseBody() throws Exception {
         String schoolName = uniqueValue("no");
         String teacherUsername = uniqueValue("teacher");
         bootstrapSchool(schoolName, teacherUsername);
 
         JsonNode loginResponse = login(schoolName, teacherUsername, TEACHER_PASSWORD);
-        String originalRefreshToken = loginResponse.get("refreshToken").asText();
-
-        String refreshPayload = """
-                {
-                  "refreshToken": "%s"
-                }
-                """.formatted(originalRefreshToken);
-
-        MvcResult refreshResult = mockMvc.perform(post("/auth/refresh")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(refreshPayload))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.accessToken").isNotEmpty())
-                .andExpect(jsonPath("$.refreshToken").isNotEmpty())
-                .andReturn();
-
-        JsonNode refreshResponse = readJson(refreshResult);
-        String rotatedRefreshToken = refreshResponse.get("refreshToken").asText();
-
-        assertThat(rotatedRefreshToken).isNotEqualTo(originalRefreshToken);
-
-        mockMvc.perform(post("/auth/refresh")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(refreshPayload))
-                .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.message").value("Invalid refresh token"));
+        assertThat(loginResponse.has("refreshToken")).isFalse();
     }
 
     /**
-     * Verifies that logout revokes the submitted refresh token and prevents future refresh.
+     * Verifies that refresh rotates the cookie's refresh token and rejects reuse of the old token.
      *
      * @throws Exception if any request fails
      */
     @Test
-    void logoutShouldRevokeRefreshTokenWithoutAccessToken() throws Exception {
+    void refreshShouldRotateCookieAndRejectReuseOfOldToken() throws Exception {
         String schoolName = uniqueValue("no");
         String teacherUsername = uniqueValue("teacher");
         bootstrapSchool(schoolName, teacherUsername);
 
-        JsonNode loginResponse = login(schoolName, teacherUsername, TEACHER_PASSWORD);
-        String refreshToken = loginResponse.get("refreshToken").asText();
+        String originalRefreshToken = loginAndGetRefreshCookie(schoolName, teacherUsername, TEACHER_PASSWORD);
+        assertThat(originalRefreshToken).isNotNull();
 
-        String payload = """
-                {
-                  "refreshToken": "%s"
-                }
-                """.formatted(refreshToken);
+        MvcResult refreshResult = mockMvc.perform(post("/auth/refresh")
+                        .cookie(new Cookie("refresh_token", originalRefreshToken)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.accessToken").isNotEmpty())
+                .andReturn();
+
+        Cookie rotatedCookie = refreshResult.getResponse().getCookie("refresh_token");
+        assertThat(rotatedCookie).isNotNull();
+        assertThat(rotatedCookie.getValue()).isNotEqualTo(originalRefreshToken);
+
+        mockMvc.perform(post("/auth/refresh")
+                        .cookie(new Cookie("refresh_token", originalRefreshToken)))
+                .andExpect(status().isUnauthorized());
+    }
+
+    /**
+     * Verifies that logout revokes the cookie's refresh token and prevents future refresh.
+     *
+     * @throws Exception if any request fails
+     */
+    @Test
+    void logoutShouldRevokeCookieAndPreventFurtherRefresh() throws Exception {
+        String schoolName = uniqueValue("no");
+        String teacherUsername = uniqueValue("teacher");
+        bootstrapSchool(schoolName, teacherUsername);
+
+        String refreshToken = loginAndGetRefreshCookie(schoolName, teacherUsername, TEACHER_PASSWORD);
+        assertThat(refreshToken).isNotNull();
 
         mockMvc.perform(post("/auth/logout")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(payload))
+                        .cookie(new Cookie("refresh_token", refreshToken)))
                 .andExpect(status().isNoContent());
 
         mockMvc.perform(post("/auth/refresh")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(payload))
-                .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.message").value("Invalid refresh token"));
+                        .cookie(new Cookie("refresh_token", refreshToken)))
+                .andExpect(status().isUnauthorized());
     }
 
     /**

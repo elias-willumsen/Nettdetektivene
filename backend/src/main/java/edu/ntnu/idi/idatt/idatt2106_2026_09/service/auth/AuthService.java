@@ -2,7 +2,6 @@ package edu.ntnu.idi.idatt.idatt2106_2026_09.service.auth;
 
 import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.auth.LoginRequest;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.auth.LoginResponse;
-import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.auth.RefreshTokenRequest;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.auth.AuthenticationRequestException;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.auth.InvalidCredentialsException;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.auth.InvalidRefreshTokenException;
@@ -34,11 +33,11 @@ public class AuthService {
     /**
      * Authenticates an active user within a school and issues new access and refresh tokens.
      *
-     * @param request login request containing school name, email, and password
-     * @return login response containing the issued tokens and user context
+     * @param request login request containing username and password
+     * @return session result with the client-facing response body and the raw refresh token for cookie delivery
      * @throws NoSuchAlgorithmException if algorithm fails
      */
-    public LoginResponse login(LoginRequest request) throws NoSuchAlgorithmException {
+    public AuthSessionResult login(LoginRequest request) throws NoSuchAlgorithmException {
         if (request == null) {
             throw new AuthenticationRequestException("request must not be null");
         }
@@ -67,23 +66,18 @@ public class AuthService {
         RefreshTokenService.IssuedRefreshToken refreshToken = refreshTokenService.issueRefreshToken(user);
         loginRateLimitService.recordSuccessfulLogin(normalizedUsername);
         authAuditService.logLoginSuccess(user);
-        return toLoginResponse(user, accessToken, refreshToken);
+        return toAuthSessionResult(user, accessToken, refreshToken);
     }
 
     /**
      * Validates and rotates a refresh token, then issues a new access token.
      *
-     * @param request refresh token request payload containing the token to rotate
-     * @return login response containing the rotated refresh token and new access token
+     * @param refreshToken raw refresh token value read from the httpOnly cookie
+     * @return session result with the client-facing response body and the new raw refresh token for cookie delivery
      * @throws IllegalArgumentException if the refresh token is invalid
      */
-    public LoginResponse refresh(RefreshTokenRequest request) {
-        if (request == null) {
-            throw new AuthenticationRequestException("request must not be null");
-        }
-
-        validateRequiredInput("refreshToken", request.refreshToken());
-        String refreshToken = request.refreshToken();
+    public AuthSessionResult refresh(String refreshToken) {
+        validateRequiredInput("refreshToken", refreshToken);
 
         RefreshToken validatedToken = refreshTokenService.validateRefreshToken(refreshToken);
         User user = validatedToken.getUser();
@@ -92,21 +86,16 @@ public class AuthService {
                 refreshTokenService.rotateValidatedRefreshToken(validatedToken);
         JwtService.JwtToken accessToken = jwtService.issueAccessToken(user);
         authAuditService.logTokenRefresh(user);
-        return toLoginResponse(user, accessToken, newRefreshToken);
+        return toAuthSessionResult(user, accessToken, newRefreshToken);
     }
 
     /**
      * Revokes a refresh token so it can no longer be used.
      *
-     * @param request refresh token request payload containing the token to revoke
+     * @param refreshToken raw refresh token value read from the httpOnly cookie
      */
-    public void logout(RefreshTokenRequest request) {
-        if (request == null) {
-            throw new AuthenticationRequestException("request must not be null");
-        }
-
-        validateRequiredInput("refreshToken", request.refreshToken());
-        String refreshToken = request.refreshToken();
+    public void logout(String refreshToken) {
+        validateRequiredInput("refreshToken", refreshToken);
         try {
             RefreshToken validatedToken = refreshTokenService.validateRefreshToken(refreshToken);
             authAuditService.logLogout(validatedToken.getUser());
@@ -164,25 +153,26 @@ public class AuthService {
     }
 
     /**
-     * Builds a login response from the authenticated user and issued tokens.
+     * Builds an {@link AuthSessionResult} containing the client-facing response body
+     * and the raw refresh token to deliver as an httpOnly cookie.
      *
      * @param user authenticated user
      * @param accessToken issued access token details
      * @param refreshToken issued refresh token
-     * @return response payload for the client
+     * @return session result with response body and raw cookie value
      */
-    private LoginResponse toLoginResponse(
+    private AuthSessionResult toAuthSessionResult(
             User user,
             JwtService.JwtToken accessToken,
             RefreshTokenService.IssuedRefreshToken refreshToken
     ) {
-        return new LoginResponse(
+        LoginResponse body = new LoginResponse(
                 accessToken.token(),
-                refreshToken.token(),
                 accessToken.expiresAt(),
                 refreshToken.expiresAt(),
                 user.getUsername(),
                 user.getRole()
         );
+        return new AuthSessionResult(body, refreshToken.token());
     }
 }

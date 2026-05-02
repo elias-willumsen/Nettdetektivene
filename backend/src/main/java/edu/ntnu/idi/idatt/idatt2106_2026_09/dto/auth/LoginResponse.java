@@ -6,9 +6,9 @@ import java.time.LocalDateTime;
 
 /**
  * Response payload returned after successful authentication or token refresh.
+ * The refresh token is delivered as an httpOnly cookie and is not included here.
  *
  * @param accessToken short-lived JWT access token
- * @param refreshToken opaque refresh token used for rotation
  * @param accessTokenExpiresAt expiration timestamp for the access token
  * @param refreshTokenExpiresAt expiration timestamp for the refresh token
  * @param username authenticated user identifier
@@ -18,9 +18,6 @@ import java.time.LocalDateTime;
 public record LoginResponse(
         @Schema(description = "Short-lived JWT access token.", example = "eyJhbGciOiJIUzI1NiJ9...")
         String accessToken,
-
-        @Schema(description = "Opaque refresh token used for rotation.", example = "rt_1234567890abcdefghijklmnopqrstuvwxyz")
-        String refreshToken,
 
         @Schema(description = "Expiration timestamp for the access token.", example = "2026-04-03T12:30:00")
         LocalDateTime accessTokenExpiresAt,
