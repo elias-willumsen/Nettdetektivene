@@ -92,9 +92,7 @@ const activePhotoHasClues = computed(() => {
   return (activePhoto.value?.clueZones?.length ?? 0) > 0
 })
 
-const showFindSporBox = computed(() => {
-  return !isFinalLevel.value && activePhotoHasClues.value
-})
+const showFindSporBox = computed(() => false)
 
 const progressText = computed(() => {
   return `${activePhotoIndex.value + 1} / ${photoContent.value.length}`
@@ -116,14 +114,7 @@ const allPhotosReady = computed(() => {
     const hasType = !!selectedTypes.value[index]
     const hasReason = !!selectedReasons.value[index]
 
-    if (isFinalLevel.value) {
-      return hasType && hasReason
-    }
-
-    const cardHasClues = (card.clueZones?.length ?? 0) > 0
-    const hasClue = (foundZones.value[index]?.length || 0) >= 1
-
-    return hasType && hasReason && (!cardHasClues || hasClue)
+    return hasType && hasReason
   })
 })
 
@@ -205,10 +196,7 @@ function isPhotoReady(index: number): boolean {
     return hasType && hasReason
   }
 
-  const cardHasClues = (card.clueZones?.length ?? 0) > 0
-  const hasClue = (foundZones.value[index]?.length || 0) >= 1
-
-  return hasType && hasReason && (!cardHasClues || hasClue)
+  return hasType && hasReason
 }
 
 function goToPreviousPhoto() {
@@ -410,7 +398,7 @@ const popupSubtitle = computed(() => {
     return 'Velg riktig type bilde og begrunn svaret ditt.'
   }
 
-  return 'Se nøye på sporene, velg riktig type bilde og begrunn svaret ditt.'
+  return 'Se nøye på bildet, velg riktig type bilde og begrunn svaret ditt.'
 })
 </script>
 
@@ -513,12 +501,7 @@ const popupSubtitle = computed(() => {
                 </button>            
 
                 <div
-                  ref="imageStageRef"
-                  class="image-stage"
-                  :class="{ 'no-lens': !showFindSporBox }"
-                  @mousemove="handleMouseMove"
-                  @mouseleave="handleMouseLeave"
-                  @click="handleImageClick"
+                  class="image-stage no-lens"
                 >
                   <img
                     :src="getImgUrl(activePhoto.img)"
@@ -676,7 +659,7 @@ const popupSubtitle = computed(() => {
                 Velg både type og grunn for alle bildene.
               </template>
               <template v-else>
-                Du må finne minst ett spor og velge både type og grunn for alle bildene.
+                Velg både type og grunn for alle bildene.
               </template>
             </p>
           </section>
