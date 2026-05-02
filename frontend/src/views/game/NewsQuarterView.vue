@@ -115,7 +115,24 @@ const handlePrimaryAction = async () => {
   }
 }
 
-const goToMap = () => router.replace('/pupil/game-map')
+const handleSecondaryAction = async () => {
+  if (isSubmitting.value) return
+  isSubmitting.value = true
+
+  try {
+    if (!isReplayMode.value) {
+      const taskNumberToSubmit = gameStore.getCurrentTaskNumber(
+        STOP_POINT_INDEX,
+        currentLevelNumber.value,
+      )
+      await gameStore.submitTask(STOP_POINT_INDEX, taskNumberToSubmit, true)
+    }
+  } finally {
+    isSubmitting.value = false
+  }
+
+  router.replace('/pupil/game-map')
+}
 </script>
 
 <template>
@@ -199,9 +216,9 @@ const goToMap = () => router.replace('/pupil/game-map')
             : 'Til kartet'
           : 'Prøv på nytt'
       "
-      secondary-button-text="Tilbake til kartet"
+      :secondary-button-text="isCorrect && currentLevelNumber < totalLevels ? 'Tilbake til kartet' : undefined"
       @primary="handlePrimaryAction"
-      @secondary="goToMap"
+      @secondary="handleSecondaryAction"
     />
   </section>
 </template>
