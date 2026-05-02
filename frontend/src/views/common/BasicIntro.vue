@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { ref, onMounted, onBeforeUnmount } from 'vue'
 
-import down from "../../assets/images/point_down.svg"
-import up from "../../assets/images/point_up.svg"
-import left from "../../assets/images/point_left.svg"
-import right from "../../assets/images/point_right.svg"
-import bluGuy from "../../assets/images/blue_guy.svg"
+import down from '../../assets/images/point_down.svg'
+import up from '../../assets/images/point_up.svg'
+import left from '../../assets/images/point_left.svg'
+import right from '../../assets/images/point_right.svg'
+import bluGuy from '../../assets/images/blue_guy.svg'
 
-const images = [down,up,left,right, bluGuy]
+const images = [down, up, left, right, bluGuy]
 
 let stepIndex = ref(0)
 let numb = ref(0)
@@ -18,190 +18,205 @@ let mainCss = ref({})
 const emit = defineEmits(['close'])
 
 interface IntroStep {
-    compId: string
-    characterPos: string
-    txt: string
+  compId: string
+  characterPos: string
+  txt: string
 }
 
-const props = defineProps<{ steps: IntroStep[]}>()
+const props = defineProps<{ steps: IntroStep[] }>()
 
 /**
  *  |--Runs a singel step from the steps array--|
- * 
+ *
  *  First ensures that the content from the IntroStep div is displayed.
  *  Then fetches the html component based on Id (stated in the IntroStep interface),
  *  and uses the found component to define where the IntroStep div should be displayed.
  *  Finaly it sets img and text values based on set variables from the IntroStep interface.
- * 
+ *
  */
 function runStep() {
-        mainCss.value = {
-            display: ''
-        }
-        let timeOut = 0
-        let offsetX = 200
-        let offsetY = 100
+  const offsetForButton = 90
+  const guideImageHeight = 150
+  const bubbleSpacing = 12
+  mainCss.value = {
+    display: '',
+  }
+  let timeOut = 0
+  let offsetX = 200
+  let offsetY = 100 - offsetForButton
 
-        const curSteps = props.steps[stepIndex.value]
-        if(!curSteps)return
+  const curSteps = props.steps[stepIndex.value]
+  if (!curSteps) return
 
-        const component = document.querySelector(curSteps.compId);
-        if(!component) return
-        
-        if(window.innerWidth <= 700 || window.innerHeight <= 500) {
-            component.scrollIntoView( {behavior: 'smooth', block: 'center'})
-            timeOut = 300
-            offsetX = 50
-            offsetY = 50
-        }
+  const component = document.querySelector(curSteps.compId)
+  if (!component) return
 
-        setTimeout(() => {
-            const componentStyle = component.getBoundingClientRect()
+  if (window.innerWidth <= 700 || window.innerHeight <= 500) {
+    component.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    timeOut = 300
+    offsetX = 50
+    offsetY = 50
+  }
 
-            imgStyle.value = {
-                position: 'fixed',
-                top: componentStyle.top + offsetY +'px',
-                left: componentStyle.left + offsetX + 'px',
-            }
-            txtimgStyle.value = {
-                position: 'fixed',
-                top: componentStyle.top + offsetY +'px',
-                left: componentStyle.left + offsetX + 'px',
-            }
+  setTimeout(() => {
+    const componentStyle = component.getBoundingClientRect()
+    const imageTop = componentStyle.top + offsetY
+    const imageLeft = componentStyle.left + offsetX
+    const bubbleTopAboveImage = imageTop - offsetForButton
+    const bubbleTop =
+      bubbleTopAboveImage < 0
+        ? imageTop + guideImageHeight + bubbleSpacing
+        : bubbleTopAboveImage
 
-            switch(curSteps.characterPos) {
-                case 'up':
-                    numb.value = 1;
-                    break;
-                case 'left':
-                numb.value = 2;
-                break;
-                case 'right':
-                    numb.value = 3;
-                    break;
-                case 'down':
-                    numb.value = 0;
-                    break;
-                default:
-                    numb.value = 4
-                    break;
-            }
-                
-
-            introTxt.value = curSteps.txt
-        }, timeOut)
-        
-
-        
+    imgStyle.value = {
+      position: 'fixed',
+      top: imageTop + 'px',
+      left: imageLeft + 'px',
+    }
+    txtimgStyle.value = {
+      position: 'fixed',
+      top: bubbleTop + 'px',
+      left: imageLeft + 'px',
     }
 
+    switch (curSteps.characterPos) {
+      case 'up':
+        numb.value = 1
+        break
+      case 'left':
+        numb.value = 2
+        break
+      case 'right':
+        numb.value = 3
+        break
+      case 'down':
+        numb.value = 0
+        break
+      default:
+        numb.value = 4
+        break
+    }
+
+    introTxt.value = curSteps.txt
+  }, timeOut)
+}
 
 /**
  *  |--Lets the user change direction of character--|
- * 
+ *
  *  Handels eventlistner keydown, mostly for fun secret.
- * 
+ *
  *  @param e EventListner 'keydown'
  */
-function handleKey(e : any) {
-    switch(e.key) {
-        case 'w':
-            numb.value = 1;
-            break;
-        case 'a':
-            numb.value = 2;
-            break;
-        case 'd':
-            numb.value = 3;
-            break;
-        case 's':
-            numb.value = 0;
-            break;   
-    }
+function handleKey(e: any) {
+  switch (e.key) {
+    case 'w':
+      numb.value = 1
+      break
+    case 'a':
+      numb.value = 2
+      break
+    case 'd':
+      numb.value = 3
+      break
+    case 's':
+      numb.value = 0
+      break
+  }
 }
 
 /**
  *  |--Initializes runStep and sets stepIndex--|
- * 
+ *
  *  Increases stepIndex by one if steps lenght is larger,
  *  sets IntroStep to display none, step index to 0 and emits 'close'
  *  if step lenght is larger
- * 
+ *
  */
 function addStep() {
-    if(stepIndex.value < props.steps.length) {
-        runStep()
-        stepIndex.value++
-    }else{
-        mainCss.value = {
-            display: 'none',
-            PointerEvent: ''
-        }
-        stepIndex.value = 0
-        emit('close')
+  if (stepIndex.value < props.steps.length) {
+    runStep()
+    stepIndex.value++
+  } else {
+    mainCss.value = {
+      display: 'none',
+      PointerEvent: '',
     }
+    stepIndex.value = 0
+    emit('close')
+  }
 }
 
 /**
  *  Stops the intro
- * 
+ *
  */
 function clearSteps() {
-    mainCss.value = {
-            display: 'none',
-            PointerEvent: ''
-    }
-    stepIndex.value = 0
-    emit('close')
+  mainCss.value = {
+    display: 'none',
+    PointerEvent: '',
+  }
+  stepIndex.value = 0
+  emit('close')
 }
 
 onMounted(() => {
-    runStep()
+  runStep()
 
-    window.addEventListener('keydown', handleKey)
-    window.addEventListener('click', addStep)
+  window.addEventListener('keydown', handleKey)
+  window.addEventListener('click', addStep)
 })
-onBeforeUnmount( () => {
-    window.removeEventListener('keydown', handleKey)
-    window.removeEventListener('click', addStep)
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', handleKey)
+  window.removeEventListener('click', addStep)
 })
-
 </script>
 <template>
-    <div class="IntroStep" :style="mainCss" id="IntroStepId">
-        <img id="guidPic" :src="images[numb]" :style="imgStyle"/>
-        <div class="introTxt" :style="txtimgStyle"> {{ introTxt }}
-            <button @click="clearSteps">Stopp meg</button>
-        </div>
-        
+  <div class="IntroStep" :style="mainCss" id="IntroStepId">
+    <img id="guidPic" :src="images[numb]" :style="imgStyle" />
+    <div class="introTxt" :style="txtimgStyle">
+      <p>{{ introTxt }}</p>
+      <button @click="clearSteps" class="stopMe">Stopp meg</button>
     </div>
+  </div>
 </template>
 <style scoped>
-
-
 /* |---DESKTOP---| */
 
 .introTxt {
-    font-weight: bold;
-    position: absolute;
-    background-color: whitesmoke;
-    border-radius: 20%;
-    z-index: 102;
+  font-weight: bold;
+  position: absolute;
+  background-color: whitesmoke;
+  border-radius: 20px;
+  z-index: 102;
+  display: flex;
+  flex-direction: column;
+  align-items: end;
 }
 .introTxt button {
-    background: transparent;
+  background: transparent;
 }
-.IntroStep{
-    position: fixed;
-    z-index: 9999;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
+
+.IntroStep {
+  position: fixed;
+  z-index: 9999;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
 }
-#guidPic{
-    width: 150px;
-    height: 150px;
-    z-index: 100;
+#guidPic {
+  width: 150px;
+  height: 150px;
+  z-index: 100;
+}
+
+.stopMe {
+  position: relative;
+  right: 0px;
+  background: #ffaaff !important;
+  padding: 0.5rem;
+  font-size: medium;
+  border-radius: 15px;
 }
 </style>
