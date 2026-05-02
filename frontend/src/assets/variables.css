@@ -1,0 +1,207 @@
+:root {
+  /* Colors */
+  --color-text: #292929;
+
+  --color-background-win: #d5d2ff;
+  --color-border-win: #5d55d2;
+  --color-btn-win: #958dff;
+
+  --color-background-fail: #ffd8c2;
+  --color-border-fail: #cf6500;
+  --color-btn-fail: #ffab56;
+
+  --color-ink-strong: #17130f;
+  --color-ink-soft: #25201b;
+
+  --color-paper-surface: rgba(255, 246, 227, 0.95);
+  --color-paper-border: rgba(156, 125, 77, 0.18);
+  --color-paper-frame: rgba(255, 255, 255, 0.44);
+  --color-paper-frame-border: rgba(125, 132, 144, 0.45);
+
+  --color-tape: rgba(199, 180, 101, 0.95);
+  --color-accent-primary: #456cff;
+  --color-accent-primary-strong: #4d75ff;
+  --color-progress-track: #f0f2f7;
+  --color-footer-overlay: rgba(101, 101, 101, 0.4);
+
+  --color-editor-surface: #d5d5d5;
+  --color-editor-tab-active: #e8e8e8;
+  --color-editor-border: #6f6f6f;
+
+  --color-cta-warm: #ffa11c;
+  --color-cta-warm-hover: #f19209;
+  --color-white: #ffffff;
+  --color-border: #2b2b2b;
+
+  --color-modal-backdrop: rgba(12, 18, 32, 0.35);
+
+  /* Shadows */
+  --shadow-paper: 0 3px 10px rgba(111, 85, 42, 0.16);
+  --shadow-progress-inset: inset 0 2px 4px rgba(0, 0, 0, 0.08);
+
+  /* Base */
+  --color-page-bg: #ffffef;
+  --color-text-main: #9b7a00;
+  --color-text-dark: #6f5500;
+  --color-text-body: #4a3b00;
+  --color-white: #ffffff;
+
+  /* Header / progress */
+  --color-progress-inactive: #bdbdbd;
+  --color-progress-green: #59f03d;
+  --color-progress-blue: #4f8cf7;
+
+  /* Alert */
+  --color-alert-bg: #ffe14f;
+  --color-alert-border: #d1b12d;
+
+  /* Options */
+  --color-option-bg: #f6ea8a;
+  --color-option-hover: #f9ef9f;
+  --color-option-selected-border: #4a7dff;
+
+  /* Button */
+  --color-submit-bg: #69b34c;
+  --color-submit-text: #ffffff;
+
+  /* Email */
+  --color-email-bg: #f3f3f3;
+  --color-email-header-bg: #dddddd;
+  --color-email-border: #d5d5d5;
+
+  --color-primary-blue: #4f86c6;
+  --color-primary-blue-dark: #3e7cb1;
+  --color-primary-blue-hover: #4a7db8;
+  --color-surface-light: #eef1f7;
+  --color-option-selected: #5c92d1;
+  --color-card-border-blue: #5c92d1;
+  --color-card-background: #f4f6fb;
+
+  /* Blurs */
+  --blur-normal: 8px;
+
+  /* Spacing & Radius */
+  --btn-radius: 0.8rem;
+  --div-radius: 1.5rem;
+  --pill-radius: 999px;
+
+  /* Font */
+  --font-family: 'Open Sans', sans-serif;
+
+  /* Text */
+  --color-text-muted: #6f5500;
+  --color-text-heading: #8d6f00;
+  --color-text-danger: #9b1c1c;
+  --color-link: #2979ff;
+
+  /* Generic backgrounds */
+  --color-background-page: #f5f5f5;
+  --color-background-surface: #f7f7f7;
+  --color-background-surface-muted: #ececec;
+  --color-background-panel: #f7f2cf;
+  --color-background-option: #f8e993;
+  --color-background-option-hover: #fbeea9;
+  --color-background-option-selected: #e7efff;
+  --color-background-error: #fde8e8;
+
+  /* Game specific */
+  --color-bg-news: #ecfdd1;
+  --color-banner-bg: #ffe15c;
+  --color-banner-border: #d6b62d;
+  --color-panel-border: #dec85b;
+  --color-option-border: #e0c94b;
+  --color-option-border-hover: #c7a814;
+  --color-option-border-selected: #4a7dff;
+  --color-submit: #6cb256;
+  --color-news-quarter: #4aae45;
+  --color-news-hover: #5b8e4b;
+  --color-bg-photographer: #d8f3fa;
+  --color-photo-option: #eef9fd;
+  --color-photo-option-hover: #cde7f0;
+  --color-photo-buttons: #205c84;
+  --color-article-cards: #99abc0;
+
+  /* Phone */
+  --color-phone-body-start: #191919;
+  --color-phone-body-end: #050505;
+  --color-phone-body-mobile-start: #1a1a1a;
+  --color-phone-body-mobile-end: #050505;
+  --color-phone-detail: #cfcfcf;
+  --color-phone-detail-dark: #444;
+  --color-phone-camera: #f5f5f5;
+  --color-phone-notch: #0d0d0d;
+  --color-phone-home-indicator: rgba(255, 255, 255, 0.7);
+
+  /* Borders */
+  --border-width-thin: 1px;
+  --border-width-normal: 2px;
+  --border-width-strong: 3px;
+
+  /* Radius */
+  --radius-sm: 0.75rem;
+  --radius-md: 0.875rem;
+  --radius-lg: 1.25rem;
+  --radius-xl: 1.5rem;
+  --radius-pill: 999px;
+  /* Spacing */
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 0.75rem;
+  --space-lg: 1rem;
+  --space-xl: 1.25rem;
+  --space-2xl: 1.5rem;
+
+  /* Animations */
+  --transformation-scale: 1.02;
+
+  /* Shadows */
+  --shadow-phone: inset 0 0 0 3px #2a2a2a, 0 10px 24px rgba(0, 0, 0, 0.18);
+  --shadow-phone-mobile: inset 0 0 0 3px #2a2a2a, 0 10px 24px rgba(0, 0, 0, 0.22);
+  /* Motion */
+  --transition-fast: 0.15s ease;
+
+  /* Teacher Theme Colors */
+  /* Primary colors */
+  --teacher-primary: #3b61d6;
+  --teacher-primary-dark: #3455c0;
+  --teacher-primary-hover: #4a7db8;
+
+  /* Backgrounds */
+  --teacher-bg-layout: #eef1f7;
+  --teacher-bg-navbar: #f0f4fb;
+  --teacher-bg-card: #f8fafd;
+  --teacher-bg-surface: #ffffff;
+
+  /* Borders and dividers */
+  --teacher-border-navbar: #e0e8f7;
+  --teacher-border-card: #dce6f7;
+  --teacher-divider: #e8eef7;
+
+  /* Text colors */
+  --teacher-text-primary: #1a2a4a;
+  --teacher-text-secondary: #536b94;
+  --teacher-text-muted: #7a8fab;
+  --teacher-text-light: #a0afc0;
+
+  /* Interactive elements */
+  --teacher-btn-primary-bg: #3b61d6;
+  --teacher-btn-primary-hover: #3455c0;
+  --teacher-btn-secondary-bg: #e8eef7;
+  --teacher-btn-secondary-text: #3b61d6;
+  --teacher-btn-danger-bg: #e74c3c;
+  --teacher-btn-danger-hover: #d63520;
+  --teacher-btn-danger-light-bg: #f8f1f0;
+  --teacher-btn-danger-text: #e74c3c;
+
+  /* Card styling */
+  --teacher-card-shadow: 0 2px 8px rgba(59, 97, 214, 0.08);
+  --teacher-card-shadow-hover: 0 4px 16px rgba(59, 97, 214, 0.12);
+  --teacher-card-radius: 1rem;
+
+  /* Navbar styling */
+  --teacher-navbar-height: 4rem;
+  --teacher-navbar-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+
+  /* Content spacing */
+  --teacher-content-padding: 2rem;
+}

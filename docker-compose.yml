@@ -7,7 +7,7 @@ services:
     environment:
       - SPRING_PROFILES_ACTIVE=dev
     env_file:
-      - backend/.env.example
+      - .env
     volumes:
       - .backend/data:/app/data
 

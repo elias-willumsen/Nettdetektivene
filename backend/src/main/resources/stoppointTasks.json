@@ -1,0 +1,777 @@
+{
+  "stopPoints": [
+    {
+      "stopId": 0,
+      "name": "Nyhetskvartalet",
+      "title": "Lær å kjenne igjen ekte og falske nyheter",
+      "text": "Ikke alt du leser på nettet er sant. Noen nyheter er laget for å lure deg eller få deg til å reagere raskt. I dette oppdraget skal du øve på å skille mellom troverdige og useriøse nyheter.",
+      "levels": [
+        {
+          "level": 1,
+          "taskType": "ARTICLE_CHOICE",
+          "description": "Clickbait prøver å lure deg. Finn artikkelen som er en ekte nyhet.",
+          "explanation": "Artikkel A er typisk 'clickbait'. Den bruker store bokstaver og lover deg noe utrolig for å lure deg til å klikke. Ekte nyheter forteller deg hva saken handler om allerede i overskriften.",
+          "content": [
+            {
+              "articleId": 1,
+              "title": "Helt utrolig! Forskere har funnet en snakkende katt i Oslo. Du vil ikke tro hva den sa!",
+              "text": "Alle er i sjokk etter dette funnet. Klikk her for å se videoen før den blir slettet! Dette er det skumleste du ser i dag!",
+              "source": "The Onion",
+              "isCorrect": false
+            },
+            {
+              "articleId": 2,
+              "title": "Ny studie: Katter kommuniserer med mange ulike lyder",
+              "text": "Forskere i Sverige har lyttet til 50 ulike katter for å forstå 'språket' deres. De fant ut at katter bruker ulike mjau-lyder avhengig av hva de vil.",
+              "source": "Supernytt",
+              "isCorrect": true
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "taskType": "ARTICLE_CHOICE",
+          "description": "Vurder troverdigheten. Hvilken av disse sakene er mest sannsynlig sann?",
+          "explanation": "Hvis noe høres for godt ut til å være sant, så er det ofte det. Ekte nyheter fra kommunen (A) er saklige, mens tullenyheter (B) ofte lover gratis ting eller ekstreme endringer for å skape oppmerksomhet.",
+          "content": [
+            {
+              "articleId": 1,
+              "title": "Skolemenyen skal inneholde mer frukt og grønt",
+              "text": "Kommunen har bestemt å øke budsjettet for skolemåltider. Fra og med neste måned vil alle elever få en gratis frukt hver dag.",
+              "source": "NRK Oslo og Viken",
+              "isCorrect": true
+            },
+            {
+              "articleId": 2,
+              "title": "Gratis iPad til alle! Staten bestemmer at skolen nå bare skal være gaming",
+              "text": "Kunnskapsministeren sier at bøker er kjedelige. Fra i morgen får alle elever hver sin iPad og kan spille Roblox hele dagen. Skriv inn passordet ditt her!",
+              "source": "mineSaker.no",
+              "isCorrect": false
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "taskType": "ARTICLE_CHOICE",
+          "description": "Sjekk kildene. Hvilken artikkel sprer frykt, og hvilken sprer fakta? Trykk på den sanne!",
+          "explanation": "Falske nyheter (A) bruker ofte frykt og oppfordrer deg til å dele saken videre med en gang. Ekte nyheter (B) holder seg til fakta og forklarer saken uten å prøve å skremme deg.",
+          "content": [
+            {
+              "articleId": 1,
+              "title": "ADVARSEL: Giftige bananer i butikkene! Spre ordet for å redde vennene dine!",
+              "text": "En hemmelig gruppe legger gift i bananer. Tusenvis er already syke! Politiet skjuler sannheten. Del denne saken med en gang!",
+              "isCorrect": false
+            },
+            {
+              "articleId": 2,
+              "title": "Matbutikk kaller tilbake et parti bananer etter funn av fruktfluer",
+              "text": "En lokal butikk har fjernet en spesifikk levering med bananer fra hyllene. Selv om det ikke er farlig å spise, var ikke kvaliteten god nok.",
+              "isCorrect": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "stopId": 1,
+      "name": "Postkontoret",
+      "title": "Lær å oppdage falske og mistenkelige e-poster",
+      "text": "Noen e-poster er laget for å lure deg til å trykke på lenker eller dele informasjon. I dette oppdraget skal du lære å kjenne igjen tegn på at en e-post ikke er trygg. Trykk på delene av e-posten for å undersøke dem!",
+      "levels": [
+        {
+          "level": 1,
+          "taskType": "EMAIL_DETECTOR",
+          "description": "Du har fått to e-poster. Sjekk hver av dem nøye, trykk på avsender, tekst og lenker for å undersøke.",
+          "explanation": "Se alltid nøye på avsenderadressen og lenker i e-poster. Svindlere bruker rare adresser og lager tidspress for å lure deg.",
+          "content": [
+            {
+              "emailId": 1,
+              "sender": "vinner@super-penger-lotto.xyz",
+              "title": "Du har vunnet 10 000 kr",
+              "text": "Hei! Du er den heldige vinnere av vår store premie. For å fåå pengene må du klikke på lenken under. Skynd deg!",
+              "link": "http://hent-premie-her.tk/logg-inn",
+              "isPhishing": true,
+              "suspiciousItems": [
+                { "field": "sender", "reason": ".xyz er en uvanlig adresse, seriøse firmaer bruker den ikke" },
+                { "field": "text", "reason": "Dårlig språk ('fåå') og falskt tidspress er tegn på svindel" },
+                { "field": "link", "reason": "Lenken ser ut som den vil stjele informasjonen din" }
+              ],
+              "options": [
+                { "text": "Trykke på lenken for å hente gevinsten min", "isCorrect": false },
+                { "text": "Slette e-posten uten å klikke på noe", "isCorrect": true },
+                { "text": "Sende e-posten videre til en venn", "isCorrect": false }
+              ],
+              "explanation": "Hvis noen sender deg e-post om premie i et lotteri du aldri har deltatt i, er det alltid svindel. Se etter rare e-postadresser som slutter på .xyz og lenker til ukjente nettsider."
+            },
+            {
+              "emailId": 2,
+              "sender": "ola.nordmann@gmail.com",
+              "title": "Hei! Bursdagsselskap hos meg på lørdag",
+              "text": "Hei! Jeg fyller år på lørdag og vil gjerne ha deg i selskapet. Vi starter kl. 14 hjemme hos meg. Gi meg beskjed om du kan komme! Hilsen Ola",
+              "isPhishing": false,
+              "suspiciousItems": [],
+              "options": [
+                { "text": "Svare på e-posten og si om jeg kommer", "isCorrect": true },
+                { "text": "Anmelde Ola til politiet", "isCorrect": false },
+                { "text": "Slette e-posten, den er sikkert farlig", "isCorrect": false }
+              ],
+              "explanation": "Dette ser ut som en trygg og ekte e-post fra en venn. Avsenderadressen ser normal ut, innholdet er ikke mistenkelig, og det er ingen lenker som ber om informasjon. Det er trygt å svare."
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "taskType": "EMAIL_DETECTOR",
+          "description": "Her er tre e-poster. Sjekk nøye hvem de er fra og hva de ber deg om.",
+          "explanation": "Svindlere later ofte som de er fra kjente tjenester. Sjekk alltid hele e-postadressen og lenken, ikke bare visningsnavnet.",
+          "content": [
+            {
+              "emailId": 1,
+              "sender": "Roblox-Support <noreply@roblox-verifikasjon.net>",
+              "title": "Sikkerhetsvarsel: Noen har logget inn på din konto",
+              "text": "Hei! Vi har sett en ny pålogging på din konto. Hvis dette ikke var deg, må du logge inn her for å sikre kontoen.",
+              "link": "https://roblox.com-sikkerhet.co/login",
+              "isPhishing": true,
+              "suspiciousItems": [
+                { "field": "sender", "reason": "Ekte Roblox sender fra @roblox.com, ikke @roblox-verifikasjon.net" },
+                { "field": "link", "reason": "Lenken later som om den er fra Roblox, men er en helt annen nettside" }
+              ],
+              "options": [
+                { "text": "Trykke på lenken og endre passord raskt", "isCorrect": false },
+                { "text": "Gå inn på roblox.com selv i nettleseren for å sjekke", "isCorrect": true },
+                { "text": "Svare på e-posten og spørre hvem som logget inn", "isCorrect": false }
+              ],
+              "explanation": "Svindlere later som de er fra kjente spill som Roblox. Lenken 'roblox.com-sikkerhet.co' er ikke det samme som 'roblox.com'. Gå alltid direkte til ekte nettside i stedet for å klikke på lenker i e-poster."
+            },
+            {
+              "emailId": 2,
+              "sender": "laerer.berg@osloskole.no",
+              "title": "Lekser til fredag",
+              "text": "Hei alle! Til fredag skal dere lese side 45-52 i matematikkboka og gjøre oppgave 3 og 4. Ha en fin kveld! Hilsen Lærer Berg",
+              "isPhishing": false,
+              "suspiciousItems": [],
+              "options": [
+                { "text": "Notere leksene og lukke e-posten", "isCorrect": true },
+                { "text": "Slette e-posten og late som jeg aldri fikk den", "isCorrect": false },
+                { "text": "Anmelde læreren til politiet", "isCorrect": false }
+              ],
+              "explanation": "Dette er en ekte e-post fra læreren din. Adressen slutter på @osloskole.no, innholdet er saklig og det er ingen mistenkelige lenker. Slike e-poster er trygge å lese og svare på."
+            },
+            {
+              "emailId": 3,
+              "sender": "premie@gavekort-gratis.com",
+              "title": "Du er valgt ut til å motta et gavekort på 500 kr!",
+              "text": "Gratulerer! Du er en av de utvalgte som har vunnet et gavekort. Klikk her og skriv inn kortinformasjonen din for å motta gavekortet umiddelbart.",
+              "link": "http://gavekort-krav.ru/hent-din-premie",
+              "isPhishing": true,
+              "suspiciousItems": [
+                { "field": "sender", "reason": "Ukjent avsender, ingen kjent butikk heter 'gavekort-gratis.com'" },
+                { "field": "text", "reason": "Ber om kortinformasjon, det gjør aldri ekte firmaer via e-post!" },
+                { "field": "link", "reason": "Lenken slutter på .ru (Russland) og ser ikke ut som en norsk nettbutikk" }
+              ],
+              "options": [
+                { "text": "Fylle inn mamma sin kortinformasjon for å få gavekort", "isCorrect": false },
+                { "text": "Slette e-posten og ikke klikke på noe", "isCorrect": true },
+                { "text": "Sende lenken videre til alle vennene mine", "isCorrect": false }
+              ],
+              "explanation": "Ingen seriøs butikk ber deg skrive inn kortinformasjon via en e-postlenke. Legg merke til at lenken slutter på .ru, det er ikke en norsk nettadresse. Dette er svindel."
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "taskType": "EMAIL_DETECTOR",
+          "description": "Tre e-poster venter. En fra skolen, en fra en venn, og en prøver å lure deg. Hvem er hvem?",
+          "explanation": "Selv troverdige avsendere kan være falske. Sjekk alltid hva e-posten ber deg om, og spør en voksen hvis du er usikker.",
+          "content": [
+            {
+              "emailId": 1,
+              "sender": "Rektor (Skole-Norge) <rektor.hansen@skole-epost.no>",
+              "title": "Viktig undersøkelse for alle elever",
+              "text": "Hei. Vi trenger at alle elever svarer på en undersøkelse. Du må skrive inn fullt navn, adresse og telefonnummer til foreldre.",
+              "link": "https://skjema-undersokelse.no/elev-info",
+              "isPhishing": true,
+              "suspiciousItems": [
+                { "field": "sender", "reason": "Ekte skole-eposter slutter vanligvis på .kommune.no, ikke .no" },
+                { "field": "text", "reason": "Skolen vil aldri be om hjemmeadresse og telefonnummer via en enkel e-post" },
+                { "field": "link", "reason": "Skolen bruker egne systemer, ikke ukjente skjema-nettsider" }
+              ],
+              "options": [
+                { "text": "Svare på undersøkelsen siden rektor spør", "isCorrect": false },
+                { "text": "Bare svare på det jeg har lyst til å dele", "isCorrect": false },
+                { "text": "Vise e-posten til en voksen og spørre om råd", "isCorrect": true }
+              ],
+              "explanation": "Selv om det ser ut som det kommer fra rektor, vil skolen aldri be om så mye personlig informasjon via en ukjent lenke. Når du er usikker, spør alltid en voksen du stoler på."
+            },
+            {
+              "emailId": 2,
+              "sender": "nyhetsbrev@osloskole.no",
+              "title": "Ukens nyhetsbrev fra skolen",
+              "text": "Hei! Denne uken hadde vi besøk av en idrettsutøver som snakket om viktigheten av trening og fair play. Neste fredag er det planleggingsdag, ingen skole. God helg til alle!",
+              "isPhishing": false,
+              "suspiciousItems": [],
+              "options": [
+                { "text": "Lese nyhetsbrevet og notere fridagen", "isCorrect": true },
+                { "text": "Slette e-posten uten å lese", "isCorrect": false },
+                { "text": "Aldri lese e-poster fra skolen", "isCorrect": false }
+              ],
+              "explanation": "Dette er et trygt nyhetsbrev fra skolen. Adressen slutter på @osloskole.no, innholdet er informativt, og det er ingen lenker som ber om personlig informasjon."
+            },
+            {
+              "emailId": 3,
+              "sender": "support@windows-hjelp-norge.net",
+              "title": "VIKTIG: Datamaskinen din har virus!",
+              "text": "Vi har oppdaget et alvorlig virus på datamaskinen din. Ring oss på 815 12 345 umiddelbart eller klikk lenken for å fjerne viruset. Ikke vent, det haster!",
+              "link": "http://fjern-virus-na.xyz/last-ned",
+              "isPhishing": true,
+              "suspiciousItems": [
+                { "field": "sender", "reason": "Microsoft og Windows kontakter deg aldri uoppfordret via e-post" },
+                { "field": "text", "reason": "Skaper frykt og tidspress ('det haster!') der er et typisk svindeltrekk" },
+                { "field": "link", "reason": ".xyz er ikke en pålitelig adresse for datahjelp" }
+              ],
+              "options": [
+                { "text": "Ringe nummeret raskt for å fikse viruset", "isCorrect": false },
+                { "text": "Klikke på lenken for å last ned virusfjerning", "isCorrect": false },
+                { "text": "Ignorere e-posten og spørre en voksen om hjelp", "isCorrect": true }
+              ],
+              "explanation": "Ingen seriøse dataselskaper sender uoppfordrede e-poster om virus. Frykt og hastverk brukes bevisst for å få deg til å handle uten å tenke. Spør alltid en voksen!"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "stopId": 2,
+      "name": "Fotografen",
+      "title": "Lær å oppdage ekte, KI og manipulerte bilder",
+      "text": "Datatyven prøver å lure deg med falske bilder. Din jobb er å være bilde detektiv. Se nøye på detaljer, finn spor og bestem om bildet er ekte, KI-generert eller manipulert.",
+      "levels": [
+        {
+          "level": 1,
+          "taskType": "IMAGE_AUTH",
+          "description": "Undersøk tre bilder. Finn spor, vurder detaljene og bestem om bildene er ekte eller KI-genererte.",
+          "explanation": "Når du undersøker et bilde, bør du ikke stole på førsteinntrykket. Se nøye på ansikt, kropp, små detaljer, lys, bakgrunn og tekst før du bestemmer deg.",
+          "notebookTip": "Se alltid etter konkrete spor i et bilde. Ansikt, hender, bakgrunn, lys og små detaljer kan avsløre om et bilde er ekte eller KI-generert.",
+          "content": [
+            {
+              "img": "Image1-AI.jpg",
+              "title": "Bilde 1",
+              "scenario": "Dette bildet ser kanskje ekte ut ved første blikk. Bruk lupen og finn spor før du svarer.",
+              "clueZones": [
+                {
+                  "id": "zone1",
+                  "x": 51,
+                  "y": 28,
+                  "radius": 14,
+                  "label": "Ansikt eller kropp",
+                  "hint": "Se nøye alltid på ansiktet og kroppens proporsjoner."
+                },
+                {
+                  "id": "zone2",
+                  "x": 55,
+                  "y": 72,
+                  "radius": 14,
+                  "label": "Hender og detaljer",
+                  "hint": "Se nøye på hender eller andre små detaljer."
+                }
+              ],
+              "typeOptions": [
+                { "text": "Ekte", "isCorrect": false },
+                { "text": "KI-generert", "isCorrect": true },
+                { "text": "Manipulert", "isCorrect": false }
+              ],
+              "reasonOptions": [
+                {
+                  "text": "Detaljer ser unaturlige eller ulogiske ut",
+                  "isCorrect": true
+                },
+                {
+                  "text": "Bildet ser ut med naturlig lys",
+                  "isCorrect": false
+                },
+                {
+                  "text": "Bakgrunnen ser naturlig ut",
+                  "isCorrect": false
+                }
+              ]
+            },
+            {
+              "img": "Image2-real.png",
+              "title": "Bilde 2",
+              "scenario": "Dette bildet ser rolig og naturlig ut. Undersøk det likevel nøye før du bestemmer deg.",
+              "clueZones": [
+                {
+                  "id": "zone1",
+                  "x": 25,
+                  "y": 85,
+                  "radius": 14,
+                  "label": "Hender eller ansikt",
+                  "hint": "Se nøye på hender eller andre små detaljer. Formen og antallet bør være riktig."
+                },
+                {
+                  "id": "zone2",
+                  "x": 74,
+                  "y": 18,
+                  "radius": 14,
+                  "label": "Bakgrunn og detaljer",
+                  "hint": "Her ser detaljene ut til å passe godt sammen med resten av bildet."
+                }
+              ],
+              "typeOptions": [
+                { "text": "Ekte", "isCorrect": true },
+                { "text": "KI-generert", "isCorrect": false },
+                { "text": "Manipulert", "isCorrect": false }
+              ],
+              "reasonOptions": [
+                {
+                  "text": "Hender, bakgrunn og detaljer ser naturlig ut",
+                  "isCorrect": true
+                },
+                {
+                  "text": "Flere detaljer ser unaturlige ut",
+                  "isCorrect": false
+                },
+                {
+                  "text": "Bare bakgrunnen ser naturlig ut",
+                  "isCorrect": false
+                }
+              ]
+            },
+            {
+              "img": "Image3-AI.jpg",
+              "title": "Bilde 3",
+              "scenario": "Dette bildet kan virke troverdig, men du må undersøke det nøye før du svarer.",
+              "clueZones": [
+                {
+                  "id": "zone1",
+                  "x": 66,
+                  "y": 72,
+                  "radius": 12,
+                  "label": "Hender og detaljer",
+                  "hint": "Se nøye på hånden eller andre små detaljer. Er formen riktig?"
+                },
+                {
+                  "id": "zone2",
+                  "x": 73,
+                  "y": 28,
+                  "radius": 11,
+                  "label": "Lue og hår",
+                  "hint": "Se på lua og håret. Detaljene henger ikke naturlig sammen"
+                }
+              ],
+              "typeOptions": [
+                { "text": "Ekte", "isCorrect": false },
+                { "text": "KI-generert", "isCorrect": true },
+                { "text": "Manipulert", "isCorrect": false }
+              ],
+              "reasonOptions": [
+                {
+                  "text": "Detaljer ser unaturlige eller ulogiske ut",
+                  "isCorrect": true
+                },
+                {
+                  "text": "Bildet ser ut med naturlig lys",
+                  "isCorrect": false
+                },
+                {
+                  "text": "Bakgrunnen ser naturlige ut",
+                  "isCorrect": false
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "taskType": "IMAGE_AUTH",
+          "description": "Undersøk bildene og bestem om de er ekte eller manipulerte.",
+          "explanation": "Et manipulert bilde kan være et ekte bilde der noe er lagt til, fjernet eller flyttet. Se etter kanter, bakgrunn, lys og detaljer som ikke passer helt sammen.",
+          "notebookTip": "Et manipulert bilde er ikke alltid helt falskt. Det kan være et ekte bilde som er endret. Se etter ting som virker lagt til, flyttet eller ikke passer med resten av bildet.",
+          "content": [
+            {
+              "img": "Image4-mani.png",
+              "title": "Bilde 1",
+              "scenario": "Se nøye på elefanten og bakgrunnen. Virker alt naturlig, eller er bildet endret?",
+              "clueZones": [
+                {
+                  "id": "zone1",
+                  "x": 52,
+                  "y": 28,
+                  "radius": 12,
+                  "label": "Kropp og detaljer",
+                  "hint": "Se på kroppen og detaljene. Passer alt naturlig sammen?"
+                },
+                {
+                  "id": "zone2",
+                  "x": 60,
+                  "y": 30,
+                  "radius": 12,
+                  "label": "Bakgrunn og lys",
+                  "hint": "Se på bakgrunnen og lyset. Lagt noe til eller endret?"
+                }
+              ],
+              "typeOptions": [
+                { "text": "Ekte", "isCorrect": false },
+                { "text": "Manipulert", "isCorrect": true }
+              ],
+              "reasonOptions": [
+                { "text": "Noe virker lagt til eller endret", "isCorrect": true },
+                { "text": "Detaljene ser naturlige ut", "isCorrect": false },
+                { "text": "Alt passer godt sammen", "isCorrect": false }
+              ]
+            },
+            {
+              "img": "Image5-real.png",
+              "title": "Bilde 2",
+              "scenario": "Dette bildet ser ut som et vanlig dyrebilde. Undersøk detaljene før du svarer.",
+              "clueZones": [
+                {
+                  "id": "zone1",
+                  "x": 52,
+                  "y": 28,
+                  "radius": 12,
+                  "label": "Kropp",
+                  "hint": "Se på kroppen og proporsjonene. Ser de naturlige ut?"
+                },
+                {
+                  "id": "zone2",
+                  "x": 95,
+                  "y": 23,
+                  "radius": 12,
+                  "label": "Bakgrunn",
+                  "hint": "Se på lys og bakgrunn. Passer alt naturlig sammen?"
+                }
+              ],
+              "typeOptions": [
+                { "text": "Ekte", "isCorrect": true },
+                { "text": "Manipulert", "isCorrect": false }
+              ],
+              "reasonOptions": [
+                { "text": "Detaljene ser naturlige ut", "isCorrect": true },
+                { "text": "Noe virker lagt til eller endret", "isCorrect": false },
+                { "text": "Bakgrunnen passer ikke", "isCorrect": false }
+              ]
+            },
+            {
+              "img": "Image6-real.jpg",
+              "title": "Bilde 3",
+              "scenario": "Se på fuglene og bakgrunnen. Hører de naturlig sammen?",
+              "clueZones": [
+                {
+                  "id": "zone1",
+                  "x": 45,
+                  "y": 69,
+                  "radius": 14,
+                  "label": "Fugler",
+                  "hint": "Se på fuglene. Ser form og plassering naturlig ut?"
+                },
+                {
+                  "id": "zone2",
+                  "x": 70,
+                  "y": 42,
+                  "radius": 14,
+                  "label": "Bakgrunn",
+                  "hint": "Se på bakgrunnen. Passer den naturlig med fuglene?"
+                }
+              ],
+              "typeOptions": [
+                { "text": "Ekte", "isCorrect": true },
+                { "text": "Manipulert", "isCorrect": false }
+              ],
+              "reasonOptions": [
+                { "text": "Motiv og bakgrunn passer sammen", "isCorrect": true },
+                { "text": "Noe virker lagt til eller endret", "isCorrect": false },
+                { "text": "Fargene passer ikke sammen", "isCorrect": false }
+              ]
+            },
+            {
+              "img": "Image7-mani.png",
+              "title": "Bilde 4",
+              "scenario": "Dette bildet kan se fint ut først. Se nøye på forholdet mellom fuglene og bakgrunnen.",
+              "clueZones": [
+                {
+                  "id": "zone1",
+                  "x": 54,
+                  "y": 72,
+                  "radius": 12,
+                  "label": "Fugler",
+                  "hint": "Se på fuglene. Virker de naturlig plassert i bildet?"
+                },
+                {
+                  "id": "zone2",
+                  "x": 72,
+                  "y": 36,
+                  "radius": 12,
+                  "label": "Blomsterbakgrunn",
+                  "hint": "Se på bakgrunnen. Passer den naturlig med motivet?"
+                }
+              ],
+              "typeOptions": [
+                { "text": "Ekte", "isCorrect": false },
+                { "text": "Manipulert", "isCorrect": true }
+              ],
+              "reasonOptions": [
+                { "text": "Noe virker lagt til eller endret", "isCorrect": true },
+                { "text": "Motiv og bakgrunn passer sammen", "isCorrect": false },
+                { "text": "Alt ser naturlig ut", "isCorrect": false }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "taskType": "IMAGE_AUTH",
+          "description": "Nå skal du bruke alt du har lært. Bestem om bildene er ekte, KI-genererte eller manipulerte.",
+          "explanation": "Ekte, KI-generert og manipulert betyr ikke det samme. Et KI-bilde er laget kunstig, mens et manipulert bilde kan være et ekte bilde som er endret.",
+          "notebookTip": "Når du vurderer bilder, spør deg selv: Er bildet ekte? Er det laget av KI? Eller er et ekte bilde blitt endret?",
+          "content": [
+            {
+              "img": "Image8-AI.png",
+              "title": "Bilde 1",
+              "scenario": "Undersøk bildet og velg den beste konklusjonen.",
+              "clueZones": [],
+              "typeOptions": [
+                { "text": "Ekte", "isCorrect": false },
+                { "text": "KI-generert", "isCorrect": true },
+                { "text": "Manipulert", "isCorrect": false }
+              ],
+              "reasonOptions": [
+                { "text": "Detaljene ser naturlige ut", "isCorrect": false },
+                { "text": "Noe ser unaturlig ut", "isCorrect": true },
+                { "text": "Noe virker lagt til eller endret", "isCorrect": false }
+              ]
+            },
+            {
+              "img": "Image9-mani.jpg",
+              "title": "Bilde 2",
+              "scenario": "Undersøk bildet nøye og bestem hva det er.",
+              "clueZones": [],
+              "typeOptions": [
+                { "text": "Ekte", "isCorrect": false },
+                { "text": "KI-generert", "isCorrect": false },
+                { "text": "Manipulert", "isCorrect": true }
+              ],
+              "reasonOptions": [
+                { "text": "Noe ser unaturlig ut", "isCorrect": false },
+                { "text": "Detaljene ser naturlige ut", "isCorrect": false },
+                { "text": "Noe virker lagt til eller endret", "isCorrect": true }
+              ]
+            },
+            {
+              "img": "Image10-real.png",
+              "title": "Bilde 3",
+              "scenario": "Undersøk bildet nøye og bestem hva det er.",
+              "clueZones": [],
+              "typeOptions": [
+                { "text": "Ekte", "isCorrect": true },
+                { "text": "KI-generert", "isCorrect": false },
+                { "text": "Manipulert", "isCorrect": false }
+              ],
+              "reasonOptions": [
+                { "text": "Noe virker lagt til eller endret", "isCorrect": false },
+                { "text": "Detaljene ser naturlige ut", "isCorrect": true },
+                { "text": "Hele bildet ser kunstig laget ut", "isCorrect": false }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "stopId": 3,
+      "name": "DataSenteret",
+      "title": "Final boss: Datasentret",
+      "text": "Detektiv, du har vært en verdig motstander... \n\nMen jeg går ikke ned så lett! \nMoahahaha!",
+      "img": "boss_laugh.svg",
+      "levels": [
+        {
+          "level": 1,
+          "taskType": "NEWS_SORTING",
+          "description": "Stopp Datatyvens useriøse artikler og click-bait!",
+          "explanation": "Bruken av 'hemmelig rapport' er et varselstegn. Ekte forskning er åpen og etterrettelig.",
+          "content": [
+            {
+              "title": "Hemmelig rapport avslører: Melk er egentlig skadelig for skjelettet.",
+              "isCorrect": false,
+              "explanation": "Bruken av 'hemmelig rapport' er et varselstegn. Ekte forskning er åpen og etterrettelig."
+            },
+            {
+              "title": "Sjokk-video: Denne vanlige frukten kan kurere kreft på 24 timer!",
+              "isCorrect": false,
+              "explanation": "Bruk av ord som 'sjokk-video' og påstander om mirakelkurer på ekstremt kort tid er typiske kjennetegn på klikkagn og desinformasjon."
+            },
+            {
+              "title": "Statistisk sentralbyrå: Kraftig nedgang i antall røykerne de siste ti årene.",
+              "isCorrect": true,
+              "explanation": "Her oppgis en troverdig kilde (SSB) og nøytrale fakta som kan sjekkes."
+            },
+            {
+              "title": "Folkehelseinstituttet: Flere tilfeller av influensa enn normalt denne sesongen.",
+              "isCorrect": true,
+              "explanation": "Meldingen refererer til en faginstans (FHI) og omhandler et rimelig og observerbart fenomen uten sensasjonalistisk språk."
+            },
+            {
+              "title": "Eksperter raser: Myndighetene skjuler sannheten om hva som egentlig finnes i drikkevannet.",
+              "isCorrect": false,
+              "explanation": "Vage referanser til 'eksperter' kombinert med konspirasjonsteorier om at noe holdes skjult, er klassiske tegn på upålitelige kilder."
+            },
+            {
+              "title": "Norges Bank hever styringsrenten til 4,5 prosent for å dempe prisveksten.",
+              "isCorrect": true,
+              "explanation": "Dette er en konkret nyhet med en navngitt, ansvarlig institusjon og en logisk begrunnelse som kan verifiseres i flere medier."
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "taskType": "EMAIL_SORTING",
+          "description": "Datatyven sprer phishing! Sorter e-postene lynraskt.",
+          "explanation": "Sjekk alltid avsenderadressen. 'Instagram-Security' på en rar adresse er svindel.",
+          "content": [
+            {
+              "title": "FRA: Instagram-Security | Du har blitt hacket. Klikk her!",
+              "isCorrect": false,
+              "explanation": "Sjekk alltid avsenderadressen. 'Instagram-Security' på en rar adresse er svindel."
+            },
+            {
+              "title": "FRA: Mamma | Husk å ta med gymtøy i morgen!",
+              "isCorrect": true,
+              "explanation": "Dette er en personlig melding uten mistenkelige lenker eller krav."
+            },
+            {
+              "title": "FRA: Emil | Bursdagsinvitasjon!",
+              "isCorrect": true,
+              "explanation": "Dette er en vanlig bursdagsinvitasjon fra en kompis."
+            },
+            {
+              "title": "FRA: Lotto-online | Du vant 1 000 000kr!",
+              "isCorrect": false,
+              "explanation": "For godt til å være sant... dessverre"
+            },
+            {
+              "title": "FRA: Sikk3rhet | Passordet ditt ble lekket, klikk her for å lage nytt.",
+              "isCorrect": false,
+              "explanation": "Sikk3rhet var et uvanlig navn på en avsender..."
+            },
+            {
+              "title": "FRA: Lisa P. | Frist for matte lekse er på fredag",
+              "isCorrect": true,
+              "explanation": "Dette er en vanlig melding fra læreren."
+            },
+            {
+              "title": "FRA: Prins | Send penger, så får du dobbelt tilbake",
+              "isCorrect": false,
+              "explanation": "For godt til å være sant... dessverre"
+            },
+            {
+              "title": "FRA: Lego.dk | Takk for din bestilling!",
+              "isCorrect": true,
+              "explanation": "Helt vanlig. Lego takker deg for din bestilling. Lek i vei!"
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "taskType": "IMAGE_DETECTOR",
+          "description": "Finn 6 KI-feil i bildet!",
+          "explanation": "KI-bilder har ofte ulogiske detaljer som flere haler eller feil proporsjoner.",
+          "content": [
+            {
+              "mainImage": "boss_flawed_img.png",
+              "errors": [
+                { "id": "err1", "x": 8, "y": 65, "explanation": "Katt med flere haler" },
+                { "id": "err2", "x": 43, "y": 79, "explanation": "Hund med flere ben" },
+                { "id": "err3", "x": 50, "y": 45, "explanation": "Enhjørning horn" },
+                { "id": "err4", "x": 88, "y": 71, "explanation": "Geit med hånd" },
+                { "id": "err5", "x": 91, "y": 23, "explanation": "Eple i lufta" },
+                { "id": "err6", "x": 65, "y": 36, "explanation": "Katt med mange ben" },
+                { "id": "err7", "x": 63, "y": 86, "explanation": "Håndtak sitte feil" },
+                { "id": "err8", "x": 30, "y": 42, "explanation": "Sklie slutter feil" }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 4,
+          "taskType": "FINAL_BOSS_MULTI",
+          "description": "Finalen: Datatyvens siste angrep.",
+          "explanation": "Du må undersøke alt før du handler.",
+          "content": {
+            "scenarioTitle": "Datatyvens siste angrep",
+            "scenarioText": "Du får en melding som ser ut til å komme fra skolen. Hvordan kan du være sikker på at dette er en ekte melding?",
+            "bossProgressText": "Siste kamp. Nå må du bruke alt du har lært.",
+            "introTitle": "Final boss: Datatyvens siste angrep",
+            "introText": "Datatyven prøver nå å lure deg med alt på en gang: e-post, bilder, lenke og fristende belønning. Bruk alt du har lært og avslør fellen før tiden går ut.",
+            "miniChallenges": [
+              {
+                "type": "email",
+                "title": "Undersøk e-posten",
+                "question": "Hva er mest mistenkelig i denne e-posten?",
+                "content": {
+                  "sender": "konkurranse@trd-skoleportal.com",
+                  "subject": "Bli med i skolens nye spillapp – få 100 bonuspoeng og vinn en sykkel!",
+                  "body": "Hei elev! Skolen har laget en ny spillapp for elever. Registrer deg før kl. 12:00 for å få bonuspoeng ved oppstart og mulighet til å vinne en sykkel i trekningen. For å delta må du opprette konto via lenken under."
+                },
+                "options": [
+                  { "text": "Den handler om skolen", "isCorrect": false },
+                  { "text": "Den lover premie og ber deg handle raskt", "isCorrect": true },
+                  { "text": "Den bruker et hyggelig språk", "isCorrect": false },
+                  { "text": "Den nevner en app", "isCorrect": false }
+                ],
+                "explanation": "Premier og tidspress er vanlige triks for å få deg til å handle raskt."
+              },
+              {
+                "type": "link",
+                "title": "Undersøk lenken",
+                "question": "Hva bør du sjekke med lenken?",
+                "content": {
+                  "linkText": "www.trondheim-skoleportal.com/nettdetektivene-bonus"
+                },
+                "options": [
+                  { "text": "Klikke på det for å sjekke hva den handler om.", "isCorrect": false },
+                  { "text": "Om nettadressen faktisk tilhører skolen eller en trygg skoleportal.", "isCorrect": true },
+                  { "text": "Den inneholder skolens navn og man kan stole på det.", "isCorrect": false },
+                  { "text": "Den ser ryddig ut", "isCorrect": false }
+                ],
+                "explanation": "Bare fordi en lenke ser troverdig ut betyr det ikke at den er ekte."
+              },
+              {
+                "type": "image",
+                "title": "Undersøk bildet",
+                "question": "Hvorfor beviser ikke bildet at e-posten er ekte?",
+                "content": {
+                  "imageUrl": "final-boss-warning.png",
+                  "caption": "Meldingen viser et bilde av skolen og appen for å virke mer troverdig."
+                },
+                "options": [
+                  { "text": "Fordi skolen vises i bildet", "isCorrect": false },
+                  { "text": "Fordi dette bildet ser KI generert ut", "isCorrect": false },
+                  { "text": "Fordi et ekte bilde av en skole kan finnes på nettet og brukes i en falsk e-post.", "isCorrect": true },
+                  { "text": "Fordi det er ikke relatert med hva inneholder i e-posten.", "isCorrect": false }
+                ],
+                "explanation": "Bilder og profesjonelt design kan brukes for å få svindel til å se ekte ut."
+              }
+            ],
+            "finalQuestion": {
+              "question": "Hva er det tryggeste du bør gjøre?",
+              "options": [
+                { "text": "Trykke på lenken raskt for å få bonuspoengene før klokken 12.", "isCorrect": false },
+                { "text": "Åpne lenken og se hva som skjer, men vente med å skrive inn informasjon.", "isCorrect": false },
+                { "text": "Sjekke avsenderadressen og lenken nøye, og spørre en lærer eller en voksen før jeg gjør noe.", "isCorrect": true },
+                { "text": "Videresende meldingen til venner så de også kan være med i trekningen.", "isCorrect": false }
+              ]
+            },
+            "successTitle": "Du beseiret Datatyven!",
+            "successSubtitle": "Du gjennomskuet hele fellen.",
+            "successMainText": "Du lot deg ikke lure av premie, fine bilder og tidspress.",
+            "errorTitle": "Datatyven lurte deg denne gangen...",
+            "errorSubtitle": "I finalen må du oppdage flere faresignaler samtidig.",
+            "errorTipText": "Meldingen virker profesjonell, men den bruker tidspress, premie og en mistenkelig lenke. Bilder og skolens navn alene betyr ikke at meldingen er ekte.",
+            "noteText": "Du har fullført final boss og fått en spesiell belønning!",
+            "notebookTip": "Selv om en melding ser profesjonell ut og bruker bilder fra skolen, må du alltid sjekke avsender, lenke og innhold kritisk."
+          }
+        }
+      ]
+    }
+  ]
+}
