@@ -8,6 +8,7 @@ import edu.ntnu.idi.idatt.idatt2106_2026_09.repository.managment.UserRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
+import org.springframework.test.context.jdbc.Sql;
 
 import java.util.UUID;
 
@@ -17,14 +18,19 @@ import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
  * Repository tests for {@link UserRepository}.
  * Verifies school-scoped user lookups and counting queries.
  */
-@DataJpaTest
+@DataJpaTest(properties = {
+        "spring.flyway.enabled=false",
+        "spring.jpa.hibernate.ddl-auto=create-drop"
+})
+@Sql(scripts = "/db.migration/h2-notebook-defaults.sql",
+        executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
 class UserRepositoryTest {
 
     @Autowired
     private UserRepository userRepository;
 
     @Autowired
-    private SchoolRepository organizationRepository;
+    private SchoolRepository schoolRepository;
 
     /**
      * Verifies that a user can be found by school and username.
@@ -76,7 +82,7 @@ class UserRepositoryTest {
     private School saveSchool(String name) {
         School school = new School();
         school.setSchoolName(name + "-" + UUID.randomUUID());
-        return organizationRepository.saveAndFlush(school);
+        return schoolRepository.saveAndFlush(school);
     }
 
     /**

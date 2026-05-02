@@ -48,8 +48,6 @@ class GameProgressServiceTest {
 
         user = new User();
         user.setUsername("pupil1");
-
-        when(jdbcTemplate.queryForObject(anyString(), eq(Integer.class), eq("pupil1"))).thenReturn(0);
     }
 
     /**
@@ -228,9 +226,10 @@ class GameProgressServiceTest {
     private void prepareFinalBossForLastTask(GameSession session) {
         var finalBoss = session.getStopPoints().get(3);
         finalBoss.unlock();
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < 3; i++) {
             finalBoss.getTasks().get(i).unlock();
             finalBoss.getTasks().get(i).complete();
         }
+        finalBoss.getTasks().get(3).unlock();
     }
 }

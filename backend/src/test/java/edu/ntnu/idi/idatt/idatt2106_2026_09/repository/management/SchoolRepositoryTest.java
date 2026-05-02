@@ -5,6 +5,7 @@ import edu.ntnu.idi.idatt.idatt2106_2026_09.repository.managment.SchoolRepositor
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
+import org.springframework.test.context.jdbc.Sql;
 
 import java.util.List;
 
@@ -14,7 +15,12 @@ import static org.assertj.core.api.Assertions.assertThat;
  * Repository tests for {@link SchoolRepository}.
  * Verifies school lookup, existence checks, and ordered listing.
  */
-@DataJpaTest
+@DataJpaTest(properties = {
+        "spring.flyway.enabled=false",
+        "spring.jpa.hibernate.ddl-auto=create-drop"
+})
+@Sql(scripts = "/db.migration/h2-notebook-defaults.sql",
+        executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
 class SchoolRepositoryTest {
 
     @Autowired
