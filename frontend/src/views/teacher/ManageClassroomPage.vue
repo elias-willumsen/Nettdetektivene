@@ -43,6 +43,9 @@ const pupilToRemove = ref<ClassroomMember | null>(null)
 const teacherUsername = ref('')
 const pupilUsername = ref('')
 const title = ref('')
+const isEditing = ref(false)
+const editTitle = ref('')
+const editDescription = ref('')
 
 const isOnlyTeacher = computed(() => {
   return (
@@ -122,6 +125,34 @@ async function fetchClassroom() {
   }
 }
 
+function addPupilErrorMessage(err: unknown): string {
+  const status = (err as any)?.status
+  const msg: string = (err as any)?.message ?? ''
+  if (status === 404) return 'Finner ingen bruker med det brukernavnet.'
+  if (status === 409) return 'Brukeren er allerede i klasserommet.'
+  if (status === 400) {
+    if (msg.includes('TEACHER role and cannot be added as a pupil'))
+      return 'Brukeren er lærer og kan ikke legges til som elev.'
+    if (msg.includes('does not belong to school'))
+      return 'Brukeren tilhører ikke din skole.'
+  }
+  return 'Kunne ikke legge til elev. Prøv igjen.'
+}
+
+function addTeacherErrorMessage(err: unknown): string {
+  const status = (err as any)?.status
+  const msg: string = (err as any)?.message ?? ''
+  if (status === 404) return 'Finner ingen bruker med det brukernavnet.'
+  if (status === 409) return 'Brukeren er allerede i klasserommet.'
+  if (status === 400) {
+    if (msg.includes('does not have the TEACHER role'))
+      return 'Brukeren er ikke lærer og kan ikke legges til som medlærer.'
+    if (msg.includes('does not belong to school'))
+      return 'Brukeren tilhører ikke din skole.'
+  }
+  return 'Kunne ikke legge til medlærer. Prøv igjen.'
+}
+
 async function handleAddPupil() {
   const trimmedUsername = pupilUsername.value.trim()
 
@@ -139,7 +170,7 @@ async function handleAddPupil() {
     pupilUsername.value = ''
     notification.showNotification(`${trimmedUsername} lagt til i klasserommet`, 3000)
   } catch (err) {
-    notification.showNotification('Kunne ikke legge til elev. Sjekk at brukernavnet finnes.', 5000)
+    notification.showNotification(addPupilErrorMessage(err), 5000)
     console.error('Feil ved å legge til elev:', err)
   } finally {
     isSubmitting.value = false
@@ -163,10 +194,7 @@ async function handleAddTeacher() {
     teacherUsername.value = ''
     notification.showNotification(`${trimmedUsername} lagt til som medlærer`, 3000)
   } catch (err) {
-    notification.showNotification(
-      'Kunne ikke legge til medlærer. Sjekk at brukernavnet finnes.',
-      5000,
-    )
+    notification.showNotification(addTeacherErrorMessage(err), 5000)
     console.error('Feil ved å legge til medlærer:', err)
   } finally {
     isSubmitting.value = false
@@ -224,6 +252,40 @@ async function handleDeleteClassroom() {
   }
 }
 
+function startEditing() {
+  editTitle.value = classroom.value?.title ?? ''
+  editDescription.value = classroom.value?.description ?? ''
+  isEditing.value = true
+}
+
+function cancelEditing() {
+  isEditing.value = false
+}
+
+async function handleUpdateClassroom() {
+  const trimmed = editTitle.value.trim()
+  if (!trimmed) {
+    notification.showNotification('Klasseromsnavn er påkrevd', 3000)
+    return
+  }
+  isSubmitting.value = true
+  try {
+    const response = await classroomApi.update(classroomId, {
+      title: trimmed,
+      description: editDescription.value.trim() || undefined,
+    })
+    classroom.value = response.data
+    title.value = response.data.title
+    isEditing.value = false
+    notification.showNotification('Klasserommet er oppdatert', 3000)
+  } catch (err) {
+    const msg = (err as any)?.response?.data?.message
+    notification.showNotification(msg || 'Kunne ikke oppdatere klasserommet', 5000)
+  } finally {
+    isSubmitting.value = false
+  }
+}
+
 onMounted(() => {
   fetchClassroom()
 })
@@ -232,7 +294,31 @@ onMounted(() => {
 <template>
   <div class="manage-classroom-page">
     <header class="page-header">
-      <h1 v-if="title" class="page-title">{{ title }}</h1>
+      <div v-if="!isEditing" class="classroom-title-row">
+        <h1 v-if="title" class="page-title">{{ title }}</h1>
+        <button type="button" class="btn-edit-classroom" @click="startEditing">Rediger</button>
+      </div>
+      <form v-else class="edit-classroom-form" @submit.prevent="handleUpdateClassroom">
+        <input
+          v-model="editTitle"
+          type="text"
+          maxlength="50"
+          placeholder="Klasseromsnavn"
+          :disabled="isSubmitting"
+        />
+        <textarea
+          v-model="editDescription"
+          maxlength="500"
+          placeholder="Beskrivelse (valgfri)"
+          :disabled="isSubmitting"
+        ></textarea>
+        <div class="edit-classroom-actions">
+          <button type="button" @click="cancelEditing" :disabled="isSubmitting">Avbryt</button>
+          <button type="submit" :disabled="isSubmitting">
+            {{ isSubmitting ? 'Lagrer...' : 'Lagre' }}
+          </button>
+        </div>
+      </form>
       <BackButton :onClick="handleBack" />
     </header>
 
@@ -478,11 +564,103 @@ onMounted(() => {
   margin-bottom: 2rem;
 }
 
+.classroom-title-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+}
+
 .page-title {
   font-size: 28px;
   font-weight: 700;
   margin: 0;
   color: var(--teacher-text-primary);
+}
+
+.btn-edit-classroom {
+  padding: 0.3rem 0.9rem;
+  background-color: transparent;
+  color: var(--teacher-primary);
+  border: 1px solid var(--teacher-primary);
+  border-radius: var(--radius-md);
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-edit-classroom:hover {
+  background-color: var(--teacher-primary);
+  color: white;
+}
+
+.edit-classroom-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-width: 480px;
+  margin-bottom: 0.5rem;
+}
+
+.edit-classroom-form input,
+.edit-classroom-form textarea {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--teacher-border-card);
+  border-radius: var(--radius-md);
+  color: var(--teacher-text-primary);
+  background-color: white;
+  font-size: 1rem;
+}
+
+.edit-classroom-form input:focus,
+.edit-classroom-form textarea:focus {
+  outline: none;
+  border-color: var(--teacher-primary);
+}
+
+.edit-classroom-form textarea {
+  resize: vertical;
+  min-height: 80px;
+}
+
+.edit-classroom-actions {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.edit-classroom-actions button {
+  padding: 0.4rem 1.2rem;
+  border-radius: var(--radius-md);
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.edit-classroom-actions button[type='button'] {
+  background-color: transparent;
+  color: var(--teacher-text-secondary);
+  border: 1px solid var(--teacher-border-card);
+}
+
+.edit-classroom-actions button[type='button']:hover:not(:disabled) {
+  background-color: var(--teacher-bg-layout);
+}
+
+.edit-classroom-actions button[type='submit'] {
+  background-color: var(--teacher-btn-primary-bg);
+  color: white;
+  border: none;
+}
+
+.edit-classroom-actions button[type='submit']:hover:not(:disabled) {
+  background-color: var(--teacher-btn-primary-hover);
+}
+
+.edit-classroom-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 .loading {

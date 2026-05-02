@@ -148,10 +148,12 @@ public class ClassroomService {
      * @param request     payload containing the pupil's username
      * @param teacher     the authenticated teacher performing the action
      * @return the updated classroom as a response DTO
-     * @throws ClassroomNotFoundException       if the classroom does not exist
-     * @throws NotAClassroomTeacherException     if the actor is not a teacher in this classroom
-     * @throws UserNotFoundException             if no user exists with the given username
-     * @throws UserAlreadyInClassroomException  if the pupil is already enrolled
+     * @throws ClassroomNotFoundException            if the classroom does not exist
+     * @throws NotAClassroomTeacherException          if the actor is not a teacher in this classroom
+     * @throws UserNotFoundException                  if no user exists with the given username
+     * @throws UserIsTeacherException                 if the target user has the TEACHER role
+     * @throws UserNotInTeachersSchoolException       if the target user is not in the teacher's school
+     * @throws UserAlreadyInClassroomException        if the pupil is already enrolled
      */
     @Transactional
     public ClassroomResponse addPupil(UUID classroomId, AddUserRequest request, User teacher) {
@@ -159,6 +161,13 @@ public class ClassroomService {
         requireTeacher(classroom, teacher);
 
         User pupil = requireUser(request.username());
+        if (pupil.getRole() == SystemRole.TEACHER) {
+            throw new UserIsTeacherException(pupil.getUsername());
+        }
+        if (!pupil.getSchool().getSchoolId().equals(teacher.getSchool().getSchoolId())) {
+            throw new UserNotInTeachersSchoolException(
+                    pupil.getUsername(), teacher.getSchool().getSchoolName());
+        }
         if (classroom.getPupils().stream()
                 .anyMatch(s -> s.getUsername().equals(pupil.getUsername()))) {
             throw new UserAlreadyInClassroomException(pupil.getUsername(), classroomId);
@@ -194,11 +203,12 @@ public class ClassroomService {
      * @param request     payload containing the co-teacher's username
      * @param teacher     the authenticated teacher performing the action
      * @return the updated classroom as a response DTO
-     * @throws ClassroomNotFoundException       if the classroom does not exist
-     * @throws NotAClassroomTeacherException     if the actor is not a teacher in this classroom
-     * @throws UserNotFoundException             if no user exists with the given username
-     * @throws IllegalArgumentException          if the target user does not have the TEACHER role
-     * @throws UserAlreadyInClassroomException  if the co-teacher is already in the classroom
+     * @throws ClassroomNotFoundException            if the classroom does not exist
+     * @throws NotAClassroomTeacherException          if the actor is not a teacher in this classroom
+     * @throws UserNotFoundException                  if no user exists with the given username
+     * @throws UserIsNotATeacherException             if the target user does not have the TEACHER role
+     * @throws UserNotInTeachersSchoolException       if the target user is not in the teacher's school
+     * @throws UserAlreadyInClassroomException        if the co-teacher is already in the classroom
      */
     @Transactional
     public ClassroomResponse addTeacher(UUID classroomId, AddUserRequest request, User teacher) {
@@ -207,8 +217,11 @@ public class ClassroomService {
 
         User newTeacher = requireUser(request.username());
         if (newTeacher.getRole() != SystemRole.TEACHER) {
-            throw new IllegalArgumentException(
-                    "User '" + newTeacher.getUsername() + "' does not have the TEACHER role.");
+            throw new UserIsNotATeacherException(newTeacher.getUsername());
+        }
+        if (!newTeacher.getSchool().getSchoolId().equals(teacher.getSchool().getSchoolId())) {
+            throw new UserNotInTeachersSchoolException(
+                    newTeacher.getUsername(), teacher.getSchool().getSchoolName());
         }
         if (classroom.getTeachers().stream()
                 .anyMatch(t -> t.getUsername().equals(newTeacher.getUsername()))) {
