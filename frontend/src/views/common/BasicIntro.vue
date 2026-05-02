@@ -142,6 +142,19 @@ function addStep() {
     }
 }
 
+/**
+ *  Stops the intro
+ * 
+ */
+function clearSteps() {
+    mainCss.value = {
+            display: 'none',
+            PointerEvent: ''
+    }
+    stepIndex.value = 0
+    emit('close')
+}
+
 onMounted(() => {
     runStep()
 
@@ -157,7 +170,10 @@ onBeforeUnmount( () => {
 <template>
     <div class="IntroStep" :style="mainCss" id="IntroStepId">
         <img id="guidPic" :src="images[numb]" :style="imgStyle"/>
-        <div class="introTxt" :style="txtimgStyle"> {{ introTxt }}</div>
+        <div class="introTxt" :style="txtimgStyle"> {{ introTxt }}
+            <button @click="clearSteps">Stopp meg</button>
+        </div>
+        
     </div>
 </template>
 <style scoped>
@@ -172,9 +188,8 @@ onBeforeUnmount( () => {
     border-radius: 20%;
     z-index: 102;
 }
-button {
-    width: 200px;
-    height: auto;
+.introTxt button {
+    background: transparent;
 }
 .IntroStep{
     position: fixed;
