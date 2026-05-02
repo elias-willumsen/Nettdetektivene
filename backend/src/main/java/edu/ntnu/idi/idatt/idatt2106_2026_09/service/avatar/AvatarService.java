@@ -207,9 +207,11 @@ public class AvatarService {
 
     /**
      * Saves the equipped object for the user.
+     *
      * @param user the user to save the object for
      * @param avatar the avatar to save the object for
      * @param objectKey the key of the object to equip, or null to unequip
+     * @param profileProgress current score and reward progression for the user
      */
     private void saveEquippedObject(User user, UserAvatar avatar, String objectKey, ProfileProgress profileProgress) {
         if (objectKey == null) {
@@ -338,6 +340,15 @@ public class AvatarService {
         return value == null || value.isBlank() ? fallbackValue : value;
     }
 
+    /**
+     * Checks whether an avatar object is available to the user either by default,
+     * by reward level, or through explicit unlock inventory rows.
+     *
+     * @param asset candidate asset
+     * @param unlockedAssetIds explicit unlocked asset IDs for the user
+     * @param score current score used for reward-based unlock checks
+     * @return {@code true} when the object may be equipped by the user
+     */
     private boolean isObjectUnlockedForUser(AvatarAsset asset, Set<UUID> unlockedAssetIds, int score) {
         if (DEFAULT_OBJECT_KEY.equalsIgnoreCase(asset.getAssetKey())) {
             return true;
@@ -351,6 +362,12 @@ public class AvatarService {
         return unlockedAssetIds.contains(asset.getId());
     }
 
+    /**
+     * Resolves the reward level required for an object key, if the object is tied to progression.
+     *
+     * @param objectKey avatar object key
+     * @return required level, or {@code null} when the object is not reward-gated
+     */
     private Integer requiredLevelForObject(String objectKey) {
         return REWARD_RULES.stream()
                 .filter(rule -> rule.key().equalsIgnoreCase(objectKey))
@@ -359,6 +376,12 @@ public class AvatarService {
                 .orElse(null);
     }
 
+    /**
+     * Loads derived profile progression from task progress and keeps the persisted user score aligned.
+     *
+     * @param user authenticated user
+     * @return current derived profile progression
+     */
     private ProfileProgress syncProfileProgress(User user) {
         ProfileProgress profileProgress = loadProfileProgress(user.getUsername());
 
@@ -372,6 +395,12 @@ public class AvatarService {
         return profileProgress;
     }
 
+    /**
+     * Derives stop progress, score, level and next reward from the user's persisted task progress.
+     *
+     * @param username username to load progression for
+     * @return derived profile progression
+     */
     private ProfileProgress loadProfileProgress(String username) {
         List<AvatarStopProgressResponse> stopProgress = jdbcTemplate.query("""
                 SELECT
@@ -427,6 +456,12 @@ public class AvatarService {
         );
     }
 
+    /**
+     * Converts a reward level to the minimum score required to reach it.
+     *
+     * @param level reward level
+     * @return required score threshold
+     */
     private int requiredScoreForLevel(int level) {
         return Math.max(0, (level - 1) * XP_PER_LEVEL);
     }
@@ -441,10 +476,33 @@ public class AvatarService {
         }
     }
 
+    /**
+     * Progression rule for one unlockable reward object.
+     *
+     * @param key object key
+     * @param requiredLevel level at which the object becomes available
+     */
     private record RewardRule(String key, int requiredLevel) {}
 
+    /**
+     * Static metadata for one playable stop used as a fallback when no session exists yet.
+     *
+     * @param title stop title
+     * @param totalLevels number of tasks in the stop
+     */
     private record StopDefinition(String title, int totalLevels) {}
 
+    /**
+     * Derived profile progression returned from the current persisted game state.
+     *
+     * @param stopProgress progress per stop
+     * @param score total score
+     * @param currentLevel current level
+     * @param xpToNextLevel remaining XP to the next level
+     * @param xpProgressPercent current progress inside the level as a percentage
+     * @param nextRewardKey next reward object key
+     * @param nextRewardLevel level where the next reward unlocks
+     */
     private record ProfileProgress(
             List<AvatarStopProgressResponse> stopProgress,
             int score,

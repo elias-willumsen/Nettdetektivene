@@ -32,7 +32,11 @@ public class UserAvatarUnlockedAsset {
     @JoinColumn(name = "asset_id", nullable = false)
     private AvatarAsset asset;
 
-    /** Constructor with user and asset. */
+    /**
+     * Sets the owning user and keeps the embedded ID in sync.
+     *
+     * @param user owning user
+     */
     public void setUser(User user) {
         this.user = user;
         if (user != null) {
@@ -40,7 +44,11 @@ public class UserAvatarUnlockedAsset {
         }
     }
 
-    /** Constructor with user and asset. */
+    /**
+     * Sets the unlocked asset and keeps the embedded ID in sync.
+     *
+     * @param asset unlocked asset
+     */
     public void setAsset(AvatarAsset asset) {
         this.asset = asset;
         if (asset != null) {

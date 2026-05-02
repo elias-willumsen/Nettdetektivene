@@ -11,7 +11,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Configuration for backfilling user avatars and hat assets.
+ * Configuration for backfilling user avatars and starter avatar assets.
  */
 @Configuration
 public class AvatarBackfillConfig {
@@ -19,7 +19,8 @@ public class AvatarBackfillConfig {
   private static final String DEFAULT_OBJECT_KEY = "detective_hat";
 
   /**
-   * Backfills user avatars and hat assets.
+   * Registers an application runner that backfills missing avatar defaults at startup.
+   *
    * @param avatarBackfillService service
    * @return runner
    */
@@ -33,7 +34,7 @@ public class AvatarBackfillConfig {
   }
 
   /**
-   * Service for backfilling user avatars and hat assets.
+   * Service for backfilling user avatars and starter avatar assets.
    */
   @Configuration
   static class AvatarBackfillService {
@@ -45,7 +46,7 @@ public class AvatarBackfillConfig {
     }
 
     /**
-     * Backfills user avatars and hat assets.
+     * Backfills user avatars, starter unlocks and starter selections.
      */
     @Transactional
     public void backfill() {
@@ -93,7 +94,7 @@ public class AvatarBackfillConfig {
     }
 
     /**
-     * Inserts missing unlocked hat assets.
+     * Inserts missing unlocked starter assets.
      */
     private void insertMissingUnlockedStarterAssets() {
       var rows = jdbcTemplate.query("""
@@ -129,6 +130,9 @@ public class AvatarBackfillConfig {
       }
     }
 
+    /**
+     * Inserts missing starter equipment selections for users that already own the starter asset.
+     */
     private void insertMissingStarterSelections() {
       var rows = jdbcTemplate.query("""
                 SELECT user_avatars.id AS avatar_id,
@@ -189,11 +193,19 @@ public class AvatarBackfillConfig {
 
     /**
      * Value object for user asset row.
+     *
      * @param username username
      * @param assetId asset id
      */
     private record UserAssetRow(String username, byte[] assetId) {}
 
+    /**
+     * Value object for starter selection rows.
+     *
+     * @param avatarId avatar id
+     * @param assetTypeId asset type id
+     * @param assetId asset id
+     */
     private record AvatarSelectionRow(byte[] avatarId, byte[] assetTypeId, byte[] assetId) {}
   }
 }
