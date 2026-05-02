@@ -108,7 +108,9 @@ public class SecurityConfig {
         configuration.setAllowedOrigins(List.of(
                 "http://localhost",
                 "http://localhost:80",
-                "http://127.0.0.1"
+                "http://localhost:5173",
+                "http://127.0.0.1",
+                "http://127.0.0.1:5173"
         ));
 
         configuration.setAllowedMethods(List.of(
