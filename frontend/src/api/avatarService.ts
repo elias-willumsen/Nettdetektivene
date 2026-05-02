@@ -9,6 +9,12 @@ export interface AvatarObjectOption {
   equipped: boolean
 }
 
+export interface AvatarStopProgress {
+  title: string
+  completedLevels: number
+  totalLevels: number
+}
+
 export interface AvatarResponse {
   gender: AvatarGender
   skinColor: string
@@ -17,6 +23,13 @@ export interface AvatarResponse {
   clothingColor: string
   displayName: string
   equippedObjectKey: string | null
+  score: number
+  currentLevel: number
+  xpToNextLevel: number
+  xpProgressPercent: number
+  nextRewardKey: string | null
+  nextRewardLevel: number | null
+  stopProgress: AvatarStopProgress[]
   objects: AvatarObjectOption[]
 }
 

@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { onMounted, ref, computed } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import BackButton from '@/components/BackButton.vue'
 import BlurModal from '@/components/BlurModal.vue'
 import ConfirmationModal from '@/components/ConfirmationModal.vue'
 import { classroomApi, type Classroom, type ClassroomMember } from '@/api/classroomService'
+import { notebookApi, type PrivateNoteResponse } from '@/api/notebookService'
 import { useNotificationStore } from '@/stores/notification'
 import { useModalStore } from '@/stores/modal'
 import { useAuthStore } from '@/stores/auth'
@@ -26,6 +27,18 @@ const pupilMembers = ref<ClassroomMember[]>([])
 const isLoading = ref(false)
 const isSubmitting = ref(false)
 const selectedPupil = ref<ClassroomMember | null>(null)
+const pupilNotes = ref<PrivateNoteResponse[]>([])
+const notesLoading = ref(false)
+
+const pupilNotesByStop = computed(() => {
+  const groups = new Map<string, PrivateNoteResponse[]>()
+  for (const note of pupilNotes.value) {
+    const existing = groups.get(note.stopTitle) ?? []
+    existing.push(note)
+    groups.set(note.stopTitle, existing)
+  }
+  return groups
+})
 const pupilToRemove = ref<ClassroomMember | null>(null)
 const teacherUsername = ref('')
 const pupilUsername = ref('')
@@ -60,14 +73,25 @@ async function fetchMembers() {
   pupilMembers.value = pupilsResponse.data
 }
 
-function openPupilNotes(pupil: ClassroomMember) {
+async function openPupilNotes(pupil: ClassroomMember) {
   selectedPupil.value = pupil
+  notesLoading.value = true
+  pupilNotes.value = []
   modalStore.open(notesModalId)
+  try {
+    const { data } = await notebookApi.getStudentPrivateNotes(pupil.username)
+    pupilNotes.value = data
+  } catch {
+    // silent — empty state shown in modal
+  } finally {
+    notesLoading.value = false
+  }
 }
 
 function closePupilNotes() {
   modalStore.close(notesModalId)
   selectedPupil.value = null
+  pupilNotes.value = []
 }
 
 function openRemovePupilConfirmation(pupil: ClassroomMember) {
@@ -371,10 +395,23 @@ onMounted(() => {
           <button type="button" @click="closePupilNotes">Lukk</button>
         </header>
         <div class="modal-body">
-          <p v-if="selectedPupil">
-            Notater for {{ formatFullName(selectedPupil) }} ({{ selectedPupil.username }})
+          <p v-if="selectedPupil" class="modal-pupil-name">
+            Notater for <strong>{{ formatFullName(selectedPupil) }}</strong> ({{ selectedPupil.username }})
           </p>
-          <p>Notater blir tilgjengelig her.</p>
+          <p v-if="notesLoading" class="notes-loading">Laster notater...</p>
+          <template v-else-if="pupilNotes.length > 0">
+            <div
+              v-for="[stopTitle, group] in pupilNotesByStop"
+              :key="stopTitle"
+              class="notes-stop-group"
+            >
+              <h4 class="notes-stop-title">{{ stopTitle }}</h4>
+              <div v-for="note in group" :key="note.id" class="notes-note-card">
+                <p>{{ note.content }}</p>
+              </div>
+            </div>
+          </template>
+          <p v-else class="notes-empty">Eleven har ingen notater ennå.</p>
         </div>
       </section>
     </BlurModal>
@@ -701,6 +738,41 @@ onMounted(() => {
 
 .modal-body p:last-of-type {
   margin-bottom: 0;
+}
+
+.modal-pupil-name {
+  margin-bottom: 1rem;
+}
+
+.notes-loading,
+.notes-empty {
+  color: var(--teacher-text-muted);
+  font-style: italic;
+}
+
+.notes-stop-group {
+  margin-bottom: 1.25rem;
+}
+
+.notes-stop-title {
+  margin: 0 0 0.5rem;
+  font-size: 0.95rem;
+  color: var(--teacher-text-primary);
+  border-bottom: 1px solid var(--teacher-divider);
+  padding-bottom: 4px;
+}
+
+.notes-note-card {
+  background: var(--teacher-bg-layout);
+  border-radius: var(--radius-md);
+  padding: 0.6rem 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.notes-note-card p {
+  margin: 0;
+  line-height: 1.5;
+  white-space: pre-wrap;
 }
 
 .action-buttons {

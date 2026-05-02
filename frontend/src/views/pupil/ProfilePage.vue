@@ -13,38 +13,107 @@ import hatIcon from '@/assets/images/avatar/accessories/top_hat.svg'
 import trophyIcon from '@/assets/images/trophy.svg'
 import profileBackground from '@/assets/images/profile_background.svg'
 import { useHelpStore } from '@/stores/helpStore'
+import { useGameStore } from '@/stores/gameStore'
 import AvatarFigure from '@/components/avatar/AvatarFigure.vue'
 import { avatarApi, type AvatarResponse } from '@/api/avatarService'
-import { defaultColors } from '@/components/avatar/avatarFigureConfig'
+import type { StopPointProgressResponse } from '@/api/gameService'
+import { defaultColors, getAccessoryDefinition } from '@/components/avatar/avatarFigureConfig'
 
 const helpStore = useHelpStore()
+const gameStore = useGameStore()
 
 const defaultDisplayName = localStorage.getItem('username') || 'Detektiv X'
-const collectedMedals = 3
-const totalMedals = 14
-const currentLevel = 3
-const currentXp = 1280
-const xpToNextLevel = 720
-const xpProgress = 64
 
 const profileAvatar = ref<AvatarResponse | null>(null)
 
-const progressStops = [
-  { title: 'Nyheter', image: newsquarterImage, stars: 3, totalStars: 3, locked: false },
-  { title: 'Postkontor', image: postofficeImage, stars: 0, totalStars: 3, locked: false },
-  { title: 'Fotobutikk', image: photoboothImage, stars: 0, totalStars: 3, locked: true },
-  { title: 'Datasenter', image: datacenterImage, stars: 0, totalStars: 5, locked: true },
-]
+type ProfileProgressStop = {
+  title: string
+  image: string
+  stars: number
+  totalStars: number
+  locked: boolean
+  stopPointIndex: number
+}
+
+const stopProfileMetadata: Record<
+  string,
+  { title: string; image: string }
+> = {
+  nyhetskvartalet: {
+    title: 'Nyhetskvartalet',
+    image: newsquarterImage,
+  },
+  fotografen: {
+    title: 'Fotografen',
+    image: photoboothImage,
+  },
+  postkontoret: {
+    title: 'Postkontoret',
+    image: postofficeImage,
+  },
+  datasenteret: {
+    title: 'Datasenteret',
+    image: datacenterImage,
+  },
+}
 
 const profileDisplayName = computed(() => profileAvatar.value?.displayName || defaultDisplayName)
 const profileGender = computed(() => profileAvatar.value?.gender || 'Jente')
 const profileAccessory = computed(() => profileAvatar.value?.equippedObjectKey || null)
+const currentLevel = computed(() => profileAvatar.value?.currentLevel || 1)
+const currentXp = computed(() => profileAvatar.value?.score || 0)
+const xpToNextLevel = computed(() => profileAvatar.value?.xpToNextLevel || 373)
+const xpProgress = computed(() => profileAvatar.value?.xpProgressPercent || 0)
+const nextRewardKey = computed(() => profileAvatar.value?.nextRewardKey || null)
+const nextRewardLevel = computed(() => profileAvatar.value?.nextRewardLevel || null)
+const nextRewardDefinition = computed(() => getAccessoryDefinition(nextRewardKey.value))
+const nextRewardImage = computed(() => nextRewardDefinition.value?.image || hatIcon)
+const nextRewardName = computed(() => nextRewardDefinition.value?.name || 'Alle premier')
 const profileColors = computed(() => ({
   Hudfarge: profileAvatar.value?.skinColor || defaultColors.Hudfarge,
   Hår: profileAvatar.value?.hairColor || defaultColors.Hår,
   Øyne: profileAvatar.value?.eyeColor || defaultColors.Øyne,
   Klær: profileAvatar.value?.clothingColor || defaultColors.Klær,
 }))
+const progressStops = computed<ProfileProgressStop[]>(() =>
+  [...(gameStore.progress?.stopPoints ?? [])]
+    .sort((a, b) => a.stopPointIndex - b.stopPointIndex)
+    .map(toProfileProgressStop)
+    .filter((stop): stop is ProfileProgressStop => stop !== null),
+)
+const medalEligibleStops = computed(() =>
+  (gameStore.progress?.stopPoints ?? []).filter((stopPoint) => isMedalEligibleStop(stopPoint.name)),
+)
+const collectedMedals = computed(
+  () => medalEligibleStops.value.filter((stopPoint) => stopPoint.completed).length,
+)
+const totalMedals = computed(() => medalEligibleStops.value.length)
+
+function normalizeStopTitle(title: string) {
+  return title.trim().toLowerCase()
+}
+
+function isMedalEligibleStop(title: string) {
+  const normalizedTitle = normalizeStopTitle(title)
+  return normalizedTitle !== 'police' && normalizedTitle !== 'politistasjonen'
+}
+
+function toProfileProgressStop(stopPoint: StopPointProgressResponse): ProfileProgressStop | null {
+  const metadata = stopProfileMetadata[normalizeStopTitle(stopPoint.name)]
+
+  if (!metadata) {
+    return null
+  }
+
+  return {
+    title: metadata.title,
+    image: metadata.image,
+    stars: stopPoint.tasks.filter((task) => task.completed).length,
+    totalStars: stopPoint.tasks.length,
+    locked: !stopPoint.unlocked,
+    stopPointIndex: stopPoint.stopPointIndex,
+  }
+}
 
 function filledStars(total: number) {
   return Array.from({ length: total }, (_, index) => index)
@@ -60,6 +129,7 @@ onMounted(() => {
   })
 
   void loadProfileAvatar()
+  void gameStore.loadProgress()
 })
 
 async function loadProfileAvatar() {
@@ -144,8 +214,9 @@ async function loadProfileAvatar() {
 
             <article class="surface-card stat-card reward-card">
               <h3>Neste premie</h3>
-              <img :src="hatIcon" alt="Detektivhatt" class="reward-image" />
-              <p>Låses opp i nivå 4</p>
+              <img :src="nextRewardImage" :alt="nextRewardName" class="reward-image" />
+              <p v-if="nextRewardLevel">Låses opp i nivå {{ nextRewardLevel }}</p>
+              <p v-else>Alle premier er låst opp</p>
             </article>
           </div>
 
@@ -163,7 +234,7 @@ async function loadProfileAvatar() {
               <div class="progress-track xp-bar">
                 <div class="progress-fill xp-fill" :style="{ width: `${xpProgress}%` }"></div>
               </div>
-              <p class="xp-next">{{ xpToNextLevel }}xp til nivå 4</p>
+              <p class="xp-next">{{ xpToNextLevel }}xp til nivå {{ currentLevel + 1 }}</p>
             </div>
           </article>
         </div>
