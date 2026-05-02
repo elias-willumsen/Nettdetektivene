@@ -683,8 +683,10 @@
                 { "id": "err2", "x": 43, "y": 79, "explanation": "Hund med flere ben" },
                 { "id": "err3", "x": 50, "y": 45, "explanation": "Enhjørning horn" },
                 { "id": "err4", "x": 88, "y": 71, "explanation": "Geit med hånd" },
-                { "id": "err5", "x": 91, "y": 27, "explanation": "Eple i lufta" },
-                { "id": "err6", "x": 30, "y": 42, "explanation": "Sklie slutter feil" }
+                { "id": "err5", "x": 91, "y": 23, "explanation": "Eple i lufta" },
+                { "id": "err6", "x": 65, "y": 36, "explanation": "Katt med mange ben" },
+                { "id": "err7", "x": 63, "y": 86, "explanation": "Håndtak sitte feil" },
+                { "id": "err8", "x": 30, "y": 42, "explanation": "Sklie slutter feil" }
               ]
             }
           ]

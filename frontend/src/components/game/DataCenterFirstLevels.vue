@@ -212,7 +212,7 @@ const handleDetectorClick = (e: PointerEvent) => {
 
   if (found && !foundErrors.value.includes(found.id)) {
     foundErrors.value.push(found.id);
-    if (foundErrors.value.length === data.errors.length) triggerWin();
+    if (foundErrors.value.length === (data.errors.length-2)) triggerWin();
   }
 };
 
