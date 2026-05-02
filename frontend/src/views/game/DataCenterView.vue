@@ -111,7 +111,7 @@ async function handleComplete() {
     }
 
     console.log('[DataCenter] finished stop point, going to map')
-    router.push('/pupil/game-map')
+    router.replace('/pupil/game-map')
   } finally {
     isSubmitting.value = false
   }

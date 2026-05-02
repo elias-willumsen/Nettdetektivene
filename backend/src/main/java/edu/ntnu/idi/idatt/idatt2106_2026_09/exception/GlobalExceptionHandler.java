@@ -23,7 +23,10 @@ import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.classroom.ClassroomNotFoun
 import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.classroom.LastTeacherException;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.classroom.NotAClassroomTeacherException;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.classroom.UserAlreadyInClassroomException;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.classroom.UserIsNotATeacherException;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.classroom.UserIsTeacherException;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.classroom.UserNotFoundException;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.classroom.UserNotInTeachersSchoolException;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.game.GameSessionNotFoundException;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.game.StopPointLockedException;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.game.TaskAlreadyCompletedException;
@@ -204,6 +207,33 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiErrorResponse> handleUserAlreadyInClassroomException(
             UserAlreadyInClassroomException exception, HttpServletRequest request) {
         return buildErrorResponse(HttpStatus.CONFLICT, exception, request);
+    }
+
+    /**
+     * Handles an attempt to add a TEACHER-role user as a pupil (400 Bad Request).
+     */
+    @ExceptionHandler(UserIsTeacherException.class)
+    public ResponseEntity<ApiErrorResponse> handleUserIsTeacherException(
+            UserIsTeacherException exception, HttpServletRequest request) {
+        return buildErrorResponse(HttpStatus.BAD_REQUEST, exception, request);
+    }
+
+    /**
+     * Handles an attempt to add a non-TEACHER user as a co-teacher (400 Bad Request).
+     */
+    @ExceptionHandler(UserIsNotATeacherException.class)
+    public ResponseEntity<ApiErrorResponse> handleUserIsNotATeacherException(
+            UserIsNotATeacherException exception, HttpServletRequest request) {
+        return buildErrorResponse(HttpStatus.BAD_REQUEST, exception, request);
+    }
+
+    /**
+     * Handles an attempt to add a user from a different school (400 Bad Request).
+     */
+    @ExceptionHandler(UserNotInTeachersSchoolException.class)
+    public ResponseEntity<ApiErrorResponse> handleUserNotInTeachersSchoolException(
+            UserNotInTeachersSchoolException exception, HttpServletRequest request) {
+        return buildErrorResponse(HttpStatus.BAD_REQUEST, exception, request);
     }
 
     /**

@@ -341,7 +341,7 @@ const goToNextLevelOrMap = async () => {
     return
   }
 
-  router.push('/pupil/game-map')
+  router.replace('/pupil/game-map')
 }
 
 const handlePrimaryAction = async () => {
@@ -375,7 +375,7 @@ const handlePrimaryAction = async () => {
       showPopup.value = false
       await loadLevel()
     } else {
-      router.push('/pupil/game-map')
+      router.replace('/pupil/game-map')
     }
   } finally {
     isSubmitting.value = false
@@ -399,7 +399,7 @@ const handleSecondaryAction = async () => {
     isSubmitting.value = false
   }
 
-  router.push('/pupil/game-map')
+  router.replace('/pupil/game-map')
 }
 
 const popupSubtitle = computed(() => {

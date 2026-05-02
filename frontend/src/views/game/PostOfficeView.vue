@@ -158,7 +158,7 @@ async function goToNextLevelOrMap() {
     return
   }
 
-  router.push('/pupil/game-map')
+  router.replace('/pupil/game-map')
 }
 
 async function handlePrimaryAction() {
@@ -202,7 +202,7 @@ async function handlePrimaryAction() {
       return
     }
 
-    router.push('/pupil/game-map')
+    router.replace('/pupil/game-map')
   } finally {
     isSubmitting.value = false
   }
@@ -221,7 +221,7 @@ const handleSecondaryAction = async () => {
     isSubmitting.value = false
   }
 
-  router.push('/pupil/game-map')
+  router.replace('/pupil/game-map')
 }
 
 const closeIntroPopup = () => {

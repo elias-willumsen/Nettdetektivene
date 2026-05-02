@@ -27,9 +27,13 @@ import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.classroom.ClassroomNotFoun
 import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.classroom.LastTeacherException;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.classroom.NotAClassroomTeacherException;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.classroom.UserAlreadyInClassroomException;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.classroom.UserIsNotATeacherException;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.classroom.UserIsTeacherException;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.classroom.UserNotFoundException;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.exception.classroom.UserNotInTeachersSchoolException;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.model.classroom.Classroom;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.model.enums.SystemRole;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.model.management.School;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.model.management.User;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.repository.classroom.ClassroomRepository;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.repository.managment.UserRepository;
@@ -46,6 +50,7 @@ class ClassroomServiceTest {
     private static final UUID CLASSROOM_ID = UUID.fromString("123e4567-e89b-12d3-a456-426614174000");
     private static final UUID OTHER_CLASSROOM_ID = UUID.fromString("123e4567-e89b-12d3-a456-426614174001");
     private static final UUID UNKNOWN_CLASSROOM_ID = UUID.fromString("123e4567-e89b-12d3-a456-426614174099");
+    private static final UUID SCHOOL_ID = UUID.fromString("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee");
 
     @Mock private ClassroomRepository classroomRepository;
     @Mock private UserRepository userRepository;
@@ -55,9 +60,14 @@ class ClassroomServiceTest {
     private User pupil;
     private User coTeacher;
     private Classroom classroom;
+    private School school;
 
     @BeforeEach
     void setUp() {
+        school = new School();
+        school.setSchoolId(SCHOOL_ID);
+        school.setSchoolName("Testskole");
+
         teacher   = makeUser("teacher1",   SystemRole.TEACHER);
         coTeacher = makeUser("teacher2",   SystemRole.TEACHER);
         pupil     = makeUser("pupil1",     SystemRole.PUPIL);
@@ -205,6 +215,29 @@ class ClassroomServiceTest {
                 () -> classroomService.addPupil(CLASSROOM_ID, new AddUserRequest("pupil1"), coTeacher));
     }
 
+    @Test
+    void addPupil_withTeacherRoleUser_shouldThrowUserIsTeacherException() {
+        when(classroomRepository.findById(CLASSROOM_ID)).thenReturn(Optional.of(classroom));
+        when(userRepository.findByUsername("teacher2")).thenReturn(Optional.of(coTeacher));
+
+        assertThrows(UserIsTeacherException.class,
+                () -> classroomService.addPupil(CLASSROOM_ID, new AddUserRequest("teacher2"), teacher));
+    }
+
+    @Test
+    void addPupil_withUserFromDifferentSchool_shouldThrowUserNotInTeachersSchoolException() {
+        School otherSchool = new School();
+        otherSchool.setSchoolId(UUID.randomUUID());
+        otherSchool.setSchoolName("Annen skole");
+        User outsidePupil = makeUserInSchool("pupil2", SystemRole.PUPIL, otherSchool);
+
+        when(classroomRepository.findById(CLASSROOM_ID)).thenReturn(Optional.of(classroom));
+        when(userRepository.findByUsername("pupil2")).thenReturn(Optional.of(outsidePupil));
+
+        assertThrows(UserNotInTeachersSchoolException.class,
+                () -> classroomService.addPupil(CLASSROOM_ID, new AddUserRequest("pupil2"), teacher));
+    }
+
     // -- removePupil ---------------------------------------------------------
 
     @Test
@@ -241,11 +274,11 @@ class ClassroomServiceTest {
     }
 
     @Test
-    void addTeacher_withNonTeacherUser_shouldThrowIllegalArgumentException() {
+    void addTeacher_withNonTeacherUser_shouldThrowUserIsNotATeacherException() {
         when(classroomRepository.findById(CLASSROOM_ID)).thenReturn(Optional.of(classroom));
         when(userRepository.findByUsername("pupil1")).thenReturn(Optional.of(pupil));
 
-        assertThrows(IllegalArgumentException.class,
+        assertThrows(UserIsNotATeacherException.class,
                 () -> classroomService.addTeacher(CLASSROOM_ID, new AddUserRequest("pupil1"), teacher));
     }
 
@@ -266,6 +299,20 @@ class ClassroomServiceTest {
 
         assertThrows(UserNotFoundException.class,
                 () -> classroomService.addTeacher(CLASSROOM_ID, new AddUserRequest("ghost"), teacher));
+    }
+
+    @Test
+    void addTeacher_withUserFromDifferentSchool_shouldThrowUserNotInTeachersSchoolException() {
+        School otherSchool = new School();
+        otherSchool.setSchoolId(UUID.randomUUID());
+        otherSchool.setSchoolName("Annen skole");
+        User outsideTeacher = makeUserInSchool("teacher3", SystemRole.TEACHER, otherSchool);
+
+        when(classroomRepository.findById(CLASSROOM_ID)).thenReturn(Optional.of(classroom));
+        when(userRepository.findByUsername("teacher3")).thenReturn(Optional.of(outsideTeacher));
+
+        assertThrows(UserNotInTeachersSchoolException.class,
+                () -> classroomService.addTeacher(CLASSROOM_ID, new AddUserRequest("teacher3"), teacher));
     }
 
     // -- leaveClassroom --------------------------------------------------------
@@ -327,9 +374,20 @@ class ClassroomServiceTest {
 
     // -- Helpers ---------------------------------------------------------------
 
+    /**
+     * Creates a user in the shared {@code school} fixture (same school as the teacher).
+     */
     private User makeUser(String username, SystemRole role) {
+        return makeUserInSchool(username, role, school);
+    }
+
+    /**
+     * Creates a user belonging to the given school.
+     */
+    private User makeUserInSchool(String username, SystemRole role, School userSchool) {
         User u = new User();
         u.setRole(role);
+        u.setSchool(userSchool);
         try {
             var f = User.class.getDeclaredField("username");
             f.setAccessible(true);
