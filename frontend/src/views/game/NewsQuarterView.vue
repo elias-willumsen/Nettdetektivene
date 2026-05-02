@@ -73,7 +73,7 @@ const goToNextLevelOrMap = async () => {
     return
   }
 
-  router.replace('/pupil/game-map')
+  router.back()
 }
 
 const handlePrimaryAction = async () => {
@@ -108,7 +108,7 @@ const handlePrimaryAction = async () => {
       selectedArticleIndex.value = null
       await levelStore.fetchLevel(locationId, currentLevelNumber.value)
     } else {
-      router.replace('/pupil/game-map')
+      router.back()
     }
   } finally {
     isSubmitting.value = false
@@ -131,7 +131,7 @@ const handleSecondaryAction = async () => {
     isSubmitting.value = false
   }
 
-  router.replace('/pupil/game-map')
+  router.back()
 }
 </script>
 
