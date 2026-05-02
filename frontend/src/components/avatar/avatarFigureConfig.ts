@@ -71,21 +71,21 @@ export const accessoryCatalog: AccessoryDefinition[] = [
     name: 'Hatt',
     image: topHatAccessory,
     previewClass: 'avatar-accessory-top-hat',
-    availableForTesting: true,
+    availableForTesting: false,
   },
   {
     key: 'glasses',
     name: 'Briller',
     image: glassesAccessory,
     previewClass: 'avatar-accessory-full-frame',
-    availableForTesting: true,
+    availableForTesting: false,
   },
   {
     key: 'medal',
     name: 'Medalje',
     image: medalAccessory,
     previewClass: 'avatar-accessory-medal',
-    availableForTesting: true,
+    availableForTesting: false,
   },
   {
     key: 'detective_hat',
@@ -99,7 +99,7 @@ export const accessoryCatalog: AccessoryDefinition[] = [
     name: 'Pirathatt',
     image: pirateHatAccessory,
     previewClass: 'avatar-accessory-pirate-hat',
-    availableForTesting: true,
+    availableForTesting: false,
   },
 ]
 

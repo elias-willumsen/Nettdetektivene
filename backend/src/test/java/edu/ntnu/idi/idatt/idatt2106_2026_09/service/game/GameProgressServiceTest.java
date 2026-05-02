@@ -14,6 +14,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.jdbc.core.JdbcTemplate;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -31,6 +32,9 @@ class GameProgressServiceTest {
     @Mock
     private GameSessionRepository gameSessionRepository;
 
+    @Mock
+    private JdbcTemplate jdbcTemplate;
+
     private GameProgressService gameProgressService;
     private User user;
 
@@ -38,11 +42,14 @@ class GameProgressServiceTest {
     void setUp() {
         gameProgressService = new GameProgressService(
                 gameSessionRepository,
-                new GameEngine(new TaskFeedbackProvider())
+                new GameEngine(new TaskFeedbackProvider()),
+                jdbcTemplate
         );
 
         user = new User();
         user.setUsername("pupil1");
+
+        when(jdbcTemplate.queryForObject(anyString(), eq(Integer.class), eq("pupil1"))).thenReturn(0);
     }
 
     /**
@@ -91,7 +98,7 @@ class GameProgressServiceTest {
         GameSession session = new GameSession(user);
         session.start();
         when(gameSessionRepository.findByUserUsername("pupil1")).thenReturn(Optional.of(session));
-        when(gameSessionRepository.save(any(GameSession.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(gameSessionRepository.saveAndFlush(any(GameSession.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         TaskAttemptResponse response = gameProgressService.attemptTaskLegacy(
                 user,
@@ -103,7 +110,7 @@ class GameProgressServiceTest {
         assertTrue(response.nextTaskUnlocked());
         assertTrue(session.getStopPoints().getFirst().getTasks().getFirst().isCompleted());
         assertTrue(session.getStopPoints().getFirst().getTasks().get(1).isUnlocked());
-        verify(gameSessionRepository).save(session);
+        verify(gameSessionRepository).saveAndFlush(session);
     }
 
     /**
@@ -114,7 +121,7 @@ class GameProgressServiceTest {
         GameSession session = new GameSession(user);
         session.start();
         when(gameSessionRepository.findByUserUsername("pupil1")).thenReturn(Optional.of(session));
-        when(gameSessionRepository.save(any(GameSession.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(gameSessionRepository.saveAndFlush(any(GameSession.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         TaskAttemptWithProgressResponse response = gameProgressService.attemptTask(
                 user,
@@ -127,7 +134,7 @@ class GameProgressServiceTest {
         assertFalse(session.getStopPoints().getFirst().getTasks().getFirst().isCompleted());
         assertFalse(session.getStopPoints().getFirst().getTasks().get(1).isUnlocked());
         assertNotNull(response.progress());
-        verify(gameSessionRepository).save(session);
+        verify(gameSessionRepository).saveAndFlush(session);
     }
 
     /**
@@ -143,7 +150,7 @@ class GameProgressServiceTest {
         session.getStopPoints().getFirst().getTasks().get(2).unlock();
 
         when(gameSessionRepository.findByUserUsername("pupil1")).thenReturn(Optional.of(session));
-        when(gameSessionRepository.save(any(GameSession.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(gameSessionRepository.saveAndFlush(any(GameSession.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         TaskAttemptWithProgressResponse response = gameProgressService.attemptTask(
                 user,
@@ -170,11 +177,11 @@ class GameProgressServiceTest {
         prepareFinalBossForLastTask(session);
 
         when(gameSessionRepository.findByUserUsername("pupil1")).thenReturn(Optional.of(session));
-        when(gameSessionRepository.save(any(GameSession.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(gameSessionRepository.saveAndFlush(any(GameSession.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         TaskAttemptWithProgressResponse response = gameProgressService.attemptTask(
                 user,
-                new TaskAttemptRequest(3, 5, true, null)
+                new TaskAttemptRequest(3, 4, true, null)
         );
 
         assertTrue(response.attempt().gameCompleted());
@@ -225,6 +232,5 @@ class GameProgressServiceTest {
             finalBoss.getTasks().get(i).unlock();
             finalBoss.getTasks().get(i).complete();
         }
-        finalBoss.getTasks().get(4).unlock();
     }
 }

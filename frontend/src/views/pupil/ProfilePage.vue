@@ -17,16 +17,12 @@ import { useGameStore } from '@/stores/gameStore'
 import AvatarFigure from '@/components/avatar/AvatarFigure.vue'
 import { avatarApi, type AvatarResponse } from '@/api/avatarService'
 import type { StopPointProgressResponse } from '@/api/gameService'
-import { defaultColors } from '@/components/avatar/avatarFigureConfig'
+import { defaultColors, getAccessoryDefinition } from '@/components/avatar/avatarFigureConfig'
 
 const helpStore = useHelpStore()
 const gameStore = useGameStore()
 
 const defaultDisplayName = localStorage.getItem('username') || 'Detektiv X'
-const currentLevel = 3
-const currentXp = 1280
-const xpToNextLevel = 720
-const xpProgress = 64
 
 const profileAvatar = ref<AvatarResponse | null>(null)
 
@@ -64,6 +60,15 @@ const stopProfileMetadata: Record<
 const profileDisplayName = computed(() => profileAvatar.value?.displayName || defaultDisplayName)
 const profileGender = computed(() => profileAvatar.value?.gender || 'Jente')
 const profileAccessory = computed(() => profileAvatar.value?.equippedObjectKey || null)
+const currentLevel = computed(() => profileAvatar.value?.currentLevel || 1)
+const currentXp = computed(() => profileAvatar.value?.score || 0)
+const xpToNextLevel = computed(() => profileAvatar.value?.xpToNextLevel || 373)
+const xpProgress = computed(() => profileAvatar.value?.xpProgressPercent || 0)
+const nextRewardKey = computed(() => profileAvatar.value?.nextRewardKey || null)
+const nextRewardLevel = computed(() => profileAvatar.value?.nextRewardLevel || null)
+const nextRewardDefinition = computed(() => getAccessoryDefinition(nextRewardKey.value))
+const nextRewardImage = computed(() => nextRewardDefinition.value?.image || hatIcon)
+const nextRewardName = computed(() => nextRewardDefinition.value?.name || 'Alle premier')
 const profileColors = computed(() => ({
   Hudfarge: profileAvatar.value?.skinColor || defaultColors.Hudfarge,
   Hår: profileAvatar.value?.hairColor || defaultColors.Hår,
@@ -209,8 +214,9 @@ async function loadProfileAvatar() {
 
             <article class="surface-card stat-card reward-card">
               <h3>Neste premie</h3>
-              <img :src="hatIcon" alt="Detektivhatt" class="reward-image" />
-              <p>Låses opp i nivå 4</p>
+              <img :src="nextRewardImage" :alt="nextRewardName" class="reward-image" />
+              <p v-if="nextRewardLevel">Låses opp i nivå {{ nextRewardLevel }}</p>
+              <p v-else>Alle premier er låst opp</p>
             </article>
           </div>
 
@@ -228,7 +234,7 @@ async function loadProfileAvatar() {
               <div class="progress-track xp-bar">
                 <div class="progress-fill xp-fill" :style="{ width: `${xpProgress}%` }"></div>
               </div>
-              <p class="xp-next">{{ xpToNextLevel }}xp til nivå 4</p>
+              <p class="xp-next">{{ xpToNextLevel }}xp til nivå {{ currentLevel + 1 }}</p>
             </div>
           </article>
         </div>

@@ -2,6 +2,7 @@ package edu.ntnu.idi.idatt.idatt2106_2026_09.service.avatar;
 
 import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.avatar.AvatarObjectOptionResponse;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.avatar.AvatarResponse;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.avatar.AvatarStopProgressResponse;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.avatar.EquipAvatarObjectRequest;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.dto.avatar.UpdateAvatarRequest;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.model.avatar.AvatarAsset;
@@ -12,11 +13,14 @@ import edu.ntnu.idi.idatt.idatt2106_2026_09.repository.avatar.AvatarAssetReposit
 import edu.ntnu.idi.idatt.idatt2106_2026_09.repository.avatar.UserAvatarAssetSelectionRepository;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.repository.avatar.UserAvatarRepository;
 import edu.ntnu.idi.idatt.idatt2106_2026_09.repository.avatar.UserAvatarUnlockedAssetRepository;
+import edu.ntnu.idi.idatt.idatt2106_2026_09.repository.managment.UserRepository;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -29,19 +33,40 @@ import org.springframework.web.server.ResponseStatusException;
 public class AvatarService {
 
     private static final String OBJECT_TYPE = "object";
-    // Set of objects unlocked for testing.
-    private static final Set<String> TESTING_UNLOCKED_OBJECT_KEYS =
-            Set.of("hatt", "glasses", "medal", "detective_hat", "pirate_hat");
+    private static final String DEFAULT_OBJECT_KEY = "detective_hat";
     private static final String DEFAULT_GENDER = "Jente";
     private static final String DEFAULT_SKIN_COLOR = "#f6d347";
     private static final String DEFAULT_HAIR_COLOR = "#3d2900";
     private static final String DEFAULT_EYE_COLOR = "#29c4dc";
     private static final String DEFAULT_CLOTHING_COLOR = "#5d55d2";
+    private static final int SCORE_PER_COMPLETED_LEVEL = 115;
+    private static final List<StopDefinition> PLAYABLE_STOPS = List.of(
+            new StopDefinition("Nyhetskvartalet", 3),
+            new StopDefinition("Fotografen", 3),
+            new StopDefinition("Postkontoret", 3),
+            new StopDefinition("Datasenteret", 4)
+    );
+    private static final int TOTAL_PLAYABLE_LEVELS = PLAYABLE_STOPS.stream()
+            .mapToInt(StopDefinition::totalLevels)
+            .sum();
+    private static final int REWARD_LEVEL_SPANS = 4;
+
+    private static final int XP_PER_LEVEL =
+            (TOTAL_PLAYABLE_LEVELS * SCORE_PER_COMPLETED_LEVEL) / REWARD_LEVEL_SPANS;
+    private static final List<RewardRule> REWARD_RULES = List.of(
+            new RewardRule("detective_hat", 1),
+            new RewardRule("hatt", 2),
+            new RewardRule("glasses", 3),
+            new RewardRule("medal", 4),
+            new RewardRule("pirate_hat", 5)
+    );
 
     private final UserAvatarRepository userAvatarRepository;
     private final AvatarAssetRepository avatarAssetRepository;
     private final UserAvatarUnlockedAssetRepository userAvatarUnlockedAssetRepository;
     private final UserAvatarAssetSelectionRepository userAvatarAssetSelectionRepository;
+    private final UserRepository userRepository;
+    private final JdbcTemplate jdbcTemplate;
 
     /**
      * Returns the current avatar state for the authenticated user.
@@ -69,6 +94,7 @@ public class AvatarService {
         }
 
         UserAvatar avatar = getRequiredAvatar(user);
+        ProfileProgress profileProgress = syncProfileProgress(user);
 
         avatar.setGender(normalizeGender(request.gender()));
         avatar.setSkinColor(normalizeColor(request.skinColor(), "skinColor"));
@@ -76,7 +102,7 @@ public class AvatarService {
         avatar.setEyeColor(normalizeColor(request.eyeColor(), "eyeColor"));
         avatar.setClothingColor(normalizeColor(request.clothingColor(), "clothingColor"));
         avatar.setDisplayName(normalizeDisplayName(request.displayName()));
-        saveEquippedObject(user, avatar, normalizeOptionalObjectKey(request.equippedObjectKey()));
+        saveEquippedObject(user, avatar, normalizeOptionalObjectKey(request.equippedObjectKey()), profileProgress);
 
         userAvatarRepository.save(avatar);
         return toResponse(user, avatar);
@@ -93,7 +119,7 @@ public class AvatarService {
     public AvatarResponse equipObject(User user, EquipAvatarObjectRequest request) {
         String objectKey = normalizeObjectKey(request);
         UserAvatar avatar = getRequiredAvatar(user);
-        saveEquippedObject(user, avatar, objectKey);
+        saveEquippedObject(user, avatar, objectKey, syncProfileProgress(user));
         return toResponse(user, avatar);
     }
 
@@ -106,7 +132,7 @@ public class AvatarService {
     @Transactional
     public AvatarResponse unequipObject(User user) {
         UserAvatar avatar = getRequiredAvatar(user);
-        saveEquippedObject(user, avatar, null);
+        saveEquippedObject(user, avatar, null, syncProfileProgress(user));
         return toResponse(user, avatar);
     }
 
@@ -117,6 +143,7 @@ public class AvatarService {
      * @return avatar response
      */
     private AvatarResponse toResponse(User user, UserAvatar avatar) {
+        ProfileProgress profileProgress = syncProfileProgress(user);
         List<AvatarAsset> objectAssets = avatarAssetRepository
                 .findAllByAssetType_TypeNameIgnoreCaseAndActiveTrueOrderBySortOrderAscAssetNameAsc(OBJECT_TYPE);
 
@@ -127,8 +154,11 @@ public class AvatarService {
                 .findByAvatar_IdAndAssetType_TypeNameIgnoreCase(avatar.getId(), OBJECT_TYPE)
                 .orElse(null);
 
-        UUID equippedAssetId = equippedSelection != null ? equippedSelection.getAsset().getId() : null;
-        String equippedObjectKey = equippedSelection != null ? equippedSelection.getAsset().getAssetKey() : null;
+        AvatarAsset equippedAsset = equippedSelection != null ? equippedSelection.getAsset() : null;
+        UUID equippedAssetId = equippedAsset != null && isObjectUnlockedForUser(equippedAsset, unlockedAssetIds, profileProgress.score())
+                ? equippedAsset.getId()
+                : null;
+        String equippedObjectKey = equippedAssetId != null ? equippedAsset.getAssetKey() : null;
 
         List<AvatarObjectOptionResponse> objectResponses = objectAssets.stream()
                 .map(asset -> new AvatarObjectOptionResponse(
@@ -136,7 +166,7 @@ public class AvatarService {
                         asset.getAssetName() != null && !asset.getAssetName().isBlank()
                                 ? asset.getAssetName()
                                 : asset.getAssetKey(),
-                        isUnlockedForTesting(asset) || unlockedAssetIds.contains(asset.getId()),
+                        isObjectUnlockedForUser(asset, unlockedAssetIds, profileProgress.score()),
                         asset.getId().equals(equippedAssetId)
                 ))
                 .toList();
@@ -149,6 +179,13 @@ public class AvatarService {
                 fallback(avatar.getClothingColor(), DEFAULT_CLOTHING_COLOR),
                 fallback(avatar.getDisplayName(), user.getUsername()),
                 equippedObjectKey,
+                profileProgress.score(),
+                profileProgress.currentLevel(),
+                profileProgress.xpToNextLevel(),
+                profileProgress.xpProgressPercent(),
+                profileProgress.nextRewardKey(),
+                profileProgress.nextRewardLevel(),
+                profileProgress.stopProgress(),
                 objectResponses
         );
     }
@@ -174,7 +211,7 @@ public class AvatarService {
      * @param avatar the avatar to save the object for
      * @param objectKey the key of the object to equip, or null to unequip
      */
-    private void saveEquippedObject(User user, UserAvatar avatar, String objectKey) {
+    private void saveEquippedObject(User user, UserAvatar avatar, String objectKey, ProfileProgress profileProgress) {
         if (objectKey == null) {
             userAvatarAssetSelectionRepository.deleteByAvatar_IdAndAssetType_TypeNameIgnoreCase(
                     avatar.getId(),
@@ -187,10 +224,10 @@ public class AvatarService {
                 .findByAssetKeyIgnoreCaseAndAssetType_TypeNameIgnoreCaseAndActiveTrue(objectKey, OBJECT_TYPE)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Avatar objektet finnes ikke"));
 
-        boolean unlockedForUser =
-                userAvatarUnlockedAssetRepository.existsByUserUsernameAndAssetId(user.getUsername(), asset.getId());
+        Set<UUID> unlockedAssetIds = userAvatarUnlockedAssetRepository
+                .findUnlockedAssetIdsByUsernameAndTypeName(user.getUsername(), OBJECT_TYPE);
 
-        if (!unlockedForUser && !isUnlockedForTesting(asset)) {
+        if (!isObjectUnlockedForUser(asset, unlockedAssetIds, profileProgress.score())) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Avatar objektet er ikke låst opp");
         }
 
@@ -292,15 +329,6 @@ public class AvatarService {
     }
 
     /**
-     * Checks if the asset is unlocked for testing.
-     * @param asset the asset to check
-     * @return true if the asset is unlocked for testing, false otherwise
-     */
-    private boolean isUnlockedForTesting(AvatarAsset asset) {
-        return TESTING_UNLOCKED_OBJECT_KEYS.contains(asset.getAssetKey());
-    }
-
-    /**
      * Fallbacks to a default value if the value is null or blank.
      * @param value 16-digit hex color code
      * @param fallbackValue default value if the value is null or blank
@@ -308,6 +336,99 @@ public class AvatarService {
      */
     private String fallback(String value, String fallbackValue) {
         return value == null || value.isBlank() ? fallbackValue : value;
+    }
+
+    private boolean isObjectUnlockedForUser(AvatarAsset asset, Set<UUID> unlockedAssetIds, int score) {
+        if (DEFAULT_OBJECT_KEY.equalsIgnoreCase(asset.getAssetKey())) {
+            return true;
+        }
+
+        Integer requiredLevel = requiredLevelForObject(asset.getAssetKey());
+        if (requiredLevel != null) {
+            return score >= requiredScoreForLevel(requiredLevel);
+        }
+
+        return unlockedAssetIds.contains(asset.getId());
+    }
+
+    private Integer requiredLevelForObject(String objectKey) {
+        return REWARD_RULES.stream()
+                .filter(rule -> rule.key().equalsIgnoreCase(objectKey))
+                .map(RewardRule::requiredLevel)
+                .findFirst()
+                .orElse(null);
+    }
+
+    private ProfileProgress syncProfileProgress(User user) {
+        ProfileProgress profileProgress = loadProfileProgress(user.getUsername());
+
+        userRepository.findByUsername(user.getUsername()).ifPresent(persistedUser -> {
+            if (persistedUser.getScore() != profileProgress.score()) {
+                persistedUser.setScore(profileProgress.score());
+                userRepository.save(persistedUser);
+            }
+        });
+
+        return profileProgress;
+    }
+
+    private ProfileProgress loadProfileProgress(String username) {
+        List<AvatarStopProgressResponse> stopProgress = jdbcTemplate.query("""
+                SELECT
+                    stop_point_progress.point_progress_name AS stop_title,
+                    COUNT(task_progress.task_progress_id) AS total_levels,
+                    COALESCE(SUM(CASE WHEN task_progress.completed THEN 1 ELSE 0 END), 0) AS completed_levels
+                FROM game_session
+                JOIN stop_point_progress
+                    ON stop_point_progress.game_session_id = game_session.game_session_id
+                LEFT JOIN task_progress
+                    ON task_progress.stop_point_progress_id = stop_point_progress.stop_point_progress_id
+                WHERE game_session.username = ?
+                GROUP BY stop_point_progress.sequence_number, stop_point_progress.point_progress_name
+                ORDER BY stop_point_progress.sequence_number
+                """,
+                ps -> ps.setString(1, username),
+                (rs, rowNum) -> new AvatarStopProgressResponse(
+                        rs.getString("stop_title"),
+                        rs.getInt("completed_levels"),
+                        rs.getInt("total_levels")
+                )
+        );
+
+        if (stopProgress.isEmpty()) {
+            stopProgress = PLAYABLE_STOPS.stream()
+                    .map(stop -> new AvatarStopProgressResponse(stop.title(), 0, stop.totalLevels()))
+                    .toList();
+        }
+
+        int completedLevelCount = stopProgress.stream()
+                .mapToInt(AvatarStopProgressResponse::completedLevels)
+                .sum();
+        int score = completedLevelCount * SCORE_PER_COMPLETED_LEVEL;
+        int currentLevel = Math.max(1, (score / XP_PER_LEVEL) + 1);
+        int xpIntoCurrentLevel = score % XP_PER_LEVEL;
+        int xpToNextLevel = XP_PER_LEVEL - xpIntoCurrentLevel;
+        int xpProgressPercent = Math.min(100, (int) Math.round((xpIntoCurrentLevel * 100.0) / XP_PER_LEVEL));
+
+        RewardRule nextReward = REWARD_RULES.stream()
+                .filter(rule -> rule.requiredLevel() > 1)
+                .filter(rule -> score < requiredScoreForLevel(rule.requiredLevel()))
+                .findFirst()
+                .orElse(null);
+
+        return new ProfileProgress(
+                stopProgress,
+                score,
+                currentLevel,
+                score == 0 ? XP_PER_LEVEL : xpToNextLevel,
+                xpProgressPercent,
+                nextReward != null ? nextReward.key() : null,
+                nextReward != null ? nextReward.requiredLevel() : null
+        );
+    }
+
+    private int requiredScoreForLevel(int level) {
+        return Math.max(0, (level - 1) * XP_PER_LEVEL);
     }
 
     /**
@@ -319,4 +440,18 @@ public class AvatarService {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Autentisert bruker mangler");
         }
     }
+
+    private record RewardRule(String key, int requiredLevel) {}
+
+    private record StopDefinition(String title, int totalLevels) {}
+
+    private record ProfileProgress(
+            List<AvatarStopProgressResponse> stopProgress,
+            int score,
+            int currentLevel,
+            int xpToNextLevel,
+            int xpProgressPercent,
+            String nextRewardKey,
+            Integer nextRewardLevel
+    ) {}
 }
